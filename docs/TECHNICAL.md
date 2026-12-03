@@ -264,9 +264,30 @@ Medições e método: `docs/PERFORMANCE.md` (benchmark `--screen=bench`).
 
 ## Save
 
-`user://save/profile.json`: `{ "version": N, "profile": {...} }`. Escrita em `.tmp` → rename;
-último bom em `.bak`. Migrações encadeadas `migrate_vN_to_vN+1`. Recompensa de run
-aplicada uma vez por `run_id` (lista de ids processados).
+`user://save/profile.json`: `{ "version": 2, "profile": {...} }` (Issue #33). Escrita em `.tmp` →
+rename; o anterior vira `.bak`. Migrações encadeadas `_migrate_v0`, `_migrate_v1` (v1 → v2:
+`unlocked_characters` vira `characters {unlocked, selected}` e o saldo abre o ledger).
+
+- Seções do perfil: `characters`, `talents`, `fragments` (saldo), `weapons`, `biomes`,
+  `achievements`, `unlocks`, `history` (últimas 20 runs), `stats` (runs, vitórias, abates, elites,
+  chefes, melhor tempo, tempo jogado), `processed_runs`, `ledger`. Configurações ficam no
+  `Settings` (`user://settings.cfg`), separadas do progresso.
+- Leitura: principal → `.bak` → perfil novo. Um arquivo vale se o JSON abre, a versão não é mais
+  nova que a do jogo e, depois de migrado, passa em `SaveService.validate` (`SCHEMA`: tipo de cada
+  seção, saldo ≥ 0, personagem selecionado desbloqueado, estatísticas ≥ 0). Principal inválido com
+  backup bom: o ruim vira `.corrupt` (diagnóstico), o principal é regravado do backup e
+  `SaveService.recovered` é emitido.
+- `record_run(run_id, summary)` atualiza estatísticas e histórico, uma vez, junto com o crédito.
+
+### Economia (Issue #32)
+
+`Wallet` (estático, opera sobre o perfil): `earn`, `spend`, `refund`, `can_afford`, `balance`,
+`audit`. Cada lançamento `{kind, amount, reason, ref, balance, t}` vai para `profile["ledger"]`.
+Mesma `ref` não lança duas vezes (run creditada uma vez, compra paga uma vez, inclusive depois de
+reiniciar o jogo); gasto sem saldo falha sem efeito; saldo nunca negativo. `audit` confere a
+soma dos lançamentos contra o saldo e o encadeamento de `balance`. Acima de 400 lançamentos os
+mais antigos viram um `carry` com a soma. A recompensa de run (`credit_run`) entra como `earn`
+com `ref = run_id`.
 
 ## Testes
 

@@ -104,6 +104,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   Playtest automatizado (`tools/sim/boss_sim.gd`, bot que só usa direcional e dash).
 - Iluminação 2D em buffer único (`LightField` + `GlowLight`) no lugar de `PointLight2D`:
   arena vazia de 50 para 192 FPS na máquina de referência, mesmo visual.
+- Save v2 (#33): perfil com personagens, talentos, recursos, armas, biomas, conquistas,
+  desbloqueios, histórico das últimas 20 runs e estatísticas (vitórias, elites, chefes, tempo
+  jogado). Esquema validado ao carregar; arquivo inválido é guardado como `.corrupt` e o perfil volta
+  do backup, regravando o principal; save de versão mais nova não é sobrescrito. Migração v1 → v2.
+- Economia permanente (#32): carteira de Fragmentos de Núcleo com ledger auditável (ganho, gasto,
+  devolução), sem duplicação por referência, saldo nunca negativo, auditoria da soma.
+- Runner de testes: `before_each`/`after_each` opcionais por teste.
 
 ### Corrigido
 - O tempo da run (`RunState.time`) nunca avançava: `GameState.tick` não era chamado. Agora o relógio

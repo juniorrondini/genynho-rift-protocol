@@ -68,7 +68,11 @@ func _run_script(path: String) -> void:
 			inst.call("set_context", ctx)
 		if OS.get_cmdline_user_args().has("--trace"):   # mostra o teste que travar
 			print("  ..   %s::%s" % [path.get_file(), name])
+		if inst.has_method("before_each"):   # preparação/limpeza opcionais por teste
+			await inst.call("before_each")
 		await inst.call(name)  # testes podem ser corrotinas (await de frames de física)
+		if inst.has_method("after_each"):
+			await inst.call("after_each")
 		if ctx.errors.is_empty():
 			_passed += 1
 			print("  ok   %s::%s" % [path.get_file(), name])

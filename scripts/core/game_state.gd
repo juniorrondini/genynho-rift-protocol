@@ -171,10 +171,7 @@ func end_run(victory: bool) -> void:
 		for u in run.unlocks:
 			unlocks[String(u)] = int(unlocks.get(String(u), 0)) + 1
 		SaveService.profile["unlocks"] = unlocks
-		var stats: Dictionary = SaveService.profile["stats"]
-		stats["runs"] = int(stats.get("runs", 0)) + 1
-		stats["kills"] = int(stats.get("kills", 0)) + run.kills
-		stats["best_time"] = maxf(float(stats.get("best_time", 0.0)), run.time)
+		SaveService.record_run(run.id, run.summary())
 		SaveService.save_profile()
 	EventBus.run_ended.emit(victory, run.time, run.kills)
 
