@@ -1,0 +1,121 @@
+class_name Player
+extends CharacterBody2D
+## Genynho: movimento em 8 direções, dash com invulnerabilidade, seleção de sprite por direção.
+## A origem do nó é o ponto de contato com o chão (âncora dos sprites) -> Y-sort correto.
+
+signal dashed
+
+@export var move_speed: float = 260.0
+@export var acceleration_time: float = 0.06
+@export var dash_distance: float = 180.0
+@export var dash_duration: float = 0.18
+@export var dash_cooldown: float = 1.2
+
+var facing: String = "s"
+var invulnerable: bool = false
+var _dash_time_left: float = 0.0
+var _dash_cooldown_left: float = 0.0
+var _dash_velocity: Vector2 = Vector2.ZERO
+var _action_lock: float = 0.0
+var _locked_anim: String = ""
+var _dash_requested: bool = false
+
+@onready var sprite: AnimatedSprite2D = $Sprite
+@onready var shadow: Sprite2D = $Shadow
+
+
+func _ready() -> void:
+	($Collision as CollisionPolygon2D).polygon = Iso.ground_ellipse(32.0)
+	# brilho azul do propulsor de flutuação, iluminando o chão sob o Genynho
+	var glow := PointLight2D.new()
+	glow.texture = PropLibrary.make_light_texture()
+	glow.color = Color("#3D8BFF")
+	glow.energy = 0.55
+	glow.texture_scale = 1.1
+	add_child(glow)
+	EventBus.player_spawned.emit(self)
+	_play("idle")
+
+
+func _physics_process(delta: float) -> void:
+	_dash_cooldown_left = maxf(0.0, _dash_cooldown_left - delta)
+	_action_lock = maxf(0.0, _action_lock - delta)
+	if _dash_time_left > 0.0:
+		_dash_time_left -= delta
+		velocity = _dash_velocity
+		if _dash_time_left <= 0.0:
+			invulnerable = false
+	else:
+		var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		var target := Iso.input_to_screen(input) * move_speed
+		var k := clampf(delta / maxf(acceleration_time, 0.001), 0.0, 1.0)
+		velocity = velocity.lerp(target, k)
+		if input.length_squared() > 0.01:
+			facing = Iso.facing_from_screen(target, facing)
+		if Input.is_action_just_pressed("dash"):
+			_dash_requested = true
+		if _dash_requested and _dash_cooldown_left <= 0.0:
+			_start_dash(input)
+		_dash_requested = false
+	move_and_slide()
+	_update_animation()
+
+
+## Pede um dash no próximo passo de física (entrada, IA, tutorial ou replay).
+func request_dash() -> void:
+	_dash_requested = true
+
+
+func _start_dash(input: Vector2) -> void:
+	var dir := input if input.length_squared() > 0.01 else _facing_vector()
+	var screen_dir := Iso.input_to_screen(dir.normalized())
+	_dash_velocity = screen_dir * (dash_distance / dash_duration)
+	_dash_time_left = dash_duration
+	_dash_cooldown_left = dash_cooldown
+	invulnerable = true
+	facing = Iso.facing_from_screen(screen_dir, facing)
+	_lock("dash", dash_duration)
+	dashed.emit()
+
+
+## Reproduz uma animação de ação (ataque, conjuração, dano) travando a locomoção visual.
+func play_action(anim: String) -> void:
+	var frames := sprite.sprite_frames
+	var key := "%s_%s" % [anim, facing]
+	if not frames.has_animation(key):
+		return
+	var length := frames.get_frame_count(key) / frames.get_animation_speed(key)
+	_lock(anim, length)
+
+
+func _lock(anim: String, duration: float) -> void:
+	_locked_anim = anim
+	_action_lock = duration
+	_play(anim, true)
+
+
+func _update_animation() -> void:
+	if _action_lock > 0.0:
+		_play(_locked_anim)
+		return
+	var speed := Vector2(velocity.x, velocity.y * 2.0).length()
+	if speed > move_speed * 0.75:
+		_play("run")
+	elif speed > 20.0:
+		_play("walk")
+	else:
+		_play("idle")
+
+
+func _play(anim: String, restart: bool = false) -> void:
+	var key := "%s_%s" % [anim, facing]
+	if sprite.animation != key or restart:
+		var keep_frame := sprite.frame if (not restart and sprite.animation.begins_with(anim + "_")) else 0
+		sprite.play(key)
+		sprite.frame = keep_frame
+
+
+func _facing_vector() -> Vector2:
+	var idx := Iso.DIRS.find(facing)
+	var a := float(idx) * PI / 4.0
+	return Vector2(cos(a), sin(a))

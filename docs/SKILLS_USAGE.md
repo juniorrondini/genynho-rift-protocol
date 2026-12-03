@@ -26,6 +26,17 @@ pode ser usada para gerar variações de textura pintada que alimentam o mesmo p
 | Issue | Tarefa | Skills aplicadas | Verificação executada |
 |---|---|---|---|
 | #2 | Instalação e validação | `using-isometric-skills` | `python -I -X utf8 scripts/validate_skills.py` → **21 skills, 0 erros** (exit 0). No Windows é preciso `-X utf8` (console cp1252 quebra no emoji final). Cópia instalada idêntica à origem (`diff -rq`). |
-| #4 | Direção de arte | `isometric-art-direction` | `docs/ART_DIRECTION.md` completo; 3 assets de teste pendentes em #13 |
+| #4 | Direção de arte | `isometric-art-direction` | `docs/ART_DIRECTION.md` completo; personagem, objetos e terreno renderizados com a mesma câmera/luz/paleta e comparados lado a lado (prancha em `docs/art/`) |
+| Fase 1 | Roteamento | `using-isometric-skills` | Ordem registrada: art-direction → character-sprites + animated-sprite-generation → transparent-cutout-cleanup → spritesheet-atlas-packing → seamless-isometric-terrain + autotiling-transitions → object-sprites → godot4-isometric-tilemap + depth-sorting-occlusion → asset-pipeline-automation |
+| #5/#6 | Genynho | `isometric-character-sprites`, `animated-sprite-generation` | 9 animações × 8 direções; câmera e âncora fixas por construção (mesma câmera ortográfica, origem do mundo = pés); loops por função periódica (frame N → frame 1) |
+| #6/#12/#19 | Cutout e atlas | `transparent-cutout-cleanup` (`clean_image`), `spritesheet-atlas-packing` (`pack_atlas`) | Scripts da Skill importados diretamente por `tools/art/process_*.py`; atlas potência de 2 com padding 2 px + extrusão; âncoras por frame preservadas; `AtlasTexture.margin` restaura o frame lógico |
+| #11 | Terreno | `seamless-isometric-terrain` (regras: forma única, seed fixa, superfície varia), `autotiling-transitions` | Losango 128×64 idêntico em todos os tiles; textura de mundo periódica ⇒ sem emendas por construção; transições Wang por cantos (16 casos) testadas em `tests/test_iso.gd` |
+| #12 | Objetos | `isometric-object-sprites`, `isometric-building-sprites` (pilares com footprint) | Um objeto por imagem, âncora centro-base, footprint e sombra de contato; placement test na cena de referência |
+| #9 | Isometria no Godot | `isometric-grid-math`, `godot4-isometric-tilemap`, `depth-sorting-occlusion`, `tile-picking-interaction` | TileSet ISOMETRIC/DIAMOND_DOWN 128×64; ida-e-volta em 10 000 células; picking dentro do losango; Y-sort com origem nos pés |
+| #7 | Pipeline | `asset-pipeline-automation` | `tools/build_assets.py` (um comando) + `tools/validate_assets.py` (falha alto; roda no CI) |
+| #11 | Pedra das ruínas (4º terreno) | `seamless-isometric-terrain`, `autotiling-transitions` | Voronoi periódico (toro) ⇒ sem emendas; RNG próprio para não alterar texturas existentes (hashes conferidos); 16 casos × 4 fontes testados |
+| #10 | Câmera | `camera-pan-zoom-controls` | `CameraRig`: clamp rígido, zoom mínimo recalculado pela área; `tests/test_camera.gd` (4 cantos, zoom extremo, look-ahead) + screenshot no canto |
+| #9/#12 | Oclusão | `depth-sorting-occlusion`, `isometric-object-sprites` | `occlusion_scene.tscn`: Genynho nos 4 lados da árvore e 3 objetos num tile, screenshot inspecionado |
+| #7 | Idempotência | `asset-pipeline-automation` | `build_assets.py --skip-render` 2× ⇒ hashes de `assets/` e `data/` idênticos; validação 1123 referências, 0 erros |
 
 *(atualizado a cada Issue concluída)*

@@ -10,7 +10,18 @@ var _failures: Array[String] = []
 var _passed: int = 0
 
 
-func _initialize() -> void:
+var _started: bool = false
+
+
+func _process(_delta: float) -> bool:
+	# roda no primeiro frame: a árvore já está ativa (nós recebem _ready, física existe)
+	if not _started:
+		_started = true
+		_run_all()
+	return false
+
+
+func _run_all() -> void:
 	var files := DirAccess.get_files_at(TEST_DIR)
 	var scripts: Array[String] = []
 	for f in files:
@@ -18,7 +29,7 @@ func _initialize() -> void:
 			scripts.append(TEST_DIR.path_join(f))
 	scripts.sort()
 	for path in scripts:
-		_run_script(path)
+		await _run_script(path)
 	print("")
 	print("==== %d aprovados, %d falhas ====" % [_passed, _failures.size()])
 	for f in _failures:
@@ -39,7 +50,7 @@ func _run_script(path: String) -> void:
 		var ctx := TestContext.new()
 		if inst.has_method("set_context"):
 			inst.call("set_context", ctx)
-		inst.call(name)
+		await inst.call(name)  # testes podem ser corrotinas (await de frames de física)
 		if ctx.errors.is_empty():
 			_passed += 1
 			print("  ok   %s::%s" % [path.get_file(), name])

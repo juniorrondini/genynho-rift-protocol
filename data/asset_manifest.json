@@ -1,1 +1,91 @@
-{ "version": 1, "atlases": [], "sprites": [] }
+{
+  "version": 1,
+  "atlases": [
+    {
+      "image": "assets/characters/genynho/genynho_atlas.png",
+      "map": "assets/characters/genynho/genynho_atlas.json"
+    },
+    {
+      "image": "assets/enemies/slime/slime_atlas.png",
+      "map": "assets/enemies/slime/slime_atlas.json"
+    },
+    {
+      "image": "assets/art/props/forest/forest_props.png",
+      "map": "assets/art/props/forest/forest_props.json"
+    }
+  ],
+  "sprites": [
+    {
+      "path": "assets/ui/bar_hp_fill.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/bar_hp_frame.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/bar_shield_fill.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/bar_xp_fill.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/bar_xp_frame.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_dash.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_overload.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_pulse.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/panel.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/slot.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/effects/shadow_soft.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/effects/spark_cyan.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/effects/spark_magenta.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/effects/spore.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/tilesets/forest/base_dirt.png",
+      "anchor": "tile"
+    },
+    {
+      "path": "assets/tilesets/forest/overlay_corrupt.png",
+      "anchor": "tile"
+    },
+    {
+      "path": "assets/tilesets/forest/overlay_moss.png",
+      "anchor": "tile"
+    },
+    {
+      "path": "assets/tilesets/forest/overlay_stone.png",
+      "anchor": "tile"
+    }
+  ]
+}
