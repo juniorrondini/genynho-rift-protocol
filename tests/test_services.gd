@@ -126,7 +126,7 @@ func test_main_scene_routes_to_screen() -> void:
 	await tree.process_frame
 	await tree.process_frame
 	var router: SceneRouter = main.get_node("Router")
-	t.eq(router.current_path, SceneRouter.SCREENS[&"combat"], "abre a arena de combate")
+	t.eq(router.current_path, SceneRouter.SCREENS[&"run"], "abre a run procedural (#14)")
 	t.check(router.current != null and router.current.get_parent() == main.get_node("Screens"), "tela no container")
 	var ok: bool = await router.go_to("occlusion")
 	t.check(ok, "troca para a cena de oclusão")
