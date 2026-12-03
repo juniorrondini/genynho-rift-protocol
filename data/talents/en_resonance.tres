@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TalentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/talent_def.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"en_resonance"
+name_key = "TALENT_EN_RESONANCE"
+description_key = "TALENT_EN_RESONANCE_DESC"
+branch = 3
+tier = 2
+cost = 12
+max_rank = 3
+requires = Array[StringName]([&"en_capacitor"])
+position = Vector2(82.5, 288.4)
+effects = {"resist_energy/flat": 0.06}
+mechanics = {}

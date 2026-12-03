@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TalentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/talent_def.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"mob_magnet"
+name_key = "TALENT_MOB_MAGNET"
+description_key = "TALENT_MOB_MAGNET_DESC"
+branch = 2
+tier = 2
+cost = 10
+max_rank = 3
+requires = Array[StringName]([&"mob_thrusters"])
+position = Vector2(276.9, 115.3)
+effects = {"pickup_radius/inc": 0.1}
+mechanics = {}

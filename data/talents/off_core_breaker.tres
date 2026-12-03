@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TalentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/talent_def.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"off_core_breaker"
+name_key = "TALENT_OFF_CORE_BREAKER"
+description_key = "TALENT_OFF_CORE_BREAKER_DESC"
+branch = 0
+tier = 4
+cost = 60
+max_rank = 1
+requires = Array[StringName]([&"off_overload"])
+position = Vector2(0.0, -600.0)
+effects = {"damage/more": 0.1}
+mechanics = {}

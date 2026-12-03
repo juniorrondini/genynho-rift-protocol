@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TalentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/talent_def.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"def_hardening"
+name_key = "TALENT_DEF_HARDENING"
+description_key = "TALENT_DEF_HARDENING_DESC"
+branch = 1
+tier = 2
+cost = 15
+max_rank = 3
+requires = Array[StringName]([&"def_plating"])
+position = Vector2(199.5, -224.1)
+effects = {"resist_physical/flat": 0.05}
+mechanics = {}

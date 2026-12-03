@@ -258,6 +258,10 @@ func _on_player_spawned(p: Node2D) -> void:
 		_set_hp(pl.health.health, pl.health.max_health)
 		if not pl.health.healed.is_connected(_on_healed.bind(pl)):
 			pl.health.healed.connect(_on_healed.bind(pl))
+		if not pl.health.shield_changed.is_connected(_on_shield_changed.bind(pl)):
+			pl.health.shield_changed.connect(_on_shield_changed.bind(pl))
+		_shield = pl.health.shield
+		_set_hp(pl.health.health, pl.health.max_health)
 
 
 func _on_xp_changed(xp: int, needed: int, level: int) -> void:
@@ -284,10 +288,21 @@ func _on_healed(_amount: float, pl: Player) -> void:
 	_set_hp(pl.health.health, pl.health.max_health)
 
 
+## Escudo atual do jogador (#23): aparece ao lado da vida quando há escudo.
+var _shield: float = 0.0
+
+
+func _on_shield_changed(current: float, _maximum: float, pl: Player) -> void:
+	_shield = current
+	_set_hp(pl.health.health, pl.health.max_health)
+
+
 func _set_hp(current: float, maximum: float) -> void:
 	_hp.max_value = maximum
 	_hp.value = current
 	_hp_text.text = "%d / %d" % [ceili(current), int(maximum)]
+	if _shield >= 1.0:
+		_hp_text.text += "  ·  escudo %d" % floori(_shield)
 
 
 func _process(delta: float) -> void:
