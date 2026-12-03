@@ -47,6 +47,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   limite de 600 sem perder XP. Curva de nível em `data/progression/xp_curve.tres`; barra e nível no
   HUD; anel e som de level up; tom do som de coleta sobe em sequência. 500 fragmentos no chão:
   1% low ≥ 80 FPS (80 testes).
+- Spawn e dificuldade (#20): `SpawnDirector` com orçamento de ameaça por minuto
+  (`base + growth·m^exp`, integral fechada) gasto em grupos por composição definidos em
+  `data/spawning/forest_waves.tres` (6 grupos com janela de tempo e peso; o diretor junta crédito
+  para os grupos caros). Elites por tempo (a partir de 4:00, a cada 75 s): 1,4× maiores, 6× vida,
+  A* próprio, super armor e aura do rift no chão (`elite_aura.png`). Surgimento fora da tela em
+  células livres da `NavGrid`; limite de 140 vivos com teto do crédito guardado (sem avalanche).
+  Invulnerabilidade de 0,5 s com piscar após o jogador levar dano. Arena (`--screen=combat`) usa o
+  diretor; `--director-time=S` começa no segundo S (90 testes).
 - Iluminação 2D em buffer único (`LightField` + `GlowLight`) no lugar de `PointLight2D`:
   arena vazia de 50 para 192 FPS na máquina de referência, mesmo visual.
 
