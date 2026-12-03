@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="XpCurve" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/xp_curve.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+base = 5.0
+growth = 3.0
+exponent = 1.35
