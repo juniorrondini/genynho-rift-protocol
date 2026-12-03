@@ -16,6 +16,7 @@ var facing: String = "s"
 var dead: bool = false
 var _knock: Vector2 = Vector2.ZERO
 var _lock_time: float = 0.0
+var _ranged_cooldown: float = 0.5  # primeiro disparo após meio segundo
 var _flash_tween: Tween
 
 @onready var sprite: AnimatedSprite2D = $Sprite
@@ -65,10 +66,32 @@ func _physics_process(delta: float) -> void:
 			move = Vector2(d.x, d.y * 0.5) * definition.move_speed
 			facing = Iso.facing_from_screen(move, facing)
 	_knock = _knock.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
+	_ranged_attack(delta)
 	velocity = move + _knock
 	move_and_slide()
 	if _lock_time <= 0.0:
 		_play("move" if move != Vector2.ZERO else "idle")
+
+
+## Disparo à distância guiado por `EnemyDef.ranged_weapon` (Issue #17; IA de manter distância: #18).
+func _ranged_attack(delta: float) -> void:
+	var w := definition.ranged_weapon
+	if w == null or target == null:
+		return
+	_ranged_cooldown = maxf(0.0, _ranged_cooldown - delta)
+	if _ranged_cooldown > 0.0:
+		return
+	var to := target.global_position - global_position
+	if Vector2(to.x, to.y * 2.0).length() > definition.ranged_range:
+		return
+	var pool := get_tree().get_first_node_in_group(ProjectilePool.GROUP) as ProjectilePool
+	if pool == null:
+		return
+	pool.fire(global_position, to, w, self, HitboxComponent.Team.ENEMY)
+	_ranged_cooldown = w.cooldown
+	if _lock_time <= 0.0:
+		_play("attack", true)
+		_lock_time = 0.25
 
 
 func _on_hurt(info: Damage, _hb: HitboxComponent) -> void:

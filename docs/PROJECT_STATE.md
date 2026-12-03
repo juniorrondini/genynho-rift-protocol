@@ -45,25 +45,23 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
   - #11 Terreno: terra, pedra, musgo, corrupção, transições Wang · #12 17 props
   - #13 Cena de referência (`docs/REFERENCE_SCENE.md`)
 - #8 Arquitetura orientada a dados e eventos (PR #53)
+- #16 Combate com feedback visual e sonoro (PR #54)
 
 ## Em andamento
 
-- `feat/16-combat` (#16): PR aberto. Combate com feedback visual e sonoro; 45 testes;
-  evidência em `docs/screenshots/combat_v0.2.gif` (Movie Maker, 30 fps fixos).
+- `feat/17-projectiles` (#17): projéteis orientados a dados + iluminação em buffer único.
+  53 testes; benchmark em `docs/PERFORMANCE.md`; evidência `docs/screenshots/projectiles_v0.2.webp`.
 
 ## Próximos passos
 
-1. Merge da #16.
-2. #17 benchmark de 1000 projéteis e projéteis inimigos · #18 IA por estados + separação de
-   horda (hoje os slimes se empilham) · #21 XP.
-3. #20 spawner com orçamento de ameaça (balanceamento: na arena atual, parado, o jogador
-   morre em ~10 s; esperado sem upgrades nem movimento).
-4. #14 Geração procedural do mapa.
+1. Merge da #17.
+2. #18 IA por estados + separação de horda em grade espacial (hoje 30 slimes empilhados no
+   jogador derrubam o jogo para 17 FPS; meta 200 a 60 FPS) · #21 XP.
+3. #19 sprites dos inimigos (Drone Infectado usa `ranged_weapon` = orbe infectado).
+4. #20 spawner com orçamento de ameaça (balanceamento) · #14 geração procedural do mapa.
 
 ## Pendências do ambiente
 
-- Worktree `D:\GAME BONITO\wt-8` não tem `tools/art/_work` (renders brutos, fora do git): lá,
-  `build_assets.py --skip-render` só roda as etapas `terrain,ui,vfx,sfx`.
 - `C:\tools\art\_work\portrait` (renders antigos do retrato): criada por engano por um caminho
   relativo no Blender (corrigido em `render_to`). A remoção automática foi bloqueada pela
   verificação de segurança; pode ser apagada manualmente.

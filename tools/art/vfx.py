@@ -5,6 +5,7 @@ Saída em assets/effects/ (tiras horizontais de frames, alfa limpo, cores da ART
   pulse_projectile.png  4 frames 96x48 (aponta para +X; o motor gira)
   pulse_impact.png      8 frames 128x128 (anel achatado 2:1 no chão + faíscas)
   hit_spark.png         6 frames 64x64 (acerto genérico, branco-ciano)
+  spore_projectile.png  4 frames 64x40 (esporo de corrupção inimigo: magenta/violeta, nunca azul)
 Determinístico (seed fixa).
 """
 from __future__ import annotations
@@ -129,12 +130,53 @@ def hit_spark(rng: np.random.Generator) -> Image.Image:
     return sheet
 
 
+SPORE_RIM = np.array([138, 43, 255], dtype=np.float64)    # rift #8A2BFF
+SPORE_BODY = np.array([225, 91, 255], dtype=np.float64)   # corrupção #E15BFF
+SPORE_CORE = np.array([255, 138, 240], dtype=np.float64)  # núcleo #FF8AF0
+
+
+def spore_projectile(rng: np.random.Generator) -> Image.Image:
+    """Glóbulo de corrupção pulsante com gotículas na cauda. Aponta para +X."""
+    w, h, n = 64, 40, 4
+    sheet = Image.new("RGBA", (w * n, h))
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    cx, cy = w * 0.64, h / 2
+    drops = [(rng.uniform(0.25, 0.9), rng.uniform(-0.5, 0.5), rng.uniform(1.6, 3.0)) for _ in range(5)]
+    lumps = _noise(rng, h, w, 3.5)
+    for f in range(n):
+        ph = f / n * 2 * math.pi
+        dx, dy = x - cx, y - cy
+        squash = 1.0 + 0.08 * math.sin(ph)                  # pulsa (orgânico, não geométrico)
+        r = np.hypot(dx * squash, dy / squash) + (lumps - 0.5) * 3.0
+        body = np.clip(1 - r / 11.0, 0, 1)
+        core = np.clip(1 - np.hypot(dx - 2.5, dy + 2.0) / 5.5, 0, 1) ** 1.5
+        trail = np.zeros_like(x)
+        for k, (d, off, rad) in enumerate(drops):
+            px = cx - 13 - d * 34 - 3 * math.sin(ph + k)
+            py = cy + off * 9 * (0.6 + d)
+            trail = np.maximum(trail, np.clip(1 - np.hypot(x - px, y - py) / (rad * (1.1 - d * 0.5)), 0, 1) * (1 - d * 0.7))
+        # rastro viscoso: afila para trás e ondula, ligando o corpo às gotículas
+        back = np.clip(-dx / (w * 0.55), 0, 1)
+        sway = 2.0 * np.sin(back * 7 + ph) * back
+        smear_w = 7.5 * (1 - back) ** 1.2 + 0.6
+        smear = np.clip(1 - np.abs(dy - sway) / smear_w, 0, 1) * (1 - back) ** 1.6 * (dx < 0)
+        smear *= 0.75 + 0.5 * (lumps - 0.5)
+        inten = np.maximum.reduce([body, trail * 0.9, smear * 0.7])
+        t_ = np.clip(inten, 0, 1)[..., None]
+        rgb = SPORE_RIM * (1 - np.clip(t_ * 2, 0, 1)) + SPORE_BODY * np.clip(t_ * 2, 0, 1)
+        rgb = rgb * (1 - core[..., None]) + SPORE_CORE * core[..., None]
+        alpha = np.clip(inten * 2.0, 0, 1) ** 0.9
+        sheet.paste(_to_img(rgb, alpha), (f * w, 0))
+    return sheet
+
+
 def main() -> int:
     FX.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(SEED)
     pulse_projectile(rng).save(FX / "pulse_projectile.png", optimize=True)
     pulse_impact(rng).save(FX / "pulse_impact.png", optimize=True)
     hit_spark(rng).save(FX / "hit_spark.png", optimize=True)
+    spore_projectile(rng).save(FX / "spore_projectile.png", optimize=True)
     print("vfx ok")
     return 0
 

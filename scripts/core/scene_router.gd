@@ -9,6 +9,8 @@ const SCREENS := {
 	&"reference": "res://scenes/reference/reference_scene.tscn",
 	&"occlusion": "res://scenes/reference/occlusion_scene.tscn",
 	&"combat": "res://scenes/sandbox/combat_sandbox.tscn",
+	&"bench": "res://scenes/bench/projectile_bench.tscn",
+	&"projectiles": "res://scenes/sandbox/projectile_showcase.tscn",
 }
 
 @export var container: Node
