@@ -127,6 +127,9 @@ Camadas de física: 1 world, 2 player, 3 enemies, 4 pickups, 5 player_hitbox, 6 
 - Surgimento de inimigos (`SpawnDirector.pick_point`) usa o custo de caminho do campo de fluxo
   (≤ 18 células), não só a distância em linha reta.
 
+- `MapValidator` (#15): flood fill (vizinhança 4) + regras de jogabilidade; `test_map_validation.gd`
+  roda 500 seeds (~45 s) e lista as que falham. Lote avulso: `tools/sim/map_batch.gd -- --count=N`.
+
 ### Spawn e dificuldade (Issue #20)
 
 - `WaveTable` (`data/spawning/forest_waves.tres`): curva de ameaça por minuto
