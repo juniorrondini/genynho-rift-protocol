@@ -3,6 +3,7 @@ extends TestCase
 ## todas as animações existem nas 8 direções.
 
 const DIRS := ["s", "se", "e", "ne", "n", "nw", "w", "sw"]
+const ENEMY_ANIMS := ["idle", "move", "windup", "attack", "hurt", "death"]
 
 
 func test_props_have_anchor_and_footprint() -> void:
@@ -44,4 +45,24 @@ func test_genynho_has_all_animations_8_dirs() -> void:
 
 
 func test_slime_has_all_animations_8_dirs() -> void:
-	_check_frames("res://assets/enemies/slime/slime_frames.tres", ["idle", "move", "attack", "hurt", "death"])
+	_check_frames("res://assets/enemies/slime/slime_frames.tres", ENEMY_ANIMS)
+
+
+func test_beetle_has_all_animations_8_dirs() -> void:
+	_check_frames("res://assets/enemies/beetle/beetle_frames.tres", ENEMY_ANIMS)
+
+
+func test_drone_has_all_animations_8_dirs() -> void:
+	_check_frames("res://assets/enemies/drone/drone_frames.tres", ENEMY_ANIMS)
+
+
+func test_enemy_defs_are_valid_and_distinct() -> void:
+	var seen := {}
+	for id in ["slime", "beetle", "drone"]:
+		var def: EnemyDef = load("res://data/enemies/%s.tres" % id)
+		t.check(def != null, "def %s existe" % id)
+		if def == null:
+			continue
+		t.eq(def.validate().size(), 0, "%s válido %s" % [id, str(def.validate())])
+		seen[def.archetype] = id
+	t.eq(seen.size(), 3, "um arquétipo por inimigo (perseguidor, tanque, atirador)")

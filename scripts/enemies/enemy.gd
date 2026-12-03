@@ -83,6 +83,11 @@ func _apply_definition() -> void:
 	sprite.sprite_frames = definition.sprite_frames
 	sprite.offset = definition.sprite_offset
 	($Collision as CollisionPolygon2D).polygon = Iso.ground_ellipse(definition.radius)
+	var hurt_shape := ($Hurtbox/Shape as CollisionShape2D)
+	hurt_shape.shape = hurt_shape.shape.duplicate()
+	(hurt_shape.shape as CircleShape2D).radius = definition.hurt_radius
+	hurtbox.position = Vector2(0, -definition.hurt_height)
+	($Shadow as Sprite2D).scale = Vector2.ONE * 0.7 * definition.radius / 26.0   # 26 = slime
 	if definition.light_color.a > 0.0:
 		var l := GlowLight.make(Color(definition.light_color, 1.0), definition.light_color.a, 0.8)
 		l.position = Vector2(0, -30)
@@ -229,12 +234,15 @@ func _begin_windup() -> void:
 			_telegraph.show_line(global_position, _lock_dir, dash + definition.radius, definition.radius * 2.2, definition.windup_time)
 		ARCH.RANGED:
 			_telegraph.show_line(global_position, _lock_dir, 220.0, 34.0, definition.windup_time)
-	# antecipação: achata e estica (squash & stretch)
-	if _squash_tween != null:
-		_squash_tween.kill()
-	_squash_tween = create_tween()
-	_squash_tween.tween_property(sprite, ^"scale", Vector2(1.14, 0.86), definition.windup_time * 0.8)
-	_play("idle", true)
+	if _has_anim("windup"):
+		_play("windup", true)   # antecipação pintada na arte (#19)
+	else:
+		# sem arte de preparação: achata e estica (squash & stretch)
+		if _squash_tween != null:
+			_squash_tween.kill()
+		_squash_tween = create_tween()
+		_squash_tween.tween_property(sprite, ^"scale", Vector2(1.14, 0.86), definition.windup_time * 0.8)
+		_play("idle", true)
 
 
 func _begin_attack() -> void:
@@ -331,6 +339,10 @@ func _on_died(_source: Node) -> void:
 	tw.tween_property(self, ^"modulate:a", 0.0, 0.35)
 	await tw.finished
 	queue_free()
+
+
+func _has_anim(anim: String) -> bool:
+	return sprite.sprite_frames != null and sprite.sprite_frames.has_animation("%s_%s" % [anim, facing])
 
 
 func _play(anim: String, restart: bool = false) -> void:

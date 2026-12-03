@@ -194,23 +194,26 @@ func _place_enemies(center: Vector2) -> void:
 	if live_enemies:
 		_start_horde(center)
 		return
-	var frames: SpriteFrames = load("res://assets/enemies/slime/slime_frames.tres")
-	var spots := [[Vector2(250, 140), "w", "idle"], [Vector2(330, 60), "sw", "attack"], [Vector2(420, 170), "w", "move"]]
+	# [id, posição, direção, animação]: um de cada inimigo do bioma, posados (Issue #19)
+	var spots := [["slime", Vector2(250, 140), "w", "idle"], ["slime", Vector2(330, 60), "sw", "attack"],
+		["slime", Vector2(420, 170), "w", "move"], ["beetle", Vector2(-420, 210), "se", "idle"],
+		["drone", Vector2(470, -60), "sw", "idle"]]
 	for s in spots:
+		var def: EnemyDef = load("res://data/enemies/%s.tres" % s[0])
 		var e := Node2D.new()
-		e.position = center + s[0]
+		e.position = center + s[1]
 		var sh := Sprite2D.new()
 		sh.texture = load("res://assets/effects/shadow_soft.png")
-		sh.scale = Vector2(0.7, 0.7)
+		sh.scale = Vector2.ONE * 0.7 * def.radius / 26.0
 		e.add_child(sh)
 		var spr := AnimatedSprite2D.new()
-		spr.sprite_frames = frames
-		spr.offset = Vector2(0, -44)
-		spr.play("%s_%s" % [s[2], s[1]])
+		spr.sprite_frames = def.sprite_frames
+		spr.offset = def.sprite_offset
+		spr.play("%s_%s" % [s[3], s[2]])
 		spr.frame = _rng.randi_range(0, 4)
 		e.add_child(spr)
 		if lights_enabled:
-			var l := GlowLight.make(Color("#E15BFF"), 0.5, 0.9)
+			var l := GlowLight.make(Color(def.light_color, 1.0), def.light_color.a, 0.9)
 			l.position = Vector2(0, -30)
 			e.add_child(l)
 		world.add_child(e)
