@@ -27,6 +27,8 @@ var _action_lock: float = 0.0
 var _locked_anim: String = ""
 var _dash_requested: bool = false
 var weapon: WeaponDef
+## Raio de coleta de XP (px no chão), da definição; melhorias somam aqui (#22/#23).
+var pickup_radius: float = 90.0
 var _fire_cooldown: float = 0.0
 var _attack_requested: bool = false
 var _attack_dir: Vector2 = Vector2.ZERO
@@ -90,6 +92,7 @@ func _apply_definition() -> void:
 	move_speed = def.move_speed
 	dash_distance = def.dash_distance
 	dash_cooldown = def.dash_cooldown
+	pickup_radius = def.pickup_radius
 	health.max_health = def.max_health
 	health.revive()
 	if def.sprite_frames != null:

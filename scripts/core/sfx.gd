@@ -11,6 +11,8 @@ const SOUNDS := {
 	&"enemy_death": preload("res://assets/audio/sfx/enemy_death.wav"),
 	&"player_hurt": preload("res://assets/audio/sfx/player_hurt.wav"),
 	&"dash": preload("res://assets/audio/sfx/dash.wav"),
+	&"xp_pickup": preload("res://assets/audio/sfx/xp_pickup.wav"),
+	&"level_up": preload("res://assets/audio/sfx/level_up.wav"),
 }
 ## Intervalo mínimo (s) entre duas execuções do mesmo som e máximo de cópias simultâneas.
 const MIN_INTERVAL: float = 0.035
@@ -33,7 +35,8 @@ func _ready() -> void:
 
 
 ## Toca `id` em `at` (posição no mundo). Retorna a voz usada ou null se foi limitado.
-func play(id: StringName, at: Vector2, volume_db: float = 0.0, pitch_jitter: float = 0.07) -> AudioStreamPlayer2D:
+func play(id: StringName, at: Vector2, volume_db: float = 0.0, pitch_jitter: float = 0.07,
+		pitch: float = 1.0) -> AudioStreamPlayer2D:
 	var stream: AudioStream = SOUNDS.get(id)
 	assert(stream != null, "som desconhecido: %s" % id)
 	if stream == null:
@@ -48,7 +51,7 @@ func play(id: StringName, at: Vector2, volume_db: float = 0.0, pitch_jitter: flo
 	v.stream = stream
 	v.global_position = at
 	v.volume_db = volume_db
-	v.pitch_scale = 1.0 + _rng.randf_range(-pitch_jitter, pitch_jitter)
+	v.pitch_scale = pitch + _rng.randf_range(-pitch_jitter, pitch_jitter)
 	v.play()
 	return v
 

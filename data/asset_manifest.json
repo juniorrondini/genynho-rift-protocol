@@ -68,6 +68,10 @@
       "anchor": "center"
     },
     {
+      "path": "assets/effects/level_up.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/effects/pulse_impact.png",
       "anchor": "center"
     },
@@ -104,6 +108,10 @@
       "anchor": "center"
     },
     {
+      "path": "assets/effects/xp_gems.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/tilesets/forest/base_dirt.png",
       "anchor": "tile"
     },
@@ -128,6 +136,9 @@
       "path": "assets/audio/sfx/enemy_death.wav"
     },
     {
+      "path": "assets/audio/sfx/level_up.wav"
+    },
+    {
       "path": "assets/audio/sfx/player_hurt.wav"
     },
     {
@@ -135,6 +146,9 @@
     },
     {
       "path": "assets/audio/sfx/pulse_hit.wav"
+    },
+    {
+      "path": "assets/audio/sfx/xp_pickup.wav"
     }
   ]
 }

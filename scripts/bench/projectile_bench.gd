@@ -12,6 +12,7 @@ const WARMUP_S: float = 3.0
 var count: int = 1000
 var seconds: float = 10.0
 var enemies: int = 60
+var gems: int = 0   ## fragmentos de XP mantidos no chão (Issue #21)
 var no_lights: bool = false  ## diagnóstico: remove todas as PointLight2D
 
 var _arena: Node
@@ -35,6 +36,8 @@ func _ready() -> void:
 			seconds = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--bench-enemies="):
 			enemies = int(arg.get_slice("=", 1))
+		elif arg.begins_with("--bench-gems="):
+			gems = int(arg.get_slice("=", 1))
 		elif arg == "--bench-no-lights":
 			no_lights = true
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
@@ -75,6 +78,7 @@ func _process(delta: float) -> void:
 		var dir := Vector2(cos(_angle), sin(_angle) * 0.5).normalized()
 		_pool.fire(origin, dir, _weapons[budget % _weapons.size()], _player, HitboxComponent.Team.PLAYER)
 		budget -= 1
+	_refill_gems(origin)
 	if _t < WARMUP_S:
 		return
 	_frame_ms.append(dt_ms)
@@ -83,6 +87,22 @@ func _process(delta: float) -> void:
 	_active_samples.append(_pool.active_count)
 	if _t >= WARMUP_S + seconds:
 		_report()
+
+
+## Mantém `gems` fragmentos: 1 em 5 nasce dentro do raio de coleta (fluxo contínuo de atração).
+func _refill_gems(origin: Vector2) -> void:
+	if gems <= 0:
+		return
+	var field := get_tree().get_first_node_in_group(XpGemField.GROUP) as XpGemField
+	if field == null:
+		return
+	var budget := 60
+	while field.active_count < gems and budget > 0:
+		_angle += 2.39996
+		var near := budget % 5 == 0
+		var r := randf_range(40.0, 85.0) if near else randf_range(160.0, 1100.0)
+		field.spawn(origin + Vector2(cos(_angle) * r, sin(_angle) * r * 0.5), 1 + budget % 7, near)
+		budget -= 1
 
 
 func _report() -> void:
@@ -101,6 +121,7 @@ func _report() -> void:
 	var result := {
 		"count": count,
 		"enemies": enemies,
+		"gems": gems,
 		"frames": n,
 		"avg_fps": snappedf(1000.0 / avg, 0.1),
 		"p1_low_fps": snappedf(1000.0 / p99, 0.1),

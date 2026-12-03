@@ -97,3 +97,17 @@ Também medido e descartado: as `Area2D` (hurtbox + contato) dos 200 inimigos cu
 
 **200 inimigos com IA:** FPS médio ~105 (acima de 60); 1% low 56–58 (os 1% piores frames ficam um
 pouco abaixo de 60). O caso de 1000 projéteis do #17 não piorou (1% low 84–92 antes, 91–92 agora).
+
+## Issue #21 — fragmentos de XP no chão
+
+`--screen=bench --bench-count=0 --bench-enemies=20 --bench-gems=N --bench-seconds=10`, execuções
+intercaladas (a máquina tinha carga externa; compare pares, não valores isolados).
+
+| Fragmentos | FPS médio | 1% low |
+|---|---|---|
+| 0 | 197 / 187 | 110 / 101 |
+| 500 | 176 / 145 | 97 / 80 |
+
+Um fragmento não é um nó: posição, estado e valor ficam em arrays compactos e o desenho é um
+único MultiMesh (sem alocação por quadro). 1 em 5 fragmentos do benchmark nasce dentro do raio de
+coleta, então atração e coleta também são exercitadas.

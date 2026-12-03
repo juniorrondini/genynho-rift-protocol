@@ -11,6 +11,8 @@ Paleta sonora (coerente com a ART_DIRECTION: tecnologia Genesys limpa x corrupç
   enemy_death   slime estourando: borbulha líquida descendente
   player_hurt   Genynho atingido: zumbido metálico curto, levemente distorcido
   dash          deslocamento: sopro de jato com varredura
+  xp_pickup     coleta de fragmento de XP: "tim" cristalino curto (o jogo sobe o pitch em sequência)
+  level_up      subida de nível: arpejo ascendente brilhante com cauda cintilante
 """
 from __future__ import annotations
 
@@ -128,12 +130,42 @@ def dash(rng: np.random.Generator) -> np.ndarray:
     return _fade_out(_normalize(x, -8.0))
 
 
+def xp_pickup(rng: np.random.Generator) -> np.ndarray:
+    dur = 0.16
+    t = _t(dur)
+    f0 = 1568.0                                                            # sol6: agudo, leve
+    bell = sum(a * np.sin(2 * np.pi * f0 * m * t + p) * np.exp(-t * d)
+               for m, a, d, p in ((1.0, 1.0, 26, 0.0), (2.76, 0.35, 40, 0.3), (5.4, 0.12, 60, 1.1)))
+    click = _onepole(rng.standard_normal(len(t)), 6000) * np.exp(-t * 400) * 0.25
+    x = bell * _env(dur, 0.001, 0.15) + click
+    return _fade_out(_normalize(x, -9.0))
+
+
+def level_up(rng: np.random.Generator) -> np.ndarray:
+    dur = 0.9
+    t = _t(dur)
+    x = np.zeros(len(t))
+    notes = (523.25, 659.25, 783.99, 1046.5)                               # dó maior, arpejo
+    for k, f in enumerate(notes):
+        start = k * 0.07
+        i = int(start * SR)
+        seg = _t(dur - start)
+        tone = (np.sin(2 * np.pi * f * seg) + 0.4 * np.sin(2 * np.pi * 2 * f * seg)
+                + 0.15 * np.sin(2 * np.pi * 3.01 * f * seg)) * np.exp(-seg * (3.2 + k * 0.4))
+        x[i:i + len(seg)] += tone * (0.8 + 0.1 * k)
+    shimmer = _onepole(rng.standard_normal(len(t)), 9000) - _onepole(rng.standard_normal(len(t)), 3000)
+    x += 0.15 * shimmer * np.clip(t / 0.25, 0, 1) * np.exp(-t * 4)
+    return _fade_out(_normalize(np.tanh(0.9 * x), -6.0), 30.0)
+
+
 SOUNDS = {
     "pulse_fire": pulse_fire,
     "pulse_hit": pulse_hit,
     "enemy_death": enemy_death,
     "player_hurt": player_hurt,
     "dash": dash,
+    "xp_pickup": xp_pickup,
+    "level_up": level_up,
 }
 
 

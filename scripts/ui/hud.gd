@@ -78,6 +78,10 @@ func _ready() -> void:
 	EventBus.player_spawned.connect(_on_player_spawned)
 	EventBus.player_damaged.connect(_on_player_damaged)
 	EventBus.enemy_killed.connect(func(_e: Node2D, _xp_value: int) -> void: kills += 1)
+	EventBus.xp_changed.connect(_on_xp_changed)
+	EventBus.level_up.connect(_on_level_up)
+	if GameState.is_running():
+		_on_xp_changed(GameState.run.xp, GameState.xp_to_next(), GameState.run.level)
 	var p := get_tree().get_first_node_in_group(&"player") as Player
 	if p != null:
 		_on_player_spawned(p)
@@ -89,6 +93,22 @@ func _on_player_spawned(p: Node2D) -> void:
 		_set_hp(pl.health.health, pl.health.max_health)
 		if not pl.health.healed.is_connected(_on_healed.bind(pl)):
 			pl.health.healed.connect(_on_healed.bind(pl))
+
+
+func _on_xp_changed(xp: int, needed: int, level: int) -> void:
+	_xp.max_value = maxi(needed, 1)
+	_xp.value = xp
+	_level_label.text = "Nv %d" % level
+
+
+func _on_level_up(_level: int) -> void:
+	# pulso no nível e clarão na barra
+	_level_label.pivot_offset = _level_label.size * 0.5
+	var tw := create_tween().set_parallel()
+	tw.tween_property(_level_label, ^"scale", Vector2.ONE * 1.5, 0.12).set_trans(Tween.TRANS_BACK)
+	tw.tween_property(_xp, ^"modulate", Color(2.2, 2.2, 2.2), 0.08)
+	tw.chain().tween_property(_level_label, ^"scale", Vector2.ONE, 0.25)
+	tw.tween_property(_xp, ^"modulate", Color.WHITE, 0.35)
 
 
 func _on_player_damaged(_amount: float, current: float, maximum: float) -> void:
