@@ -162,6 +162,19 @@ para grupos caros):
 | 9 | 159 | 141 | 51 | 20 | 6 | 0 |
 | 10 | 182 | 203 | 88 | 20 | 11 | 1 |
 
+### Armas (Issue #24)
+
+- `WeaponDef` (`data/weapons/*.tres`) tem `pattern` (PROJECTILE, ORBIT, CHAIN) e `levels:
+  Array[WeaponLevel]` (níveis 2..5: somas de dano/contagem/perfuração/alcance, multiplicadores de
+  cooldown/área). `at_level(n)` devolve uma cópia com os níveis acumulados; a base nunca muda.
+- `WeaponInventory` (filho do Player, `MAX_SLOTS` = 4): `add` (nova no nível 1 ou sobe o nível;
+  0 = recusada), `can_take` (para as cartas do #22), `primary()` (projétil disparado pelo Player).
+  Emite `EventBus.weapons_changed` para o HUD.
+- Executores por padrão, filhos do Player: `OrbitExecutor` (orbes em elipse 2:1 com
+  `HitboxComponent.repeat_interval`), `ChainExecutor` (`top_level`; alvo mais próximo por distância
+  no chão, saltos até `count` dentro de `chain_range`, dano por `HurtboxComponent.receive`).
+- `--weapons=pulse:3,orbit:2,chain:1` monta o inventário para vitrine e depuração.
+
 ## Definições (Resources em `scripts/defs/`, dados em `data/`)
 
 `CharacterDef`, `WeaponDef`, `EnemyDef`, `UpgradeDef`, `TalentDef` — cada uma com `validate()`

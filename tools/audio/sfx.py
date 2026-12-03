@@ -13,6 +13,7 @@ Paleta sonora (coerente com a ART_DIRECTION: tecnologia Genesys limpa x corrupç
   dash          deslocamento: sopro de jato com varredura
   xp_pickup     coleta de fragmento de XP: "tim" cristalino curto (o jogo sobe o pitch em sequência)
   level_up      subida de nível: arpejo ascendente brilhante com cauda cintilante
+  chain_zap     raio encadeado: estalos elétricos com zumbido descendente
 """
 from __future__ import annotations
 
@@ -158,6 +159,16 @@ def level_up(rng: np.random.Generator) -> np.ndarray:
     return _fade_out(_normalize(np.tanh(0.9 * x), -6.0), 30.0)
 
 
+def chain_zap(rng: np.random.Generator) -> np.ndarray:
+    dur = 0.32
+    t = _t(dur)
+    crackle = rng.standard_normal(len(t)) * (rng.random(len(t)) < 0.35)      # estalos esparsos
+    buzz = np.sign(np.sin(2 * np.pi * _sweep(180.0, 90.0, dur))) * 0.35       # zumbido elétrico
+    hiss = _onepole(rng.standard_normal(len(t)), 7000) * 0.5
+    x = (_onepole(crackle, 5000) + buzz + hiss) * _env(dur, 0.002, 0.28)
+    return _fade_out(_normalize(np.tanh(1.4 * x), -8.0))
+
+
 SOUNDS = {
     "pulse_fire": pulse_fire,
     "pulse_hit": pulse_hit,
@@ -166,6 +177,7 @@ SOUNDS = {
     "dash": dash,
     "xp_pickup": xp_pickup,
     "level_up": level_up,
+    "chain_zap": chain_zap,
 }
 
 

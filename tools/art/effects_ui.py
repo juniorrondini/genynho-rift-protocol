@@ -187,6 +187,41 @@ def icon_dash(im, s):
         d.line([(s * 0.06, y), (s * 0.3, y)], fill=(127, 243, 255, 200), width=int(s * .025))
 
 
+def icon_orbit(im, s):
+    """Orbes Orbitais: três esferas de energia girando em volta de um núcleo, com trilha de órbita."""
+    c = s / 2
+    im.alpha_composite(_glow_layer(s, lambda d: d.ellipse((c - s * .36, c - s * .36, c + s * .36, c + s * .36), outline=(70, 230, 255, 160), width=int(s * .06)), s * .05))
+    d = ImageDraw.Draw(im)
+    d.ellipse((c - s * .34, c - s * .34, c + s * .34, c + s * .34), outline=(127, 243, 255, 120), width=int(s * .015))
+    d.ellipse((c - s * .1, c - s * .1, c + s * .1, c + s * .1), fill=(30, 91, 255, 255))
+    d.ellipse((c - s * .055, c - s * .055, c + s * .055, c + s * .055), fill=(232, 244, 255, 255))
+    for k in range(3):
+        a = -math.pi / 2 + k * 2 * math.pi / 3
+        x, y = c + math.cos(a) * s * .34, c + math.sin(a) * s * .34
+        im.alpha_composite(_glow_layer(s, lambda g, x=x, y=y: g.ellipse((x - s * .14, y - s * .14, x + s * .14, y + s * .14), fill=(70, 230, 255, 200)), s * .04))
+        d = ImageDraw.Draw(im)
+        for j in range(1, 4):   # rastro no sentido da órbita
+            b = a - j * 0.22
+            tx, ty = c + math.cos(b) * s * .34, c + math.sin(b) * s * .34
+            r = s * (0.075 - j * 0.015)
+            d.ellipse((tx - r, ty - r, tx + r, ty + r), fill=(127, 243, 255, 150 - j * 35))
+        d.ellipse((x - s * .09, y - s * .09, x + s * .09, y + s * .09), fill=(61, 139, 255, 255))
+        d.ellipse((x - s * .05, y - s * .06, x + s * .03, y + s * .02), fill=(232, 244, 255, 255))
+
+
+def icon_chain(im, s):
+    """Raios Encadeados: raio que salta entre três alvos."""
+    pts = [(s * .14, s * .78), (s * .34, s * .55), (s * .28, s * .47), (s * .52, s * .38), (s * .46, s * .3), (s * .84, s * .16)]
+    nodes = [pts[0], (s * .5, s * .42), pts[-1]]
+    im.alpha_composite(_glow_layer(s, lambda d: d.line(pts, fill=(70, 230, 255, 230), width=int(s * .12), joint="curve"), s * .05))
+    d = ImageDraw.Draw(im)
+    d.line(pts, fill=(127, 243, 255, 255), width=int(s * .06), joint="curve")
+    d.line(pts, fill=(244, 250, 255, 255), width=int(s * .025), joint="curve")
+    for (x, y) in nodes:
+        d.ellipse((x - s * .085, y - s * .085, x + s * .085, y + s * .085), fill=(255, 122, 26, 255))
+        d.ellipse((x - s * .045, y - s * .045, x + s * .045, y + s * .045), fill=(255, 214, 160, 255))
+
+
 def main() -> int:
     FX.mkdir(parents=True, exist_ok=True)
     UI.mkdir(parents=True, exist_ok=True)
@@ -202,6 +237,8 @@ def main() -> int:
     icon("pulse", icon_pulse)
     icon("overload", icon_overload)
     icon("dash", icon_dash)
+    icon("orbit", icon_orbit)
+    icon("chain", icon_chain)
     print("efeitos e UI gerados")
     return 0
 

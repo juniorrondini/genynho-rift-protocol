@@ -30,7 +30,10 @@ var _dash_velocity: Vector2 = Vector2.ZERO
 var _action_lock: float = 0.0
 var _locked_anim: String = ""
 var _dash_requested: bool = false
+## Arma de projétil principal (nivelada), espelho de `inventory.primary()`.
 var weapon: WeaponDef
+## Armas e níveis (Issue #24).
+var inventory: WeaponInventory
 ## Raio de coleta de XP (px no chão), da definição; melhorias somam aqui (#22/#23).
 var pickup_radius: float = 90.0
 var _fire_cooldown: float = 0.0
@@ -52,7 +55,12 @@ func _ready() -> void:
 	autofire = OS.get_cmdline_user_args().has("--autofire")
 	collision_layer = 1 << 1   # player
 	collision_mask = 1         # world
+	inventory = WeaponInventory.new(self)
+	inventory.name = "Weapons"
+	add_child(inventory)
+	inventory.changed.connect(func() -> void: weapon = inventory.primary())
 	_apply_definition()
+	inventory.apply_debug_args()
 	($Collision as CollisionPolygon2D).polygon = Iso.ground_ellipse(32.0)
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
@@ -99,7 +107,9 @@ func _apply_definition() -> void:
 	var def := definition if definition != null else GameState.character
 	if def == null:
 		return
-	weapon = def.starting_weapon
+	if def.starting_weapon != null and inventory != null and not inventory.has(def.starting_weapon.id):
+		inventory.add(def.starting_weapon)
+	weapon = inventory.primary() if inventory != null else def.starting_weapon
 	move_speed = def.move_speed
 	dash_distance = def.dash_distance
 	dash_cooldown = def.dash_cooldown
@@ -144,7 +154,11 @@ func _handle_attack() -> void:
 	var pool := get_tree().get_first_node_in_group(ProjectilePool.GROUP) as ProjectilePool
 	if pool == null:
 		return
-	pool.fire(global_position + dir.normalized() * 26.0, dir, weapon, self, HitboxComponent.Team.PLAYER)
+	var n := maxi(1, weapon.count)
+	for k in n:   # leque centrado na mira
+		var a := deg_to_rad(weapon.spread_deg) * (k - (n - 1) * 0.5)
+		var d := dir.rotated(a)
+		pool.fire(global_position + d.normalized() * 26.0, d, weapon, self, HitboxComponent.Team.PLAYER)
 	EventBus.weapon_fired.emit(global_position, weapon)
 	_fire_cooldown = weapon.cooldown
 	facing = Iso.facing_from_screen(dir, facing)

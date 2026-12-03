@@ -31,6 +31,10 @@ signal xp_changed(xp: int, needed: int, level: int)
 @warning_ignore("unused_signal")
 signal level_up(level: int)
 
+# --- Armas (Issue #24): [{id, icon, level}] na ordem dos slots
+@warning_ignore("unused_signal")
+signal weapons_changed(slots: Array)
+
 # --- Spawn (Issue #20)
 @warning_ignore("unused_signal")
 signal elite_spawned(enemy: Node2D)

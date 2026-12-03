@@ -11,6 +11,8 @@ Saída em assets/effects/ (tiras horizontais de frames, alfa limpo, cores da ART
   xp_gems.png           grade 4x4 de 64x88: linhas = pequeno, médio, grande (ciano #46E6FF) e
                         dourado raro; colunas = brilho percorrendo as facetas. Pés (chão) em y=80.
   level_up.png          8 frames 256x128: anel de luz ciano se abrindo no chão (2:1) + centelhas
+  orbit_orb.png         6 frames 64x64: orbe orbital (núcleo branco, casca ciano pulsando, loop)
+  chain_bolt.png        128x32: corte do raio encadeado (Line2D em modo tile, sem emenda)
   elite_aura.png        8 frames 224x112: aura de elite no chão (anel duplo de runas do rift, gira em loop)
 Determinístico (seed fixa).
 """
@@ -339,6 +341,40 @@ def elite_aura(rng: np.random.Generator) -> Image.Image:
     return sheet
 
 
+
+def orbit_orb(rng: np.random.Generator) -> Image.Image:
+    """Orbe orbital: esfera de energia com núcleo branco e casca ciano que pulsa (6 quadros, loop)."""
+    w = h = 64
+    n = 6
+    sheet = Image.new("RGBA", (w * n, h))
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    r = np.hypot(x - w / 2 + 0.5, y - h / 2 + 0.5) / (w / 2)
+    ang = np.arctan2(y - h / 2, x - w / 2)
+    for f in range(n):
+        ph = f / n * 2 * math.pi
+        swirl = 0.5 + 0.5 * np.sin(ang * 3 + ph + r * 6)
+        shell = np.clip(1 - np.abs(r - 0.42) / (0.12 + 0.03 * math.sin(ph)), 0, 1) * (0.7 + 0.3 * swirl)
+        core = np.clip(1 - r / 0.3, 0, 1) ** 1.5
+        halo = np.clip(1 - r / 0.95, 0, 1) ** 2.2 * 0.55
+        inten = np.clip(np.maximum.reduce([shell, core * 1.1, halo]), 0, 1)
+        sheet.paste(_to_img(_colorize(inten), np.clip(inten * 1.3, 0, 1)), (f * w, 0))
+    return sheet
+
+
+def chain_bolt(rng: np.random.Generator) -> Image.Image:
+    """Textura do raio encadeado (Line2D, modo tile): corte transversal com núcleo branco, borda
+    ciano e halo; ruído ao longo do comprimento para cintilar."""
+    w, h = 128, 32
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    t = np.abs(y - h / 2 + 0.5) / (h / 2)
+    flick = 0.8 + 0.2 * np.sin(x / w * 2 * math.pi * 3)   # periódico: a textura repete sem emenda
+    core = np.clip(1 - t / 0.18, 0, 1)
+    edge = np.clip(1 - t / 0.5, 0, 1) ** 1.5 * 0.8
+    halo = np.clip(1 - t, 0, 1) ** 2.5 * 0.5
+    inten = np.clip(np.maximum.reduce([core, edge * flick, halo]), 0, 1)
+    return _to_img(_colorize(inten), np.clip(inten * 1.4, 0, 1))
+
+
 def main() -> int:
     FX.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(SEED)
@@ -351,6 +387,8 @@ def main() -> int:
     xp_gems(rng).save(FX / "xp_gems.png", optimize=True)
     level_up(rng).save(FX / "level_up.png", optimize=True)
     elite_aura(rng).save(FX / "elite_aura.png", optimize=True)
+    orbit_orb(rng).save(FX / "orbit_orb.png", optimize=True)
+    chain_bolt(rng).save(FX / "chain_bolt.png", optimize=True)
     print("vfx ok")
     return 0
 
