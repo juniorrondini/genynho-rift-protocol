@@ -191,6 +191,19 @@ para grupos caros):
   com seed da run + nível, 1/2/3 ou clique, rerolar, `EventBus.upgrade_chosen`. Flags:
   `--no-levelup`, `--show-levelup`, `--levelup-luck=N`.
 
+### Ciclo da run (Issues #31/#39)
+
+- `GameState.start_run(seed)` cria um `RunState` novo: nada passa de uma run para outra. O
+  `run_id` é único (tempo + seed + aleatório). `run_clock` liga o relógio nas cenas de run;
+  `_process` é pausável.
+- Fim da run: `EventBus.player_died` chama `end_run(false)`; sobreviver até
+  `SURVIVAL_VICTORY_TIME` (12:00, provisório até o #29) chama `end_run(true)`. `end_run` copia as
+  armas e melhorias do jogador, calcula os fragmentos e os credita uma vez por `run_id`
+  (`SaveService.credit_run`).
+- Fragmentos: 1 a cada 10 abates, 5 por elite, 2 por minuto; vitória 100%, derrota 60% (`DEFEAT_KEEP`).
+- `RunEndScreen` (`attach` na run e na arena): mostra `RunState.summary()`, pausa e oferece
+  "Nova run" (`RunWorld.next_seed = -1`) e "Repetir seed"; `GameState.clear_run()` ao sair.
+
 ## Definições (Resources em `scripts/defs/`, dados em `data/`)
 
 `CharacterDef`, `WeaponDef`, `EnemyDef`, `UpgradeDef`, `TalentDef` — cada uma com `validate()`

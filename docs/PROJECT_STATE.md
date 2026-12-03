@@ -53,15 +53,16 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 - #20 Spawn e dificuldade: orçamento de ameaça, grupos, elites (PR #59)
 - #14 Mapa procedural por seed (PR #60) · #15 validação de mapas, 500 seeds (PR #61)
 - #24 Armas: Pulso, Orbes Orbitais, Raios Encadeados, 5 níveis cada, inventário de 4 (PR #62)
-- #22 Level up com cartas: 5 raridades, elegibilidade, pesos, rerolar
+- #22 Level up com cartas: 5 raridades, elegibilidade, pesos, rerolar (PR #63)
+- #31 Ciclo da run · #39 telas de vitória/derrota (falta o retorno ao HUB, que depende do #36)
 
 ## Em andamento
 
-- Próximas: #31/#39 ciclo da run e telas de fim.
+- Próximas: #29 chefe (substitui a vitória provisória por tempo) e #36 HUB.
 
 ## Próximos passos
 
-1. #31/#39 (fecham o loop jogável da v0.2).
+1. Loop jogável da v0.2 fechado: run → level up → vitória/derrota → nova run.
 2. #29 primeiro chefe na arena gerada; recompensa na sala secreta (#30).
 3. #44: bloqueio de merge exige proteção de branch (GitHub Pro ou repo público) — decisão do dono.
 

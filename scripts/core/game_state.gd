@@ -4,6 +4,15 @@ extends Node
 
 const DEFAULT_CHARACTER := "res://data/characters/genynho.tres"
 const XP_CURVE := "res://data/progression/xp_curve.tres"
+## Vitória provisória por sobrevivência (GDD §3.1: o Rift abre o chefe por volta de 12:00). O
+## chefe (#29) passa a encerrar a run com vitória; até lá, sobreviver até aqui é vitória.
+const SURVIVAL_VICTORY_TIME: float = 720.0
+## Fragmentos de Núcleo (GDD §10): por abate, por elite e por minuto sobrevivido.
+const FRAGMENTS_PER_KILLS: int = 10        ## 1 fragmento a cada N abates
+const FRAGMENTS_PER_ELITE: int = 5
+const FRAGMENTS_PER_MINUTE: int = 2
+## Fração creditada na derrota (100 % na vitória).
+const DEFEAT_KEEP: float = 0.6
 
 var character: CharacterDef
 var xp_curve: XpCurve
@@ -19,21 +28,64 @@ class RunState:
 	var level: int = 1
 	var xp: int = 0          ## XP dentro do nível atual
 	var total_xp: int = 0
-	var fragments: int = 0
+	var elites: int = 0
+	var fragments: int = 0          ## creditados no fim (após a regra de vitória/derrota)
+	var fragments_earned: int = 0   ## ganhos na run, antes da regra
 	var finished: bool = false
 	var victory: bool = false
+	var credited: bool = false      ## a recompensa entrou no perfil nesta run (não em repetição)
+	## [{id, icon, level}] — armas no fim da run (fotografia do inventário do jogador)
+	var weapons: Array = []
+	## id da melhoria -> vezes escolhida (fotografia de Player.stats no fim da run)
+	var upgrades: Dictionary = {}
+
+	## Resumo para a tela de fim (Issue #39): os valores exibidos vêm daqui.
+	func summary() -> Dictionary:
+		return {
+			"victory": victory, "time": time, "kills": kills, "elites": elites, "level": level,
+			"total_xp": total_xp, "weapons": weapons.duplicate(true), "upgrades": upgrades.duplicate(),
+			"fragments_earned": fragments_earned, "fragments": fragments, "run_seed": run_seed,
+		}
 
 
 func _ready() -> void:
 	character = load(DEFAULT_CHARACTER) as CharacterDef
 	xp_curve = load(XP_CURVE) as XpCurve
+	EventBus.player_died.connect(func() -> void: end_run(false))
+
+
+func _process(delta: float) -> void:
+	# pausável: o tempo da run para com a árvore pausada (level up, pausa)
+	if is_running() and run_clock:
+		tick(delta)
+		if run.time >= SURVIVAL_VICTORY_TIME:
+			end_run(true)
+
+
+## Liga o relógio da run (as cenas de run ligam; testes avançam o tempo à mão com `tick`).
+var run_clock: bool = false
+
+
+## Copia armas e melhorias do jogador para o RunState (fotografia do fim da run).
+func _snapshot_player() -> void:
+	var p := get_tree().get_first_node_in_group(&"player") as Player if is_inside_tree() else null
+	if p == null:
+		return
+	run.weapons.clear()
+	if p.inventory != null:
+		for s in p.inventory.slots:
+			var w: WeaponDef = s["base"]
+			run.weapons.append({"id": w.id, "icon": w.icon, "level": int(s["level"])})
+	run.upgrades = p.stats.levels.duplicate()
 
 
 ## Inicia uma run. `run_seed` 0 gera uma seed aleatória (registrada para reprodução).
 func start_run(run_seed: int = 0) -> RunState:
 	run = RunState.new()
+	run_clock = false
 	run.run_seed = run_seed if run_seed != 0 else (randi() | 1)
-	run.id = "%d-%d" % [Time.get_unix_time_from_system(), run.run_seed]
+	# único mesmo repetindo a seed no mesmo segundo ("Repetir seed"): recompensa uma vez por run
+	run.id = "%d-%d-%08x" % [Time.get_unix_time_from_system(), run.run_seed, randi()]
 	EventBus.run_started.emit(run.run_seed)
 	EventBus.xp_changed.emit(0, xp_to_next(), 1)
 	return run
@@ -49,10 +101,25 @@ func tick(delta: float) -> void:
 
 
 ## Conta o abate. O XP do inimigo vira fragmentos no chão e só entra ao ser coletado (add_xp).
-func register_kill(_xp_value: int = 0) -> void:
+func register_kill(_xp_value: int = 0, elite: bool = false) -> void:
 	if not is_running():
 		return
 	run.kills += 1
+	if elite:
+		run.elites += 1
+
+
+## Fragmentos ganhos até agora (antes da regra de vitória/derrota).
+func fragments_earned() -> int:
+	if run == null:
+		return 0
+	return run.kills / FRAGMENTS_PER_KILLS + run.elites * FRAGMENTS_PER_ELITE + int(run.time / 60.0) * FRAGMENTS_PER_MINUTE
+
+
+## Fragmentos creditados ao encerrar com `victory`.
+func fragments_for(victory: bool) -> int:
+	var e := fragments_earned()
+	return e if victory else floori(e * DEFEAT_KEEP)
 
 
 func xp_to_next() -> int:
@@ -83,11 +150,20 @@ func end_run(victory: bool) -> void:
 		return
 	run.finished = true
 	run.victory = victory
-	run.fragments = run.kills / 10 + (25 if victory else 0)
-	if SaveService.credit_run(run.id, run.fragments):
+	_snapshot_player()
+	run.fragments_earned = fragments_earned()
+	run.fragments = fragments_for(victory)
+	run.credited = SaveService.credit_run(run.id, run.fragments)
+	if run.credited:
 		var stats: Dictionary = SaveService.profile["stats"]
 		stats["runs"] = int(stats.get("runs", 0)) + 1
 		stats["kills"] = int(stats.get("kills", 0)) + run.kills
 		stats["best_time"] = maxf(float(stats.get("best_time", 0.0)), run.time)
 		SaveService.save_profile()
 	EventBus.run_ended.emit(victory, run.time, run.kills)
+
+
+## Descarta a run encerrada (estado temporário isolado: nada dela passa para a próxima).
+func clear_run() -> void:
+	run = null
+	run_clock = false

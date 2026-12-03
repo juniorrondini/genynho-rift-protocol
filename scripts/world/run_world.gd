@@ -18,6 +18,10 @@ const CAMERA_MARGIN: float = 360.0
 ## Seed fixa (> 0) para testes e cenas montadas; 0 = `--seed=N` ou aleatória.
 @export var fixed_seed: int = 0
 
+## Seed da próxima run, definida pela tela de fim (#39): > 0 repete a seed; -1 sorteia uma nova
+## (ignora `--seed`); 0 = regra normal. Consumida no `_ready`.
+static var next_seed: int = 0
+
 var map: MapData
 var map_seed: int = 0
 var nav: NavGrid
@@ -36,13 +40,22 @@ var gen_ms: float = 0.0
 
 
 func _ready() -> void:
-	map_seed = fixed_seed if fixed_seed > 0 else seed_from_args()
+	if fixed_seed > 0:
+		map_seed = fixed_seed
+	elif next_seed > 0:
+		map_seed = next_seed
+	elif next_seed < 0:
+		map_seed = randi_range(1, 999_999)
+	else:
+		map_seed = seed_from_args()
+	next_seed = 0
 	overview = OS.get_cmdline_user_args().has("--overview")
 	var t0 := Time.get_ticks_usec()
 	map = MapGenerator.new(gen_params).generate(map_seed)
 	gen_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	print("RUN seed=%d gen=%.0fms floor=%d objects=%d" % [map_seed, gen_ms, map.floor_count(), map.objects.size()])
 	GameState.start_run(map_seed)
+	GameState.run_clock = true
 	build_ground()
 	_build_walls()
 	_place_objects()
@@ -58,6 +71,7 @@ func _ready() -> void:
 	add_child(pause_menu)
 	if not overview:
 		LevelUpScreen.attach(self)
+		RunEndScreen.attach(self)
 	if OS.get_cmdline_user_args().has("--show-pause"):   # evidência: abre a pausa logo após entrar
 		get_tree().create_timer(0.6).timeout.connect(pause_menu.open)
 	_setup_combat()
