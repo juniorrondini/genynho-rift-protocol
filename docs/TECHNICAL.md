@@ -46,11 +46,21 @@ Debug: `godot --path . -- --screen=occlusion`.
 | `HealthComponent` | vida, `take_damage`/`heal`/`revive`, sinais `damaged`, `died` (uma vez), `changed`; `invulnerable` |
 | `HitboxComponent` (Area2D) | causa dano; `team`, `damage`, `knockback`, `repeat_interval` |
 | `HurtboxComponent` (Area2D) | recebe dano de hitboxes da equipe oposta e aplica no Health ligado; dano contínuo por intervalo |
-| `Projectile` (pool em `ProjectilePool`) | hitbox de acerto único (`repeat_interval` ≥ 10 s): só acerta ao **entrar** numa hurtbox |
 
-Por que acerto único só na entrada: um projétil devolvido ao pool não emite `area_exited`; se a
-hurtbox o mantivesse na lista de sobreposição, o próximo disparo (nova `hit_key()`) acertaria o
-alvo antigo no instante do lançamento (`test_reused_projectile_does_not_ghost_hit_previous_target`).
+Hitboxes de acerto único (`repeat_interval` ≥ 10 s) só acertam ao **entrar** numa hurtbox.
+
+### Projéteis (`ProjectilePool`, Issue #17)
+
+Sem nó nem `Area2D` por projétil. Estado em arrays compactos (ativos em `0..active_count-1`,
+remoção troca com o último); movimento em espaço de tela; colisão por grade espacial (128 px) contra
+`HurtboxComponent.of_team(equipe-alvo)`, aplicada por `HurtboxComponent.receive()`; desenho por um
+`MultiMeshInstance2D` por visual (`ProjectileVisuals.ALL`: `pulse`, `spore`) com quadro da animação
+escolhido no shader e caixa envolvente recalculada a cada frame (a do servidor incluía os slots
+inativos e descartava o desenho). Comportamentos por `WeaponDef`: `pierce`, `bounces`
+(ricochete para o alvo mais próximo não atingido), `split_count` (fragmentos em leque que herdam
+os alvos já atingidos), `homing_turn_deg` (giro cresce perto do alvo para não orbitar). Cada
+projétil acerta cada alvo uma vez. Inimigos disparam com `EnemyDef.ranged_weapon` (equipe ENEMY).
+Números: `docs/PERFORMANCE.md`.
 
 Feedback (`CombatFeedback`, só apresentação, guiado pelo EventBus): números de dano (Manrope 800,
 `UiFonts`), hit flash (shader), hit stop, screen shake e sons. Os sons são sintetizados por
@@ -81,11 +91,17 @@ Composição por nós-componente: `HealthComponent`, `HurtboxComponent`, `Hitbox
 
 ## Performance
 
-- Pooling de projéteis, XP e números de dano.
+Medições e método: `docs/PERFORMANCE.md` (benchmark `--screen=bench`).
+
+- Iluminação 2D por `LightField` (buffer único de luz em meia resolução + uma passada de
+  multiplicação), não `PointLight2D`: no renderizador de compatibilidade cada `PointLight2D`
+  redesenha o que ilumina. Fontes de luz são `GlowLight`.
+- Projéteis orientados a dados com grade espacial e MultiMesh (1000 ativos: 1% low ≥ 84 FPS).
+- Pooling de XP e números de dano.
 - IA escalonada (inimigos distantes atualizam a cada N frames); flow field compartilhado para hordas.
 - Colisão inimigo-inimigo por separação em grid espacial (sem física rígida para hordas).
 - Atlas por conjunto de sprites; `VisibleOnScreenNotifier2D`/culling de decoração.
-- Benchmarks em `docs/BENCHMARKS.md` (cenas de estresse com 50/100/200/400 inimigos).
+- Benchmarks de horda (50/100/200 inimigos) entram no `docs/PERFORMANCE.md` com a #18.
 
 ## Save
 

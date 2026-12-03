@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/weapon_def.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"infected_orb"
+name_key = "WEAPON_INFECTED_ORB"
+damage = 10.0
+cooldown = 1.8
+projectile_speed = 330.0
+range_px = 700.0
+pierce = 0
+knockback = 60.0
+damage_type = 2
+projectile_visual = &"spore"
+projectile_radius = 12.0

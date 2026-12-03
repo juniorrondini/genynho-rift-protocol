@@ -27,7 +27,16 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   inimigo, dano no jogador, dash) e autoload `Sfx`; etapas `vfx` e `sfx` no `build_assets.py`;
   áudio no manifesto e no validador (45 testes).
 
+- Projéteis (#17): sistema orientado a dados (arrays compactos, grade espacial, MultiMesh) com
+  atravessar, ricochete, fragmentação e teleguiado por `WeaponDef`; projéteis inimigos
+  (`EnemyDef.ranged_weapon`, orbe infectado com arte de esporo magenta); benchmark
+  `--screen=bench` e vitrine `--screen=projectiles`; `docs/PERFORMANCE.md` (53 testes).
+- Iluminação 2D em buffer único (`LightField` + `GlowLight`) no lugar de `PointLight2D`:
+  arena vazia de 50 para 192 FPS na máquina de referência, mesmo visual.
+
 ### Corrigido
+- Projéteis com poucos ativos não eram desenhados quando longe da origem do mundo (caixa
+  envolvente do MultiMesh); teleguiado orbitava alvos dentro do raio de curva.
 - Projétil reutilizado do pool acertava o alvo anterior no instante do disparo (metade dos tiros
   se perdia). Teste de regressão.
 - HUD e números de dano usavam o peso mais fino da Manrope variável; agora 700/800.

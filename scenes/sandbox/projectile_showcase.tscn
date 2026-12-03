@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/sandbox/projectile_showcase.gd" id="1"]
+
+[node name="ProjectileShowcase" type="Node"]
+script = ExtResource("1")

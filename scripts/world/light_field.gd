@@ -1,0 +1,77 @@
+class_name LightField
+extends CanvasLayer
+## Iluminação 2D em buffer único (Issue #17, desempenho). Substitui CanvasModulate + PointLight2D:
+##   1. Um SubViewport compartilha o World2D da tela e desenha só a camada GlowLight.LIGHT_LAYER
+##      (sprites de brilho aditivos), em `resolution_scale` da resolução.
+##   2. Esta CanvasLayer (entre o mundo e o HUD) cobre a tela com esse buffer em blend_mul:
+##      cor final = cor do mundo x min(1, ambiente + soma das luzes).
+## Mesmo modelo de luz do Godot, mas custo fixo em vez de uma passada de cena por luz.
+
+const SHADER := preload("res://shaders/light_field.gdshader")
+
+## Luz ambiente (equivale à cor do CanvasModulate).
+@export var ambient: Color = Color("#8FA6C9"):
+	set(v):
+		ambient = v
+		if _mat != null:
+			_mat.set_shader_parameter(&"ambient", ambient)
+## Fração da resolução do buffer de luz (a luz é suave; meia resolução basta).
+@export var resolution_scale: float = 0.5
+
+var _vp: SubViewport
+var _rect: TextureRect
+var _mat: ShaderMaterial
+
+
+func _ready() -> void:
+	layer = 1
+	var main_vp := get_viewport()
+	main_vp.canvas_cull_mask &= ~GlowLight.LIGHT_LAYER
+	_vp = SubViewport.new()
+	_vp.name = "LightBuffer"
+	_vp.world_2d = main_vp.world_2d
+	_vp.canvas_cull_mask = GlowLight.LIGHT_LAYER
+	_vp.transparent_bg = true
+	_vp.disable_3d = true
+	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_vp)
+	_mat = ShaderMaterial.new()
+	_mat.shader = SHADER
+	_mat.set_shader_parameter(&"ambient", ambient)
+	_rect = TextureRect.new()
+	_rect.name = "Multiply"
+	_rect.texture = _vp.get_texture()
+	_rect.material = _mat
+	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_rect)
+	main_vp.size_changed.connect(_resize)
+	_resize()
+	RenderingServer.frame_pre_draw.connect(_sync)
+
+
+func _exit_tree() -> void:
+	if RenderingServer.frame_pre_draw.is_connected(_sync):
+		RenderingServer.frame_pre_draw.disconnect(_sync)
+	var main_vp := get_viewport()
+	if main_vp != null:
+		main_vp.canvas_cull_mask |= GlowLight.LIGHT_LAYER
+
+
+func _resize() -> void:
+	var size := get_viewport().get_visible_rect().size
+	_vp.size = Vector2i(maxi(1, int(size.x * resolution_scale)), maxi(1, int(size.y * resolution_scale)))
+
+
+## Copia a câmera da tela (já com zoom, look-ahead e shake do frame) para o buffer de luz.
+func _sync() -> void:
+	if not is_inside_tree():
+		return
+	_vp.canvas_transform = Transform2D().scaled(Vector2.ONE * resolution_scale) * get_viewport().canvas_transform
+
+
+## Tamanho atual do buffer (testes/diagnóstico).
+func buffer_size() -> Vector2i:
+	return _vp.size

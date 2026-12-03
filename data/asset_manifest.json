@@ -84,6 +84,10 @@
       "anchor": "center"
     },
     {
+      "path": "assets/effects/spore_projectile.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/tilesets/forest/base_dirt.png",
       "anchor": "tile"
     },

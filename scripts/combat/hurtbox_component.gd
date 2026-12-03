@@ -2,8 +2,9 @@ class_name HurtboxComponent
 extends Area2D
 ## Área que recebe dano. Detecta HitboxComponent da equipe oposta e aplica o dano no
 ## HealthComponent ligado. Dano contínuo respeita `repeat_interval` por hitbox.
-## Hitboxes de acerto único (projéteis) só acertam ao entrar: um projétil devolvido ao pool não
-## emite `area_exited`, e mantê-lo na lista fazia o próximo disparo acertar o alvo antigo.
+## Hitboxes de acerto único só acertam ao entrar (não ficam na lista de sobreposição).
+## Projéteis não usam Area2D: o ProjectilePool consulta o registro por equipe (`of_team`) numa
+## grade espacial e aplica o ataque por `receive` (Issue #17).
 
 const ONE_SHOT_INTERVAL: float = 10.0
 
@@ -11,20 +12,43 @@ signal hurt(info: Damage, hitbox: HitboxComponent)
 
 @export var team: HitboxComponent.Team = HitboxComponent.Team.PLAYER:
 	set(v):
+		if is_inside_tree():
+			(_registry[team] as Array).erase(self)
+			(_registry[v] as Array).append(self)
 		team = v
 		_apply_layers()
 @export var health: HealthComponent
 ## Resistências por tipo (Damage.Type -> fração; negativo = fraqueza).
 @export var resistances: Dictionary = {}
 
+## Hurtboxes na árvore, por equipe (consultadas pelo ProjectilePool).
+static var _registry: Dictionary = {HitboxComponent.Team.PLAYER: [], HitboxComponent.Team.ENEMY: []}
+
 var _cooldowns: Dictionary = {}  # HitboxComponent.hit_key() -> segundos restantes
 var _overlapping: Array[HitboxComponent] = []
+var _shape: CollisionShape2D
+
+
+static func of_team(t: HitboxComponent.Team) -> Array:
+	return _registry[t]
+
+
+func _enter_tree() -> void:
+	(_registry[team] as Array).append(self)
+
+
+func _exit_tree() -> void:
+	(_registry[team] as Array).erase(self)
 
 
 func _ready() -> void:
 	monitoring = true
 	monitorable = true
 	_apply_layers()
+	for c in get_children():
+		if c is CollisionShape2D:
+			_shape = c
+			break
 	area_entered.connect(_on_area_entered)
 	area_exited.connect(_on_area_exited)
 
@@ -65,6 +89,39 @@ func _physics_process(delta: float) -> void:
 			_overlapping.erase(hb)
 		elif not _cooldowns.has(hb.hit_key()):
 			_try_hit(hb)
+
+
+## Pode receber dano agora (vivo, detectando, sem invulnerabilidade).
+func can_be_hit() -> bool:
+	return monitoring and health != null and not health.is_dead() and not health.invulnerable
+
+
+## Centro da área de dano no mundo.
+func center() -> Vector2:
+	return _shape.global_position if _shape != null else global_position
+
+
+## Raio da área de dano (CircleShape2D; outras formas usam o retângulo envolvente).
+func radius() -> float:
+	if _shape == null or _shape.shape == null:
+		return 0.0
+	var s := _shape.shape
+	var k := absf(_shape.global_scale.x)
+	if s is CircleShape2D:
+		return (s as CircleShape2D).radius * k
+	return s.get_rect().size.length() * 0.5 * k
+
+
+## Aplica um ataque vindo de fora do sistema de áreas (projéteis). Retorna o dano aplicado ou null.
+func receive(attack: Damage.Attack, direction: Vector2, source: Node, rng: RandomNumberGenerator) -> Damage:
+	if not can_be_hit():
+		return null
+	var info := Damage.compute(attack, resistances, rng, direction, source)
+	info.amount = health.take_damage(info.amount, info.source)
+	if info.amount <= 0.0:
+		return null
+	hurt.emit(info, null)
+	return info
 
 
 func _try_hit(hb: HitboxComponent) -> void:

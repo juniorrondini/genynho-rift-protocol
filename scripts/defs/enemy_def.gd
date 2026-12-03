@@ -13,6 +13,12 @@ extends Resource
 @export var sprite_offset: Vector2 = Vector2(0, -44)
 @export var light_color: Color = Color(0, 0, 0, 0)  ## alfa 0 = sem luz
 
+@export_group("Ataque à distância")
+## Arma de projétil (equipe ENEMY). Nula = só contato.
+@export var ranged_weapon: WeaponDef
+## Distância no chão (px, sem o achatamento 2:1) a partir da qual dispara no jogador.
+@export var ranged_range: float = 520.0
+
 
 func validate() -> PackedStringArray:
 	var errs := PackedStringArray()
@@ -24,4 +30,7 @@ func validate() -> PackedStringArray:
 		errs.append("%s: xp_value negativo" % id)
 	if sprite_frames == null:
 		errs.append("%s: sem sprite_frames" % id)
+	if ranged_weapon != null:
+		for e in ranged_weapon.validate():
+			errs.append("%s/%s" % [id, e])
 	return errs

@@ -33,7 +33,10 @@ talentos de Path of Exile 2, riqueza de cenário de Torchlight II.
 - **Fill:** ambiente azul-petróleo `#1E3A4A`, baixo.
 - **Rim light:** contraluz ciano `#7FF3FF` em personagens e inimigos (separa a silhueta do chão escuro).
 - **Fontes locais:** cristais (ciano/violeta), Genynho (azul do botão), corrupção (magenta).
-  No Godot: `PointLight2D` com texturas suaves + `CanvasModulate` para a noite do bioma.
+  No Godot: fontes `GlowLight` (textura suave) somadas num buffer de luz (`LightField`) que
+  multiplica a cena por `ambiente + luzes`; ambiente da noite do bioma `#8FA6C9`. Mesmo resultado
+  visual das `PointLight2D` + `CanvasModulate` originais, a custo fixo (`docs/PERFORMANCE.md`).
+  Projéteis brilham sobre o cenário (desenhados acima dos objetos: legibilidade em combate).
 - **Sombras:** elipse de contato suave (opacidade 35–45 %), nunca sombra projetada dura.
   Oclusão ambiente leve na base dos objetos.
 
