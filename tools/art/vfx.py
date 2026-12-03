@@ -6,6 +6,8 @@ Saída em assets/effects/ (tiras horizontais de frames, alfa limpo, cores da ART
   pulse_impact.png      8 frames 128x128 (anel achatado 2:1 no chão + faíscas)
   hit_spark.png         6 frames 64x64 (acerto genérico, branco-ciano)
   spore_projectile.png  4 frames 64x40 (esporo de corrupção inimigo: magenta/violeta, nunca azul)
+  telegraph_circle.png  256x128 área no chão (2:1)   } canais: R = contorno, G = progresso
+  telegraph_line.png    256x64 faixa de investida    } (0 na origem, 1 na borda/ponta), A = máscara
 Determinístico (seed fixa).
 """
 from __future__ import annotations
@@ -170,6 +172,43 @@ def spore_projectile(rng: np.random.Generator) -> Image.Image:
     return sheet
 
 
+def telegraph_circle(rng: np.random.Generator) -> Image.Image:
+    """Área de impacto no chão, já achatada 2:1. O shader colore e preenche (ART_DIRECTION §7)."""
+    w, h = 256, 128
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    nx, ny = (x - w / 2 + 0.5) / (w / 2 - 6), (y - h / 2 + 0.5) / (h / 2 - 3)
+    r = np.hypot(nx, ny)
+    wob = (_noise(rng, h, w, 5.0) - 0.5) * 0.05           # borda levemente orgânica
+    edge = 1.0 + wob
+    outline = np.clip(1 - np.abs(r - edge * 0.93) / 0.07, 0, 1) ** 1.2
+    mask = np.clip((edge - r) / 0.04, 0, 1)
+    progress = np.clip(r / edge, 0, 1)
+    out = np.zeros((h, w, 4))
+    out[..., 0] = outline
+    out[..., 1] = progress
+    out[..., 3] = mask
+    return Image.fromarray((out * 255).astype(np.uint8), "RGBA")
+
+
+def telegraph_line(rng: np.random.Generator) -> Image.Image:
+    """Faixa de investida: origem em x=0, ponta em x=w. Cantos arredondados, ponta em seta suave."""
+    w, h = 256, 64
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    u = x / (w - 1)
+    v = np.abs((y - h / 2 + 0.5) / (h / 2 - 3))
+    taper = np.where(u > 0.86, 1 - (u - 0.86) / 0.14 * 0.9, 1.0)   # afina na ponta (seta)
+    half = 0.92 * taper
+    wob = (_noise(rng, h, w, 6.0) - 0.5) * 0.06
+    inside = np.clip((half + wob - v) / 0.08, 0, 1) * np.clip(u / 0.03, 0, 1) * np.clip((1 - u) / 0.02, 0, 1)
+    outline = np.clip(1 - np.abs(v - (half + wob - 0.06)) / 0.09, 0, 1) * inside
+    chev = np.clip(1 - np.abs(((u * 7 - v * 0.9) % 1.0) - 0.5) / 0.08, 0, 1) * 0.35 * inside   # setas internas
+    out = np.zeros((h, w, 4))
+    out[..., 0] = np.maximum(outline, chev)
+    out[..., 1] = u
+    out[..., 3] = inside
+    return Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8), "RGBA")
+
+
 def main() -> int:
     FX.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(SEED)
@@ -177,6 +216,8 @@ def main() -> int:
     pulse_impact(rng).save(FX / "pulse_impact.png", optimize=True)
     hit_spark(rng).save(FX / "hit_spark.png", optimize=True)
     spore_projectile(rng).save(FX / "spore_projectile.png", optimize=True)
+    telegraph_circle(rng).save(FX / "telegraph_circle.png", optimize=True)
+    telegraph_line(rng).save(FX / "telegraph_line.png", optimize=True)
     print("vfx ok")
     return 0
 

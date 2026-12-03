@@ -88,6 +88,14 @@
       "anchor": "center"
     },
     {
+      "path": "assets/effects/telegraph_circle.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/effects/telegraph_line.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/tilesets/forest/base_dirt.png",
       "anchor": "tile"
     },
