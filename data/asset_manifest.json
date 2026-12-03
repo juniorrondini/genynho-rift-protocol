@@ -64,6 +64,10 @@
       "anchor": "center"
     },
     {
+      "path": "assets/effects/elite_aura.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/effects/hit_spark.png",
       "anchor": "center"
     },

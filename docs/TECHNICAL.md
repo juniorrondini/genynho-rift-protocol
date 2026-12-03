@@ -102,6 +102,38 @@ Camadas de física: 1 world, 2 player, 3 enemies, 4 pickups, 5 player_hitbox, 6 
 - `XpCurve` (`data/progression/xp_curve.tres`): `round(base + growth·(nível−1)^expoente)`.
   `GameState.add_xp` sobe vários níveis de uma vez e emite `level_up` por nível e `xp_changed`.
 
+### Spawn e dificuldade (Issue #20)
+
+- `WaveTable` (`data/spawning/forest_waves.tres`): curva de ameaça por minuto
+  `budget_base + budget_growth · m^budget_exponent`, crédito inicial, teto do crédito guardado
+  (`bank_minutes`, nunca abaixo do grupo mais caro elegível), `max_alive`, grupos e elites.
+- `SpawnGroup`: membros (`EnemyDef`) × contagens, janela de tempo, peso, espalhamento. Custo =
+  soma de `EnemyDef.threat` (slime 1, drone 3, besouro 5).
+- `SpawnDirector` (`scripts/spawning/`): acumula a integral da curva; a cada 0,5 s sorteia por peso
+  um grupo elegível e o mantém pendente até o crédito cobrir (grupos caros também aparecem); no
+  máx. 3 grupos por decisão. Elites por tempo, fora do orçamento (`WaveTable.make_elite`).
+  Materialização separada (`spawner`, `alive_counter`): os testes simulam 10 min em milissegundos.
+- Ponto de surgimento: célula livre da `NavGrid` fora do retângulo visível (+90 px) e a até
+  1500 px de chão do jogador; membros espalhados em células livres ao redor.
+- `Player.hurt_iframes` (0,5 s): vários contatos no mesmo instante viram um golpe só.
+
+Simulação de 10 min (`tools/sim/wave_sim.gd -- --minutes=10 --seed=7`, gráfico em
+`docs/screenshots/waves_v0.3.png`; o gasto oscila em torno da curva porque o diretor junta crédito
+para grupos caros):
+
+| Minuto | Ameaça/min (curva) | Gasto | Slimes | Drones | Besouros | Elites |
+|---|---|---|---|---|---|---|
+| 1 | 18 | 20 | 20 | 0 | 0 | 0 |
+| 2 | 29 | 33 | 15 | 6 | 0 | 0 |
+| 3 | 44 | 44 | 27 | 4 | 1 | 0 |
+| 4 | 60 | 52 | 29 | 6 | 1 | 0 |
+| 5 | 78 | 85 | 63 | 4 | 2 | 1 |
+| 6 | 96 | 72 | 49 | 6 | 1 | 1 |
+| 7 | 117 | 140 | 60 | 15 | 7 | 1 |
+| 8 | 138 | 129 | 54 | 15 | 6 | 1 |
+| 9 | 159 | 141 | 51 | 20 | 6 | 0 |
+| 10 | 182 | 203 | 88 | 20 | 11 | 1 |
+
 ## Definições (Resources em `scripts/defs/`, dados em `data/`)
 
 `CharacterDef`, `WeaponDef`, `EnemyDef`, `UpgradeDef`, `TalentDef` — cada uma com `validate()`

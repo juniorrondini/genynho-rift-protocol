@@ -11,6 +11,7 @@ Saída em assets/effects/ (tiras horizontais de frames, alfa limpo, cores da ART
   xp_gems.png           grade 4x4 de 64x88: linhas = pequeno, médio, grande (ciano #46E6FF) e
                         dourado raro; colunas = brilho percorrendo as facetas. Pés (chão) em y=80.
   level_up.png          8 frames 256x128: anel de luz ciano se abrindo no chão (2:1) + centelhas
+  elite_aura.png        8 frames 224x112: aura de elite no chão (anel duplo de runas do rift, gira em loop)
 Determinístico (seed fixa).
 """
 from __future__ import annotations
@@ -301,6 +302,43 @@ def level_up(rng: np.random.Generator) -> Image.Image:
     return sheet
 
 
+RIFT_DEEP = np.array([0x8A, 0x2B, 0xFF], float)
+RIFT_HOT = np.array([0xFF, 0x2B, 0xD6], float)
+RIFT_CORE = np.array([0xFF, 0xB3, 0xF2], float)
+
+
+def elite_aura(rng: np.random.Generator) -> Image.Image:
+    """Aura de elite no chão: anel duplo de runas que gira (loop fecha: 8 quadros = 1/6 de volta)."""
+    w, h, n = 224, 112, 8
+    sheet = Image.new("RGBA", (w * n, h))
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    nx, ny = (x - w / 2 + 0.5) / (w / 2 - 6), (y - h / 2 + 0.5) / (h / 2 - 3)
+    r = np.hypot(nx, ny)
+    ang = np.arctan2(ny, nx)
+    segs = 6
+    jitter = rng.uniform(-0.05, 0.05, segs)
+    for f in range(n):
+        ph = f / n * 2 * math.pi / segs
+        outer = np.clip(1 - np.abs(r - 0.92) / 0.07, 0, 1) ** 1.2
+        # traços (runas) no anel de dentro, girando no sentido contrário
+        t = (ang - ph) * segs / (2 * math.pi)
+        k = np.floor(t).astype(int) % segs
+        frac = t - np.floor(t)
+        dash = ((frac > 0.12 + jitter[k]) & (frac < 0.62 + jitter[k])).astype(float)
+        inner = np.clip(1 - np.abs(r - 0.74) / 0.055, 0, 1) ** 1.2 * dash
+        # pontas que orbitam no anel de fora
+        t2 = (ang + ph * 1.0) * segs / (2 * math.pi)
+        tick = np.clip(1 - np.abs(t2 - np.round(t2)) / 0.08, 0, 1) * np.clip(1 - np.abs(r - 0.92) / 0.14, 0, 1)
+        breath = 0.85 + 0.15 * math.cos(f / n * 2 * math.pi)
+        fill = np.clip(1 - r / 0.9, 0, 1) ** 1.6 * 0.28 * breath
+        inten = np.maximum.reduce([outer * 0.85, inner, tick, fill])
+        i = inten[..., None]
+        rgb = np.where(i < 0.5, RIFT_DEEP + (RIFT_HOT - RIFT_DEEP) * (i / 0.5), RIFT_HOT + (RIFT_CORE - RIFT_HOT) * ((i - 0.5) / 0.5))
+        a = np.clip(inten * 1.3, 0, 1) * (r < 1.0)
+        sheet.paste(_to_img(rgb, a), (f * w, 0))
+    return sheet
+
+
 def main() -> int:
     FX.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(SEED)
@@ -312,6 +350,7 @@ def main() -> int:
     telegraph_line(rng).save(FX / "telegraph_line.png", optimize=True)
     xp_gems(rng).save(FX / "xp_gems.png", optimize=True)
     level_up(rng).save(FX / "level_up.png", optimize=True)
+    elite_aura(rng).save(FX / "elite_aura.png", optimize=True)
     print("vfx ok")
     return 0
 

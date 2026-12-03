@@ -13,3 +13,8 @@ func check(cond: bool, msg: String) -> void:
 func eq(a: Variant, b: Variant, msg: String = "") -> void:
 	if a != b:
 		errors.append("%s esperado=%s obtido=%s" % [msg, str(b), str(a)])
+
+
+func near(a: float, b: float, tolerance: float, msg: String = "") -> void:
+	if absf(a - b) > tolerance:
+		errors.append("%s esperado=%s±%s obtido=%s" % [msg, str(b), str(tolerance), str(a)])

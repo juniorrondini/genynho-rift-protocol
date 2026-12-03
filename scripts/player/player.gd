@@ -14,6 +14,9 @@ signal dashed
 @export var definition: CharacterDef
 
 var facing: String = "s"
+## Invulnerabilidade curta após levar dano (com piscar): cercado pela horda, vários contatos no
+## mesmo instante viram um golpe só (Issue #20).
+@export var hurt_iframes: float = 0.5
 ## Invulnerabilidade (dash, i-frames): espelhada no HealthComponent.
 var invulnerable: bool = false:
 	set(v):
@@ -21,6 +24,7 @@ var invulnerable: bool = false:
 		if health != null:
 			health.invulnerable = v
 var _dash_time_left: float = 0.0
+var _iframes_left: float = 0.0
 var _dash_cooldown_left: float = 0.0
 var _dash_velocity: Vector2 = Vector2.ZERO
 var _action_lock: float = 0.0
@@ -62,11 +66,18 @@ func _physics_process(delta: float) -> void:
 	_dash_cooldown_left = maxf(0.0, _dash_cooldown_left - delta)
 	_action_lock = maxf(0.0, _action_lock - delta)
 	_fire_cooldown = maxf(0.0, _fire_cooldown - delta)
+	if _iframes_left > 0.0:
+		_iframes_left -= delta
+		sprite.modulate.a = 0.45 if fmod(_iframes_left, 0.12) < 0.06 else 1.0
+		if _iframes_left <= 0.0:
+			sprite.modulate.a = 1.0
+			if _dash_time_left <= 0.0:
+				invulnerable = false
 	if _dash_time_left > 0.0:
 		_dash_time_left -= delta
 		velocity = _dash_velocity
 		if _dash_time_left <= 0.0:
-			invulnerable = false
+			invulnerable = _iframes_left > 0.0
 	else:
 		var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		var target := Iso.input_to_screen(input) * move_speed
@@ -104,6 +115,9 @@ func _on_damaged(amount: float, _source: Node) -> void:
 	EventBus.player_damaged.emit(amount, health.health, health.max_health)
 	if not health.is_dead():
 		play_action("hurt")
+		if hurt_iframes > 0.0:
+			_iframes_left = hurt_iframes
+			invulnerable = true
 
 
 func _on_died(_source: Node) -> void:

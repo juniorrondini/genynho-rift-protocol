@@ -14,6 +14,9 @@ const PAD: int = 19
 ## Arena de combate: inimigos vivos (IA, dano) que reaparecem para manter `live_count`.
 @export var live_enemies: bool = false
 @export var live_count: int = 10
+## Arena com SpawnDirector (orçamento de ameaça e ondas, Issue #20) em vez de `live_count` fixo.
+@export var use_director: bool = false
+@export var wave_table: WaveTable
 
 const ENEMY_SCENE := preload("res://scenes/enemies/enemy.tscn")
 
@@ -23,6 +26,7 @@ var _placed: Array[Vector2] = []
 ## Navegação da horda (Issue #18): grade jogável W×H com obstáculos dos objetos.
 var nav: NavGrid
 var horde: Horde
+var director: SpawnDirector
 
 @onready var ground: TileMapLayer = $Ground
 @onready var stone: TileMapLayer = $Stone
@@ -283,8 +287,25 @@ func _start_horde(center: Vector2) -> void:
 	nav = NavGrid.new(ground, Vector2i(W, H))
 	nav.bake_obstacles(get_world_2d().direct_space_state)
 	horde.setup(nav, player)
+	if use_director:
+		_start_director()
+		return
 	for i in live_count:
 		_spawn_live_enemy(center)
+
+
+## Debug/evidência: `-- --director-time=S` começa o diretor no segundo S da run.
+func _start_director() -> void:
+	director = SpawnDirector.new()
+	director.name = "SpawnDirector"
+	director.setup(wave_table if wave_table != null else load("res://data/spawning/forest_waves.tres"), SEED)
+	director.nav = nav
+	director.world = world
+	director.player = player
+	add_child(director)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--director-time="):
+			director.fast_forward(float(arg.get_slice("=", 1)))
 
 
 ## Surge num anel ao redor do jogador, fora da tela próxima, sobre chão jogável.

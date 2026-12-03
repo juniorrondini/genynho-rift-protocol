@@ -49,18 +49,20 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 - #17 Projéteis orientados a dados + iluminação em buffer único (PR #55)
 - #18 IA dos inimigos: FSM por arquétipo, telegraphs, flow field, horda (PR #56)
 - #19 Besouro de Silício e Drone Infectado, windup no Slime (PR #57)
+- #21 XP e coleta: fragmentos, curva de nível, level up (PR #58)
 
 ## Em andamento
 
-- `feat/21-xp` (#21): fragmentos de XP (salto, atração, coleta, fusão, limite), curva de nível,
-  barra no HUD, level up. Evidência `docs/screenshots/xp_v0.3.webp`.
+- `feat/20-spawner` (#20): SpawnDirector (orçamento de ameaça, grupos, elites, limite, fora da
+  tela), i-frames do jogador. Evidências `docs/screenshots/waves_v0.3.png`
+  (simulação de 10 min) e `elite_v0.3.png` (elite com aura em jogo).
 
 ## Próximos passos
 
-1. Merge da #21.
-2. #20 spawner com orçamento de ameaça e balanceamento (inclui
-   invulnerabilidade curta do jogador após dano).
-3. #14 mapa procedural (a `NavGrid` já se monta a partir de qualquer TileMapLayer + props).
+1. Merge da #20.
+2. #14 mapa procedural (a `NavGrid` já se monta a partir de qualquer TileMapLayer + props).
+3. Balanceamento fino da curva de ameaça junto com as melhorias de level up (#22/#23): a curva
+   é só dados (`forest_waves.tres`).
 
 ## Pendências do ambiente
 

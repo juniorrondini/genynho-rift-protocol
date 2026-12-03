@@ -12,6 +12,7 @@ max_health = 16.0
 move_speed = 105.0
 contact_damage = 4.0
 xp_value = 3
+threat = 3.0
 radius = 24.0
 sprite_frames = ExtResource("2_f")
 sprite_offset = Vector2(0, -60)

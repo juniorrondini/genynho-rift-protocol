@@ -16,6 +16,12 @@ extends Resource
 ## têm o corpo mais alto; os grandes (besouro), raio maior.
 @export var hurt_radius: float = 28.0
 @export var hurt_height: float = 30.0
+## Custo no orçamento de ameaça do SpawnDirector (Issue #20): perseguidor comum = 1.
+@export var threat: float = 1.0
+## Escala visual (sprite, sombra, área atingível). Elites usam 1,3–1,6 (ART_DIRECTION §5).
+@export var visual_scale: float = 1.0
+## Variante elite: aura no chão, caminho próprio por A*, atributos multiplicados.
+@export var elite: bool = false
 
 enum Archetype { CHASER, TANK, RANGED }
 
@@ -68,6 +74,10 @@ func validate() -> PackedStringArray:
 		errs.append("%s: keep_min deve ser < keep_max" % id)
 	if windup_time < 0.0 or attack_time <= 0.0 or recover_time < 0.0:
 		errs.append("%s: tempos de ataque inválidos" % id)
+	if threat <= 0.0:
+		errs.append("%s: threat deve ser > 0" % id)
+	if visual_scale <= 0.0:
+		errs.append("%s: visual_scale deve ser > 0" % id)
 	if hurt_radius <= 0.0:
 		errs.append("%s: hurt_radius deve ser > 0" % id)
 	if sprite_frames == null:
