@@ -111,7 +111,7 @@ func test_game_state_run_lifecycle() -> void:
 	GameState.tick(30.0)
 	GameState.end_run(false)
 	t.check(not GameState.is_running(), "run encerrada")
-	t.eq(int(SaveService.profile["fragments"]), 2, "25 abates -> 2 fragmentos")
+	t.eq(int(SaveService.profile["fragments"]), 1, "25 abates -> 2 ganhos, 60% na derrota -> 1 (#31)")
 	t.eq(int(SaveService.profile["stats"]["runs"]), 1, "estatística de runs")
 	GameState.end_run(true)
 	t.eq(int(SaveService.profile["stats"]["runs"]), 1, "encerrar de novo não credita")

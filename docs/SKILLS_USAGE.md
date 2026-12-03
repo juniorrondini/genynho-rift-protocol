@@ -47,5 +47,6 @@ pode ser usada para gerar variações de textura pintada que alimentam o mesmo p
 | #15 | Validação de mapas | `isometric-pathfinding` | Flood fill com a mesma vizinhança da navegação (4, sem cortar quinas); 500 seeds com 0 falhas depois de corrigir a sobreposição de objetos que o próprio lote encontrou (6 seeds); validador testado contra mapas quebrados de propósito. |
 | #24 | Armas | `animated-sprite-generation`, `depth-sorting-occlusion` | Orbe em 6 quadros com loop fechado (fase periódica); raio em tile horizontal que repete sem emenda (`LINE_TEXTURE_TILE`); orbes trocam de z pela metade da elipse (atrás/na frente do Genynho); distância de alvo do raio medida no chão (y × 2). Efeitos existentes conferidos por md5. |
 | #22 | Level up com cartas | Nenhuma Skill específica (sistema de gameplay, como indica a Issue) | Ícones e moldura da carta gerados no pipeline de UI (`effects_ui.py`, ao fim, existentes conferidos por md5); manifesto validado. |
+| #31/#39 | Ciclo da run e telas de fim | Nenhuma Skill específica (sistema de gameplay, como indicam as Issues) | — |
 
 *(atualizado a cada Issue concluída)*

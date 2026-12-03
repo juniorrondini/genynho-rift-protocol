@@ -371,7 +371,7 @@ func _on_died(_source: Node) -> void:
 	hurtbox.set_deferred(&"monitoring", false)
 	contact.set_deferred(&"monitorable", false)
 	EventBus.enemy_killed.emit(self, definition.xp_value if definition != null else 0)
-	GameState.register_kill(definition.xp_value if definition != null else 0)
+	GameState.register_kill(definition.xp_value if definition != null else 0, definition != null and definition.elite)
 	killed.emit(self)
 	sprite.scale = Vector2.ONE
 	_play("death", true)

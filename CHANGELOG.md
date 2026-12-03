@@ -80,10 +80,22 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   próprios, cartas de arma nova e de nível de arma, carta de reserva (cura) quando nada é elegível.
   Rerolar (1 por run), teclas 1/2/3, vários níveis em sequência. Modificadores aplicados ao jogador e
   a todas as armas (`PlayerStats`). Primeira tabela de tradução (`data/i18n/strings.csv`, pt_BR).
+- Ciclo da run e telas de fim (#31/#39): o `RunState` guarda seed, tempo, abates, elites, nível,
+  XP, armas, melhorias e fragmentos. A run termina com derrota quando o Genynho morre, ou com vitória
+  ao sobreviver até 12:00 (regra provisória até o chefe do #29). A recompensa segue o GDD:
+  fragmentos por abates, elites e minutos; 100% na vitória e 60% na derrota; creditada uma vez por
+  `run_id`. Telas de vitória e derrota com contagem animada, armas e melhorias da run, fragmentos
+  ganhos, regra aplicada e total no perfil, e os botões "Nova run" e "Repetir seed". O tempo e os
+  abates do HUD vêm do `RunState`, o mesmo do resumo. Flags: `--end-run=victory|defeat[@S]`,
+  `--upgrades=id:n`.
 - Iluminação 2D em buffer único (`LightField` + `GlowLight`) no lugar de `PointLight2D`:
   arena vazia de 50 para 192 FPS na máquina de referência, mesmo visual.
 
 ### Corrigido
+- O tempo da run (`RunState.time`) nunca avançava: `GameState.tick` não era chamado. Agora o relógio
+  da run anda nas cenas de run e para com o jogo pausado.
+- `run_id` repetia ao jogar a mesma seed no mesmo segundo, e a recompensa da nova run era recusada.
+  Agora o id tem um componente aleatório; há teste de regressão.
 - Templates vizinhos que se sobrepunham podiam pôr dois objetos na mesma célula (6 em 500 seeds);
   agora há um objeto por célula.
 - Inimigos surgiam longe pelo caminho em mapas com corredores (perto em linha reta, mas atrás da

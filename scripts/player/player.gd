@@ -70,6 +70,7 @@ func _ready() -> void:
 	_base_pickup_radius = pickup_radius
 	_apply_definition()
 	inventory.apply_debug_args()
+	_apply_debug_upgrades()
 	($Collision as CollisionPolygon2D).polygon = Iso.ground_ellipse(32.0)
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
@@ -147,6 +148,21 @@ func apply_stats() -> void:
 		health.heal(gained)
 	if inventory != null:
 		inventory.set_modifiers(stats.weapon_mods())
+
+
+## Debug/vitrine: `--upgrades=might:2,haste:1` (escolhas comuns).
+func _apply_debug_upgrades() -> void:
+	for a in OS.get_cmdline_user_args():
+		if not a.begins_with("--upgrades="):
+			continue
+		for part in a.get_slice("=", 1).split(","):
+			var path := "res://data/upgrades/%s.tres" % part.get_slice(":", 0)
+			if not ResourceLoader.exists(path):
+				push_warning("melhoria desconhecida: %s" % part)
+				continue
+			for i in (int(part.get_slice(":", 1)) if part.contains(":") else 1):
+				stats.add(load(path), UpgradeDef.Rarity.COMMON)
+		apply_stats()
 
 
 func _regenerate(delta: float) -> void:

@@ -169,7 +169,11 @@ func _set_hp(current: float, maximum: float) -> void:
 
 func _process(delta: float) -> void:
 	_elapsed += delta
-	_time_label.text = "%02d:%02d" % [int(_elapsed) / 60, int(_elapsed) % 60]
+	var t := _elapsed
+	if GameState.run != null and GameState.run_clock:   # mesmos valores do resumo da run (#39)
+		t = GameState.run.time
+		kills = GameState.run.kills
+	_time_label.text = "%02d:%02d" % [int(t) / 60, int(t) % 60]
 	_kills_label.text = "%d abates" % kills
 
 
