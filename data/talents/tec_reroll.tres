@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TalentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/talent_def.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"tec_reroll"
+name_key = "TALENT_TEC_REROLL"
+description_key = "TALENT_TEC_REROLL_DESC"
+branch = 4
+tier = 3
+cost = 25
+max_rank = 2
+requires = Array[StringName]([&"tec_analyzer"])
+position = Vector2(-195.2, 405.4)
+effects = {}
+mechanics = {"rerolls": 1}

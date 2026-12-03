@@ -79,6 +79,11 @@ func leveled(base: WeaponDef, level: int) -> WeaponDef:
 	w.damage *= 1.0 + float(mods.get("damage_mult", 0.0))
 	w.cooldown *= 1.0 - float(mods.get("cooldown_reduction", 0.0))
 	w.crit_chance = minf(1.0, w.crit_chance + float(mods.get("crit_chance_add", 0.0)))
+	w.crit_mult *= float(mods.get("crit_mult", 1.0))
+	var area := float(mods.get("area", 1.0))   # área (#23): órbita, alcance do raio, tamanho do projétil
+	w.orbit_radius *= area
+	w.chain_range *= area
+	w.projectile_radius *= area
 	return w
 
 

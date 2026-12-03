@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TalentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/talent_def.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"off_power"
+name_key = "TALENT_OFF_POWER"
+description_key = "TALENT_OFF_POWER_DESC"
+branch = 0
+tier = 1
+cost = 10
+max_rank = 5
+requires = Array[StringName]([])
+position = Vector2(0.0, -150.0)
+effects = {"damage/inc": 0.05}
+mechanics = {}

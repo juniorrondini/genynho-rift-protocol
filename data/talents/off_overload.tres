@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TalentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/talent_def.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"off_overload"
+name_key = "TALENT_OFF_OVERLOAD"
+description_key = "TALENT_OFF_OVERLOAD_DESC"
+branch = 0
+tier = 3
+cost = 20
+max_rank = 3
+requires = Array[StringName]([&"off_precision"])
+position = Vector2(0.0, -450.0)
+effects = {"crit_mult/inc": 0.15}
+mechanics = {}

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TalentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/talent_def.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"tec_analyzer"
+name_key = "TALENT_TEC_ANALYZER"
+description_key = "TALENT_TEC_ANALYZER_DESC"
+branch = 4
+tier = 2
+cost = 15
+max_rank = 3
+requires = Array[StringName]([&"tec_nanites"])
+position = Vector2(-130.2, 270.3)
+effects = {"xp_gain/inc": 0.06}
+mechanics = {}

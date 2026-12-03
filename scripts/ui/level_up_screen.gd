@@ -13,6 +13,7 @@ var drafter: UpgradeDrafter
 var player: Player
 ## Rerolagens disponíveis na run (a meta-progressão poderá aumentar).
 var rerolls: int = 1
+var _luck_override: bool = false
 var cards: Array[Dictionary] = []
 var pending: int = 0
 
@@ -76,9 +77,11 @@ static func attach(parent: Node) -> LevelUpScreen:
 	var s := LevelUpScreen.new()
 	s.name = "LevelUpScreen"
 	parent.add_child(s)
+	s.rerolls += int(TalentTree.mechanic(SaveService.profile, "rerolls"))   # talento Recompilar (#34)
 	for a in args:
 		if a.begins_with("--levelup-luck="):   # vitrine de raridades altas
 			s.drafter.luck = float(a.get_slice("=", 1))
+			s._luck_override = true
 	if args.has("--show-levelup"):
 		parent.get_tree().create_timer(0.8).timeout.connect(func() -> void:
 			if GameState.is_running():
@@ -100,6 +103,8 @@ func open() -> void:
 	if player == null:
 		pending = 0
 		return
+	if not _luck_override:   # sorte do jogador (#23: talento Fortuna)
+		drafter.luck = player.stats.value("luck")
 	_draw_cards()
 	visible = true
 	get_tree().paused = true

@@ -60,6 +60,7 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
   melhorias) 5/6 com 6–72 de vida restante, forte 6/6 em 30–38 s.
 - #33 Save v2 (esquema validado, recuperação pelo backup, migração v1→v2, histórico e estatísticas)
   · #32 Economia: carteira com ledger auditável, sem duplicação
+- #23 Atributos (StatBlock) · #34 Árvore de talentos (sistema; a interface é o #35)
 
 ## Em andamento
 

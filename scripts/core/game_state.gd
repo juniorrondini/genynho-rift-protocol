@@ -43,6 +43,11 @@ class RunState:
 	var upgrades: Dictionary = {}
 
 	## Resumo para a tela de fim (Issue #39): os valores exibidos vêm daqui.
+	## Multiplicadores dos atributos do jogador (#23): ganho de XP e de fragmentos.
+	var xp_mult: float = 1.0
+	var fragment_mult: float = 1.0
+	var _xp_carry: float = 0.0
+
 	func summary() -> Dictionary:
 		return {
 			"victory": victory, "time": time, "kills": kills, "elites": elites, "level": level,
@@ -115,7 +120,9 @@ func register_kill(_xp_value: int = 0, elite: bool = false) -> void:
 func fragments_earned() -> int:
 	if run == null:
 		return 0
-	return run.kills / FRAGMENTS_PER_KILLS + run.elites * FRAGMENTS_PER_ELITE + int(run.time / 60.0) * FRAGMENTS_PER_MINUTE 			+ run.boss_bonus
+	var base := run.kills / FRAGMENTS_PER_KILLS + run.elites * FRAGMENTS_PER_ELITE \
+			+ int(run.time / 60.0) * FRAGMENTS_PER_MINUTE + run.boss_bonus
+	return floori(base * run.fragment_mult)
 
 
 ## Chefe derrotado: fragmentos extras sorteados na faixa do chefe e o desbloqueio exclusivo.
@@ -142,6 +149,10 @@ func xp_to_next() -> int:
 func add_xp(amount: int) -> int:
 	if not is_running() or amount <= 0:
 		return 0
+	# ganho de XP (#23): fração guardada para não perder XP no arredondamento
+	var scaled := amount * run.xp_mult + run._xp_carry
+	amount = floori(scaled)
+	run._xp_carry = scaled - amount
 	run.xp += amount
 	run.total_xp += amount
 	var gained := 0

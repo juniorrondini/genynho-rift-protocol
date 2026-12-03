@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TalentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/talent_def.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"mob_dash"
+name_key = "TALENT_MOB_DASH"
+description_key = "TALENT_MOB_DASH_DESC"
+branch = 2
+tier = 2
+cost = 15
+max_rank = 3
+requires = Array[StringName]([&"mob_thrusters"])
+position = Vector2(299.6, 16.3)
+effects = {"dash_cooldown/inc": -0.08}
+mechanics = {}

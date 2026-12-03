@@ -111,6 +111,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 - Economia permanente (#32): carteira de Fragmentos de Núcleo com ledger auditável (ganho, gasto,
   devolução), sem duplicação por referência, saldo nunca negativo, auditoria da soma.
 - Runner de testes: `before_each`/`after_each` opcionais por teste.
+- Atributos (#23): `StatBlock` com modificadores flat, aumentado e "more" de origens rastreáveis,
+  limites por atributo e recálculo por sinal. Novos atributos em jogo: escudo (absorve dano, volta
+  após 4 s; aparece no HUD), área, multiplicador de crítico, sorte, resistências por tipo, recarga
+  do dash, ganho de XP e de fragmentos.
+- Árvore de talentos (#34): 24 talentos em 7 ramos (Ofensiva, Defensiva, Mobilidade, Energia,
+  Tecnologia, Exploração, Purificação) com pré-requisitos, custos crescentes por nível e efeitos em
+  atributos e mecânicas (rerolagem extra, revive único, arma inicial um nível acima). Compra pela
+  carteira, redistribuição com devolução total, aplicação no início da run.
 
 ### Corrigido
 - O tempo da run (`RunState.time`) nunca avançava: `GameState.tick` não era chamado. Agora o relógio

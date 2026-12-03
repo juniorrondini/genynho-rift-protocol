@@ -58,7 +58,8 @@ static func new_profile() -> Dictionary:
 
 
 static func new_stats() -> Dictionary:
-	return {"runs": 0, "wins": 0, "best_time": 0.0, "kills": 0, "elites": 0, "bosses": 0, "play_time": 0.0}
+	return {"runs": 0, "wins": 0, "best_time": 0.0, "kills": 0, "elites": 0, "bosses": 0, "play_time": 0.0,
+			"respecs": 0}
 
 
 ## Grava o perfil atual de forma atômica. Retorna OK ou o código de erro.

@@ -36,8 +36,10 @@ var weapon: WeaponDef
 var inventory: WeaponInventory
 ## Raio de coleta de XP (px no chão), da definição; melhorias somam aqui (#22/#23).
 var pickup_radius: float = 90.0
-## Melhorias da run (Issue #22): modificadores somados; `apply_stats` aplica.
+## Atributos (Issues #22/#23): StatBlock com melhorias da run e talentos; recalcula pelo sinal.
 var stats := PlayerStats.new()
+var _base_dash_cooldown: float = 1.2
+var _shield_wait: float = 0.0
 var _base_move_speed: float = 260.0
 var _base_max_health: float = 100.0
 var _base_pickup_radius: float = 90.0
@@ -68,7 +70,10 @@ func _ready() -> void:
 	_base_move_speed = move_speed
 	_base_max_health = health.max_health
 	_base_pickup_radius = pickup_radius
+	_base_dash_cooldown = dash_cooldown
+	stats.block.changed.connect(_on_stat_changed)
 	_apply_definition()
+	_apply_talents()
 	inventory.apply_debug_args()
 	_apply_debug_upgrades()
 	($Collision as CollisionPolygon2D).polygon = Iso.ground_ellipse(32.0)
@@ -130,24 +135,85 @@ func _apply_definition() -> void:
 	_base_move_speed = move_speed
 	_base_max_health = def.max_health
 	_base_pickup_radius = pickup_radius
+	_base_dash_cooldown = dash_cooldown
 	apply_stats()
 	if def.sprite_frames != null:
 		sprite.sprite_frames = def.sprite_frames
 		sprite.offset = def.sprite_offset
 
 
-## Aplica os modificadores das melhorias (velocidade, vida, coleta, armas). A vida máxima a mais
-## também cura o mesmo valor.
+## Aplica os atributos do StatBlock (velocidade, vida, escudo, coleta, dash, resistências, armas,
+## XP e fragmentos da run). A vida máxima a mais também cura o mesmo valor.
 func apply_stats() -> void:
-	move_speed = _base_move_speed * (1.0 + stats.get_stat("move_speed_mult"))
-	pickup_radius = _base_pickup_radius * (1.0 + stats.get_stat("pickup_radius_mult"))
-	var new_max := _base_max_health + stats.get_stat("max_health_add")
+	_applying = true   # set_base abaixo emite `changed`: não reagendar a partir daqui
+	var b := stats.block
+	b.set_base("move_speed", _base_move_speed)
+	b.set_base("max_health", _base_max_health)
+	b.set_base("pickup_radius", _base_pickup_radius)
+	_applying = false
+	_stats_dirty = false
+	move_speed = b.value("move_speed")
+	pickup_radius = b.value("pickup_radius")
+	dash_cooldown = _base_dash_cooldown * b.value("dash_cooldown")
+	var new_max := b.value("max_health")
 	var gained := new_max - health.max_health
 	health.max_health = new_max
 	if gained > 0.0:
 		health.heal(gained)
+	health.max_shield = b.value("shield")
+	if hurtbox != null:
+		hurtbox.resistances = stats.resistances()
 	if inventory != null:
 		inventory.set_modifiers(stats.weapon_mods())
+	if GameState.run != null:
+		GameState.run.xp_mult = b.value("xp_gain")
+		GameState.run.fragment_mult = b.value("fragment_gain")
+
+
+var _stats_dirty: bool = false
+var _applying: bool = false
+
+
+## Recalcula uma vez por quadro quando o StatBlock muda (vários modificadores de uma escolha).
+func _on_stat_changed(_stat: String) -> void:
+	if _applying or _stats_dirty or not is_inside_tree():
+		return
+	_stats_dirty = true
+	_apply_if_dirty.call_deferred()
+
+
+func _apply_if_dirty() -> void:
+	if _stats_dirty and is_inside_tree():
+		apply_stats()
+
+
+## Talentos permanentes do perfil (Issue #34), aplicados no início da run.
+func _apply_talents() -> void:
+	var profile := _debug_talent_profile()
+	TalentTree.apply_profile(stats.block, profile)
+	revives_left = int(TalentTree.mechanic(profile, "revive"))
+	var def := definition if definition != null else GameState.character
+	if def != null and def.starting_weapon != null and inventory != null:
+		for i in int(TalentTree.mechanic(profile, "start_level")):
+			inventory.add(def.starting_weapon)
+	apply_stats()
+	health.shield = health.max_shield
+
+
+## Debug/vitrine: `--talents=def_shield:3,off_power:2` usa um perfil temporário com esses talentos
+## (nada é gravado). Sem a flag, o perfil salvo.
+func _debug_talent_profile() -> Dictionary:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--talents="):
+			var ranks := {}
+			for part in a.get_slice("=", 1).split(","):
+				ranks[part.get_slice(":", 0)] = int(part.get_slice(":", 1)) if part.contains(":") else 1
+			return {"talents": ranks}
+	return SaveService.profile
+
+
+## Revives restantes nesta run (talento Núcleo Reserva, #34).
+var revives_left: int = 0
 
 
 ## Debug/vitrine: `--upgrades=might:2,haste:1` (escolhas comuns).
@@ -166,7 +232,8 @@ func _apply_debug_upgrades() -> void:
 
 
 func _regenerate(delta: float) -> void:
-	var rate := stats.get_stat("regen_add")
+	_recharge_shield(delta)
+	var rate := stats.value("regen")
 	if rate <= 0.0 or health.is_dead():
 		return
 	_regen_carry += rate * delta
@@ -175,7 +242,22 @@ func _regenerate(delta: float) -> void:
 		_regen_carry -= floorf(_regen_carry)
 
 
+## Escudo (#23): volta depois de SHIELD_DELAY sem levar dano, a SHIELD_RATE do máximo por segundo.
+const SHIELD_DELAY: float = 4.0
+const SHIELD_RATE: float = 0.25
+
+
+func _recharge_shield(delta: float) -> void:
+	if health.max_shield <= 0.0 or health.shield >= health.max_shield or health.is_dead():
+		return
+	if _shield_wait > 0.0:
+		_shield_wait -= delta
+		return
+	health.restore_shield(health.max_shield * SHIELD_RATE * delta)
+
+
 func _on_damaged(amount: float, _source: Node) -> void:
+	_shield_wait = SHIELD_DELAY
 	EventBus.player_damaged.emit(amount, health.health, health.max_health)
 	if not health.is_dead():
 		play_action("hurt")
@@ -185,6 +267,13 @@ func _on_damaged(amount: float, _source: Node) -> void:
 
 
 func _on_died(_source: Node) -> void:
+	if revives_left > 0:   # Núcleo Reserva: volta com metade da vida e invulnerável por 2 s
+		revives_left -= 1
+		health.revive(0.5)
+		_iframes_left = 2.0
+		invulnerable = true
+		EventBus.screen_shake_requested.emit(6.0, 0.4)
+		return
 	set_physics_process(false)
 	velocity = Vector2.ZERO
 	_play("death", true)

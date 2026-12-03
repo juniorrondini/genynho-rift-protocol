@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TalentDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/talent_def.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"pur_filter"
+name_key = "TALENT_PUR_FILTER"
+description_key = "TALENT_PUR_FILTER_DESC"
+branch = 6
+tier = 1
+cost = 12
+max_rank = 3
+requires = Array[StringName]([])
+position = Vector2(-117.3, -93.5)
+effects = {"resist_corruption/flat": 0.06}
+mechanics = {}

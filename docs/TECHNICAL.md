@@ -279,6 +279,30 @@ rename; o anterior vira `.bak`. Migrações encadeadas `_migrate_v0`, `_migrate_
   `SaveService.recovered` é emitido.
 - `record_run(run_id, summary)` atualiza estatísticas e histórico, uma vez, junto com o crédito.
 
+### Atributos (Issue #23)
+
+`StatBlock` (`scripts/progression/stat_block.gd`): valor base + `StatModifier` (FLAT, INCREASED,
+MORE) com origem (`talent:<id>`, `upgrade:<id>`). Ordem fixa:
+`(base + Σflat) × (1 + Σinc) × Π(1 + more)`, depois os limites de `DEFS` (recarga ≤ 60%, crítico
+≤ 75%, resistências ≤ 75%, mínimos de velocidade e área). Atributos: vida, escudo, dano,
+velocidade, crítico (chance e multiplicador), área, recarga, sorte, coleta, regeneração,
+resistências física/energia/corrupção, recarga do dash, ganho de XP e de fragmentos.
+`remove_source`/`remove_prefix` tiram uma origem; `breakdown` lista de onde vem o valor; `changed`
+avisa o Player, que recalcula uma vez por quadro (`apply_stats`). `PlayerStats` envolve o bloco e
+traduz as chaves das melhorias (`damage_mult` → dano INCREASED etc.). Escudo no
+`HealthComponent` (absorve antes da vida; volta após 4 s sem dano, 25%/s); área escala órbita,
+alcance do raio e projétil; sorte vai para o sorteio de raridade das cartas.
+
+### Talentos (Issue #34)
+
+`TalentDef` (ramo, anel, custo e crescimento por nível, níveis, pré-requisitos, `effects`
+"atributo/tipo" → valor por nível, `mechanics`: `rerolls`, `revive`, `start_level`). 24 talentos
+em 7 ramos (`data/talents/`, gerados por `tools/data/make_talents.py`, que também escreve as
+chaves `TALENT_*` em `strings.csv`). `TalentTree`: `buy` (gasto na carteira com ref única por nível
+e redistribuição), `respec` (devolve tudo o que foi pago), `apply_profile` (efeitos no StatBlock no
+início da run), `mechanic`, `validate_tree` (pré-requisito inexistente, ciclo, ramo vazio).
+Debug/vitrine: `--talents=def_shield:3,off_power:2` (perfil temporário, nada é gravado).
+
 ### Economia (Issue #32)
 
 `Wallet` (estático, opera sobre o perfil): `earn`, `spend`, `refund`, `can_afford`, `balance`,
