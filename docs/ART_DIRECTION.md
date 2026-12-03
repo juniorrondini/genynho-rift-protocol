@@ -110,6 +110,20 @@ legível em tamanho de jogo. Modelo: `tools/art/genynho_model.py`.
 | Arbusto / fungo | 0,5 – 1 | 50 – 120 |
 | Rocha / ruína pequena | 0,5 – 1,5 | 60 – 180 |
 
+### 5.1 Inimigos do bioma 1 (Issue #19)
+
+Silhuetas distintas para leitura em horda — cada arquétipo de IA tem uma forma própria:
+
+| Inimigo | Arquétipo | Silhueta | Leitura |
+|---|---|---|---|
+| Slime Corrompido | perseguidor | gota baixa e redonda, espinhos de cristal no topo | massa da horda |
+| Besouro de Silício | tanque | larga e baixa (25% maior), chifre de rinoceronte, cristais nas costas, 6 patas | ameaça pesada; costura magenta acende na preparação da investida |
+| Drone Infectado | atirador | alta e flutuante, braços em X com rotores, tentáculos pendentes | olho-lente magenta que cresce e brilha antes do disparo |
+
+Todos: pré-render no mesmo pipeline do Genynho (câmera, luz, contorno), quitina/casco
+violeta-escuro com cristais `#B23CFF`/`#E15BFF`/`#FF8AF0`, olhos `#FF3B9D`; 6 animações (idle, move,
+windup, attack, hurt, death) × 8 direções. Prancha: `docs/screenshots/enemies_contact_v0.3.png`.
+
 ## 6. Linguagem visual de combate
 
 | Elemento | Regra |

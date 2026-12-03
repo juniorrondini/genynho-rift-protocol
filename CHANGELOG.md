@@ -31,6 +31,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   atravessar, ricochete, fragmentação e teleguiado por `WeaponDef`; projéteis inimigos
   (`EnemyDef.ranged_weapon`, orbe infectado com arte de esporo magenta); benchmark
   `--screen=bench` e vitrine `--screen=projectiles`; `docs/PERFORMANCE.md` (53 testes).
+- Inimigos do bioma 1 (#19): Besouro de Silício (tanque) e Drone Infectado (atirador) modelados e
+  renderizados no pipeline do Genynho, com idle, move, windup, attack, hurt e death em 8 direções;
+  windup também no Slime; definições `data/enemies/beetle.tres` e `drone.tres`; área atingível e
+  sombra por inimigo (`hurt_radius`, `hurt_height`); prancha `docs/screenshots/enemies_contact_v0.3.png`.
 - IA dos inimigos (#18): máquina de estados com arquétipos por dados (perseguidor, tanque com
   investida, super armor e carapaça frontal, atirador que mantém distância); telegraphs no chão
   (`#FF3B6B`, preenchimento até o impacto, com luz própria); navegação por campo de fluxo
