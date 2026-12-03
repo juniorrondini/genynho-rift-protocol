@@ -1,0 +1,65 @@
+{
+ "version": 1,
+ "id": "spawn_clearing",
+ "kind": "spawn",
+ "w": 11,
+ "h": 11,
+ "legend": {
+  "~": "keep",
+  ".": "moss",
+  ",": "dirt",
+  "s": "stone",
+  "c": "corrupt"
+ },
+ "objects": {
+  "P": [
+   "ruin_pillar_a",
+   "stone"
+  ],
+  "Q": [
+   "ruin_pillar_b",
+   "stone"
+  ],
+  "C": [
+   "crystals_a",
+   "dirt"
+  ],
+  "D": [
+   "crystals_b",
+   "moss"
+  ],
+  "X": [
+   "crystals_corrupt",
+   "corrupt"
+  ],
+  "M": [
+   "mushrooms_a",
+   "moss"
+  ],
+  "R": [
+   "rock_b",
+   "dirt"
+  ],
+  "T": [
+   "tree_corrupted_a",
+   "moss"
+  ],
+  "S": [
+   "stump_a",
+   "dirt"
+  ]
+ },
+ "rows": [
+  "~~~,,,,,~~~",
+  "~~,,,,,,,~~",
+  "~,,,...,,,~",
+  ",,,.....,,,",
+  ",,.......,,",
+  ",,...,...,,",
+  ",,.......,,",
+  ",,,.....,,,",
+  "~,,,...,,,~",
+  "~~,,,,,,,~~",
+  "~~~,,,,,~~~"
+ ]
+}
