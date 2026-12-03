@@ -26,6 +26,14 @@ var _dash_velocity: Vector2 = Vector2.ZERO
 var _action_lock: float = 0.0
 var _locked_anim: String = ""
 var _dash_requested: bool = false
+var weapon: WeaponDef
+var _fire_cooldown: float = 0.0
+var _attack_requested: bool = false
+var _attack_dir: Vector2 = Vector2.ZERO
+## Dispara sempre que possível (demonstração/captura: `-- --autofire`).
+var autofire: bool = false
+
+const MUZZLE_HEIGHT: float = 48.0  ## altura do disparo (peito); o projétil anda no chão com visual elevado
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var shadow: Sprite2D = $Shadow
@@ -34,6 +42,10 @@ var _dash_requested: bool = false
 
 
 func _ready() -> void:
+	add_to_group(&"player")
+	autofire = OS.get_cmdline_user_args().has("--autofire")
+	collision_layer = 1 << 1   # player
+	collision_mask = 1         # world
 	_apply_definition()
 	($Collision as CollisionPolygon2D).polygon = Iso.ground_ellipse(32.0)
 	health.damaged.connect(_on_damaged)
@@ -52,6 +64,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_dash_cooldown_left = maxf(0.0, _dash_cooldown_left - delta)
 	_action_lock = maxf(0.0, _action_lock - delta)
+	_fire_cooldown = maxf(0.0, _fire_cooldown - delta)
 	if _dash_time_left > 0.0:
 		_dash_time_left -= delta
 		velocity = _dash_velocity
@@ -69,6 +82,7 @@ func _physics_process(delta: float) -> void:
 		if _dash_requested and _dash_cooldown_left <= 0.0:
 			_start_dash(input)
 		_dash_requested = false
+		_handle_attack()
 	move_and_slide()
 	_update_animation()
 
@@ -77,6 +91,7 @@ func _apply_definition() -> void:
 	var def := definition if definition != null else GameState.character
 	if def == null:
 		return
+	weapon = def.starting_weapon
 	move_speed = def.move_speed
 	dash_distance = def.dash_distance
 	dash_cooldown = def.dash_cooldown
@@ -100,6 +115,59 @@ func _on_died(_source: Node) -> void:
 	EventBus.player_died.emit()
 
 
+## Pede um ataque na direção de tela `dir` (zero = mira atual). Usado por testes, IA e replay.
+func request_attack(dir: Vector2 = Vector2.ZERO) -> void:
+	_attack_requested = true
+	_attack_dir = dir
+
+
+func _handle_attack() -> void:
+	var wants := _attack_requested or autofire or Input.is_action_pressed(&"attack")
+	if not wants or weapon == null or _fire_cooldown > 0.0:
+		_attack_requested = false
+		return
+	var dir := _attack_dir if _attack_dir != Vector2.ZERO else aim_direction()
+	_attack_requested = false
+	_attack_dir = Vector2.ZERO
+	var pool := get_tree().get_first_node_in_group(ProjectilePool.GROUP) as ProjectilePool
+	if pool == null:
+		return
+	pool.fire(global_position + dir.normalized() * 26.0, dir, weapon, self, HitboxComponent.Team.PLAYER)
+	EventBus.weapon_fired.emit(global_position, weapon)
+	_fire_cooldown = weapon.cooldown
+	facing = Iso.facing_from_screen(dir, facing)
+	play_action("attack")
+
+
+## Direção de mira no plano da tela: mouse (a partir do peito) ou direção do personagem.
+func aim_direction() -> Vector2:
+	if autofire or bool(Settings.get_value("game/auto_aim")):
+		var t := nearest_enemy(weapon.range_px if weapon != null else 520.0)
+		if t != null:
+			return (t.global_position - global_position).normalized()
+	if Input.get_connected_joypads().is_empty() and is_inside_tree() and get_viewport() != null:
+		var m := get_global_mouse_position() - (global_position + Vector2(0, -MUZZLE_HEIGHT))
+		if m.length() > 4.0:
+			return m.normalized()
+	return Iso.input_to_screen(_facing_vector()).normalized()
+
+
+## Inimigo vivo mais próximo dentro do alcance (distância medida no chão, desfazendo o 2:1).
+func nearest_enemy(max_range: float) -> Node2D:
+	var best: Node2D = null
+	var best_d := max_range
+	for n in get_tree().get_nodes_in_group(&"enemies"):
+		var e := n as Enemy
+		if e == null or e.dead:
+			continue
+		var to := e.global_position - global_position
+		var d := Vector2(to.x, to.y * 2.0).length()
+		if d < best_d:
+			best_d = d
+			best = e
+	return best
+
+
 ## Pede um dash no próximo passo de física (entrada, IA, tutorial ou replay).
 func request_dash() -> void:
 	_dash_requested = true
@@ -115,6 +183,7 @@ func _start_dash(input: Vector2) -> void:
 	facing = Iso.facing_from_screen(screen_dir, facing)
 	_lock("dash", dash_duration)
 	dashed.emit()
+	EventBus.player_dashed.emit(global_position)
 
 
 ## Reproduz uma animação de ação (ataque, conjuração, dano) travando a locomoção visual.

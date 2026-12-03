@@ -2,16 +2,22 @@ class_name HurtboxComponent
 extends Area2D
 ## Área que recebe dano. Detecta HitboxComponent da equipe oposta e aplica o dano no
 ## HealthComponent ligado. Dano contínuo respeita `repeat_interval` por hitbox.
+## Hitboxes de acerto único (projéteis) só acertam ao entrar: um projétil devolvido ao pool não
+## emite `area_exited`, e mantê-lo na lista fazia o próximo disparo acertar o alvo antigo.
 
-signal hurt(amount: float, hitbox: HitboxComponent)
+const ONE_SHOT_INTERVAL: float = 10.0
+
+signal hurt(info: Damage, hitbox: HitboxComponent)
 
 @export var team: HitboxComponent.Team = HitboxComponent.Team.PLAYER:
 	set(v):
 		team = v
 		_apply_layers()
 @export var health: HealthComponent
+## Resistências por tipo (Damage.Type -> fração; negativo = fraqueza).
+@export var resistances: Dictionary = {}
 
-var _cooldowns: Dictionary = {}  # instance_id da hitbox -> segundos restantes
+var _cooldowns: Dictionary = {}  # HitboxComponent.hit_key() -> segundos restantes
 var _overlapping: Array[HitboxComponent] = []
 
 
@@ -38,7 +44,8 @@ func _on_area_entered(area: Area2D) -> void:
 	var hb := area as HitboxComponent
 	if hb == null or hb.team == team:
 		return
-	_overlapping.append(hb)
+	if hb.repeat_interval < ONE_SHOT_INTERVAL:
+		_overlapping.append(hb)
 	_try_hit(hb)
 
 
@@ -56,15 +63,19 @@ func _physics_process(delta: float) -> void:
 	for hb in _overlapping.duplicate():
 		if not is_instance_valid(hb):
 			_overlapping.erase(hb)
-		elif not _cooldowns.has(hb.get_instance_id()):
+		elif not _cooldowns.has(hb.hit_key()):
 			_try_hit(hb)
 
 
 func _try_hit(hb: HitboxComponent) -> void:
-	if health == null or _cooldowns.has(hb.get_instance_id()):
+	if health == null or _cooldowns.has(hb.hit_key()):
 		return
-	var applied := health.take_damage(hb.damage, hb.source if hb.source != null else hb)
-	_cooldowns[hb.get_instance_id()] = hb.repeat_interval
-	if applied > 0.0:
-		hurt.emit(applied, hb)
+	if hb.repeat_interval < ONE_SHOT_INTERVAL:
+		_cooldowns[hb.hit_key()] = hb.repeat_interval
+	if health.is_dead() or health.invulnerable:
+		return
+	var info := hb.make_damage(resistances, global_position)
+	info.amount = health.take_damage(info.amount, info.source)
+	if info.amount > 0.0:
+		hurt.emit(info, hb)
 		hb.notify_hit(self)

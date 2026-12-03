@@ -18,12 +18,30 @@ var target: Node2D
 var bounds: Rect2 = Rect2()
 var _zoom_target: float = 1.0
 var _ahead: Vector2 = Vector2.ZERO
+var _shake_strength: float = 0.0
+var _shake_left: float = 0.0
+var _shake_total: float = 0.0
+var _shake_rng := RandomNumberGenerator.new()
 
 
 func _init() -> void:
 	position_smoothing_enabled = true
 	position_smoothing_speed = 6.0
 	limit_smoothed = false  # clamp rígido: nem durante a suavização a câmera mostra o vazio
+
+
+func _ready() -> void:
+	EventBus.screen_shake_requested.connect(shake)
+
+
+## Tremor de câmera escalado pela configuração "game/screen_shake" (0 desliga).
+func shake(strength: float, duration: float) -> void:
+	var k := float(Settings.get_value("game/screen_shake"))
+	if k <= 0.0:
+		return
+	_shake_strength = maxf(_shake_strength, strength * k)
+	_shake_left = maxf(_shake_left, duration)
+	_shake_total = maxf(_shake_left, 0.001)
 
 
 func setup(follow: Node2D, area: Rect2) -> void:
@@ -80,3 +98,10 @@ func _process(delta: float) -> void:
 	global_position = target.global_position + _ahead
 	var z := lerpf(zoom.x, _zoom_target, clampf(delta * zoom_smoothing, 0.0, 1.0))
 	zoom = Vector2(z, z)
+	if _shake_left > 0.0:
+		_shake_left -= delta
+		var amp := _shake_strength * clampf(_shake_left / _shake_total, 0.0, 1.0)
+		offset = Vector2(_shake_rng.randf_range(-amp, amp), _shake_rng.randf_range(-amp, amp) * 0.6)
+		if _shake_left <= 0.0:
+			offset = Vector2.ZERO
+			_shake_strength = 0.0

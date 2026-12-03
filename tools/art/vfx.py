@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Efeitos de combate pintados proceduralmente (Issue #16/#17): projétil Pulso e impactos.
+
+Saída em assets/effects/ (tiras horizontais de frames, alfa limpo, cores da ART_DIRECTION §6):
+  pulse_projectile.png  4 frames 96x48 (aponta para +X; o motor gira)
+  pulse_impact.png      8 frames 128x128 (anel achatado 2:1 no chão + faíscas)
+  hit_spark.png         6 frames 64x64 (acerto genérico, branco-ciano)
+Determinístico (seed fixa).
+"""
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[2]
+FX = ROOT / "assets" / "effects"
+SEED = 1612
+
+CORE = np.array([232, 244, 255], dtype=np.float64)   # núcleo do Pulso Genesys
+HALO = np.array([61, 139, 255], dtype=np.float64)    # halo
+EDGE = np.array([127, 243, 255], dtype=np.float64)   # borda
+
+
+def _noise(rng: np.random.Generator, h: int, w: int, scale: float) -> np.ndarray:
+    """Ruído suave por soma de senos aleatórios (rápido e determinístico)."""
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    acc = np.zeros((h, w))
+    for _ in range(6):
+        a = rng.uniform(0, 2 * math.pi)
+        f = rng.uniform(0.6, 1.6) / scale
+        acc += np.sin((x * math.cos(a) + y * math.sin(a)) * f + rng.uniform(0, 6.28))
+    return 0.5 + acc / 12.0
+
+
+def _to_img(rgb: np.ndarray, a: np.ndarray) -> Image.Image:
+    out = np.zeros(a.shape + (4,))
+    out[..., :3] = np.clip(rgb, 0, 255)
+    out[..., 3] = np.clip(a, 0, 1) * 255
+    return Image.fromarray(out.astype(np.uint8), "RGBA")
+
+
+def _colorize(intensity: np.ndarray) -> np.ndarray:
+    """Rampa de energia: halo azul -> borda ciano -> núcleo quase branco."""
+    i = np.clip(intensity, 0, 1)[..., None]
+    lo = HALO * (1 - np.clip(i * 2, 0, 1)) + EDGE * np.clip(i * 2, 0, 1)
+    hi = EDGE * (1 - np.clip(i * 2 - 1, 0, 1)) + CORE * np.clip(i * 2 - 1, 0, 1)
+    return np.where(i < 0.5, lo, hi)
+
+
+def pulse_projectile(rng: np.random.Generator) -> Image.Image:
+    w, h, n = 96, 48, 4
+    sheet = Image.new("RGBA", (w * n, h))
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    cx, cy = w * 0.68, h / 2
+    for f in range(n):
+        ph = f / n * 2 * math.pi
+        dx, dy = x - cx, y - cy
+        r = np.hypot(dx, dy * 1.15)
+        orb = np.clip(1 - r / 13.0, 0, 1) ** 1.4
+        # cauda de cometa para trás (-X), afinando e ondulando
+        back = np.clip(-dx / (w * 0.62), 0, 1)
+        wobble = 2.2 * np.sin(back * 9 + ph) * back
+        tail_w = 9.0 * (1 - back) + 1.0
+        tail = np.clip(1 - np.abs(dy - wobble) / tail_w, 0, 1) * (1 - back) ** 1.3 * (dx < 0)
+        # filamentos espiralados em volta do orbe
+        ang = np.arctan2(dy, dx)
+        fil = np.clip(np.sin(ang * 3 + r * 0.55 - ph * 2) * 0.5 + 0.5, 0, 1) ** 6
+        ring = np.clip(1 - np.abs(r - 12.5) / 3.0, 0, 1) * fil
+        inten = np.maximum.reduce([orb, tail * 0.75, ring * 0.8])
+        alpha = np.clip(inten * 1.6, 0, 1) ** 1.2
+        sheet.paste(_to_img(_colorize(inten ** 0.8), alpha), (f * w, 0))
+    return sheet
+
+
+def pulse_impact(rng: np.random.Generator) -> Image.Image:
+    s, n = 128, 8
+    sheet = Image.new("RGBA", (s * n, s))
+    y, x = np.mgrid[0:s, 0:s].astype(np.float64)
+    cx, cy = s / 2, s * 0.6
+    sparks = [(rng.uniform(0, 2 * math.pi), rng.uniform(0.6, 1.0), rng.uniform(0.6, 1.4)) for _ in range(14)]
+    noise = _noise(rng, s, s, 6.0)
+    for f in range(n):
+        t = (f + 1) / n
+        fade = (1 - t) ** 1.3
+        # anel no chão (achatado 2:1) expandindo
+        rg = np.hypot(x - cx, (y - cy) * 2.0)
+        rad = 10 + 44 * t ** 0.7
+        ring = np.clip(1 - np.abs(rg - rad) / (6 + 6 * t), 0, 1) * fade * (0.75 + 0.5 * noise)
+        # clarão central (só nos primeiros frames)
+        flash = np.clip(1 - np.hypot(x - cx, y - cy + 8) / (26 * (1 - t) + 4), 0, 1) ** 1.5 * max(0.0, 1 - t * 2.2)
+        # faíscas: traços radiais que sobem e se afastam
+        sp = np.zeros((s, s))
+        for ang, speed, length in sparks:
+            d = (14 + 46 * t * speed)
+            px, py = cx + math.cos(ang) * d, cy + math.sin(ang) * d * 0.5 - 18 * t * speed
+            ux, uy = math.cos(ang), math.sin(ang) * 0.5
+            along = (x - px) * ux + (y - py) * uy
+            perp = np.abs(-(x - px) * uy + (y - py) * ux)
+            seg = (along < 0) & (along > -7 * length)
+            sp = np.maximum(sp, np.clip(1 - perp / 1.4, 0, 1) * seg * (1 + along / (7 * length)) * fade)
+        inten = np.maximum.reduce([ring, flash, sp])
+        alpha = np.clip(inten * 1.5, 0, 1)
+        sheet.paste(_to_img(_colorize(inten), alpha), (f * s, 0))
+    return sheet
+
+
+def hit_spark(rng: np.random.Generator) -> Image.Image:
+    s, n = 64, 6
+    sheet = Image.new("RGBA", (s * n, s))
+    y, x = np.mgrid[0:s, 0:s].astype(np.float64)
+    c = s / 2
+    rays = [(rng.uniform(0, 2 * math.pi), rng.uniform(0.7, 1.0)) for _ in range(7)]
+    for f in range(n):
+        t = (f + 1) / n
+        fade = (1 - t) ** 1.2
+        ang = np.arctan2(y - c, x - c)
+        r = np.hypot(x - c, y - c)
+        star = np.zeros((s, s))
+        for a0, ln in rays:
+            da = np.abs(np.angle(np.exp(1j * (ang - a0))))
+            reach = (6 + 22 * t ** 0.6) * ln
+            star = np.maximum(star, np.clip(1 - da * r / 1.6, 0, 1) * np.clip(1 - r / reach, 0, 1))
+        core = np.clip(1 - r / (9 * (1 - t) + 2), 0, 1)
+        inten = np.maximum(star, core) * fade
+        sheet.paste(_to_img(_colorize(inten ** 0.5), np.clip(inten * 2.2, 0, 1)), (f * s, 0))
+    return sheet
+
+
+def main() -> int:
+    FX.mkdir(parents=True, exist_ok=True)
+    rng = np.random.default_rng(SEED)
+    pulse_projectile(rng).save(FX / "pulse_projectile.png", optimize=True)
+    pulse_impact(rng).save(FX / "pulse_impact.png", optimize=True)
+    hit_spark(rng).save(FX / "hit_spark.png", optimize=True)
+    print("vfx ok")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

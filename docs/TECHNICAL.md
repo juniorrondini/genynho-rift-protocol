@@ -31,6 +31,7 @@ tests/         testes headless (unitários + seeds)
 | `GameState` | Estado da sessão: personagem, run atual, perfil carregado |
 | `SaveService` | Persistência versionada, escrita atômica, migração |
 | `Settings` | Qualidade gráfica, áudio, controles, screen shake |
+| `Sfx` | Pool fixo de 24 vozes 2D no barramento SFX; `play(id, posição)` com variação de pitch, intervalo mínimo por som e no máximo 4 cópias simultâneas |
 
 ## Cena raiz e telas
 
@@ -45,6 +46,16 @@ Debug: `godot --path . -- --screen=occlusion`.
 | `HealthComponent` | vida, `take_damage`/`heal`/`revive`, sinais `damaged`, `died` (uma vez), `changed`; `invulnerable` |
 | `HitboxComponent` (Area2D) | causa dano; `team`, `damage`, `knockback`, `repeat_interval` |
 | `HurtboxComponent` (Area2D) | recebe dano de hitboxes da equipe oposta e aplica no Health ligado; dano contínuo por intervalo |
+| `Projectile` (pool em `ProjectilePool`) | hitbox de acerto único (`repeat_interval` ≥ 10 s): só acerta ao **entrar** numa hurtbox |
+
+Por que acerto único só na entrada: um projétil devolvido ao pool não emite `area_exited`; se a
+hurtbox o mantivesse na lista de sobreposição, o próximo disparo (nova `hit_key()`) acertaria o
+alvo antigo no instante do lançamento (`test_reused_projectile_does_not_ghost_hit_previous_target`).
+
+Feedback (`CombatFeedback`, só apresentação, guiado pelo EventBus): números de dano (Manrope 800,
+`UiFonts`), hit flash (shader), hit stop, screen shake e sons. Os sons são sintetizados por
+`tools/audio/sfx.py` (numpy, seed fixa, sem amostras de terceiros) e validados pelo
+`validate_assets.py` (WAV mono 16 bits 44,1 kHz, sem saturação).
 
 Camadas de física: 1 world, 2 player, 3 enemies, 4 pickups, 5 player_hitbox, 6 enemy_hitbox,
 7 player_hurtbox, 8 enemy_hurtbox (a equipe configura camada/máscara automaticamente).

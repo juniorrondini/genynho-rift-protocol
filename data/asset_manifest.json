@@ -56,6 +56,18 @@
       "anchor": "center"
     },
     {
+      "path": "assets/effects/hit_spark.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/effects/pulse_impact.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/effects/pulse_projectile.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/effects/shadow_soft.png",
       "anchor": "center"
     },
@@ -86,6 +98,23 @@
     {
       "path": "assets/tilesets/forest/overlay_stone.png",
       "anchor": "tile"
+    }
+  ],
+  "audio": [
+    {
+      "path": "assets/audio/sfx/dash.wav"
+    },
+    {
+      "path": "assets/audio/sfx/enemy_death.wav"
+    },
+    {
+      "path": "assets/audio/sfx/player_hurt.wav"
+    },
+    {
+      "path": "assets/audio/sfx/pulse_fire.wav"
+    },
+    {
+      "path": "assets/audio/sfx/pulse_hit.wav"
     }
   ]
 }

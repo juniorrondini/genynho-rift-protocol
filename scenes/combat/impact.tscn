@@ -1,0 +1,77 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/effects/pulse_impact.png" id="1_t"]
+
+[sub_resource type="AtlasTexture" id="if0"]
+atlas = ExtResource("1_t")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="if1"]
+atlas = ExtResource("1_t")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="if2"]
+atlas = ExtResource("1_t")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="if3"]
+atlas = ExtResource("1_t")
+region = Rect2(384, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="if4"]
+atlas = ExtResource("1_t")
+region = Rect2(512, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="if5"]
+atlas = ExtResource("1_t")
+region = Rect2(640, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="if6"]
+atlas = ExtResource("1_t")
+region = Rect2(768, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="if7"]
+atlas = ExtResource("1_t")
+region = Rect2(896, 0, 128, 128)
+
+[sub_resource type="SpriteFrames" id="frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("if0")
+}, {
+"duration": 1.0,
+"texture": SubResource("if1")
+}, {
+"duration": 1.0,
+"texture": SubResource("if2")
+}, {
+"duration": 1.0,
+"texture": SubResource("if3")
+}, {
+"duration": 1.0,
+"texture": SubResource("if4")
+}, {
+"duration": 1.0,
+"texture": SubResource("if5")
+}, {
+"duration": 1.0,
+"texture": SubResource("if6")
+}, {
+"duration": 1.0,
+"texture": SubResource("if7")
+}],
+"loop": false,
+"name": &"burst",
+"speed": 24.0
+}]
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+light_mode = 1
+
+[node name="Impact" type="AnimatedSprite2D"]
+material = SubResource("add")
+sprite_frames = SubResource("frames")
+animation = &"burst"
+offset = Vector2(0, -13)

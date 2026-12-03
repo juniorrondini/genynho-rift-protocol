@@ -20,3 +20,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   Resources de definição (personagem, arma, inimigo, upgrade, talento) com `validate()`;
   componentes `HealthComponent`/`HitboxComponent`/`HurtboxComponent`; cena Main + `SceneRouter`
   com fade; camadas de física nomeadas; barramentos de áudio Music/SFX (31 testes).
+- Combate (#16): pipeline de dano (tipos, resistências, crítico, mínimo), projétil Pulso com pool,
+  inimigo base guiado por `EnemyDef`, knockback, hit flash, hit stop, números de dano, screen
+  shake configurável, mira por mouse ou auto-mira; arena de combate (`--screen=combat`).
+- Sons de combate sintetizados proceduralmente (`tools/audio/sfx.py`: disparo, impacto, morte de
+  inimigo, dano no jogador, dash) e autoload `Sfx`; etapas `vfx` e `sfx` no `build_assets.py`;
+  áudio no manifesto e no validador (45 testes).
+
+### Corrigido
+- Projétil reutilizado do pool acertava o alvo anterior no instante do disparo (metade dos tiros
+  se perdia). Teste de regressão.
+- HUD e números de dano usavam o peso mais fino da Manrope variável; agora 700/800.

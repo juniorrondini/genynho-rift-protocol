@@ -8,6 +8,7 @@ signal screen_changed(path: String)
 const SCREENS := {
 	&"reference": "res://scenes/reference/reference_scene.tscn",
 	&"occlusion": "res://scenes/reference/occlusion_scene.tscn",
+	&"combat": "res://scenes/sandbox/combat_sandbox.tscn",
 }
 
 @export var container: Node

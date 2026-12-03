@@ -39,8 +39,16 @@ func _run_all() -> void:
 
 func _run_script(path: String) -> void:
 	var script: GDScript = load(path)
-	if script == null:
-		_failures.append("%s: não carregou" % path)
+	# erro de compilação devolve um script inválido: conta como falha (nunca "0 falhas" silencioso)
+	if script == null or not script.can_instantiate():
+		_failures.append("%s: não carregou (erro de script)" % path)
+		return
+	var has_tests := false
+	for m in script.get_script_method_list():
+		if String(m["name"]).begins_with("test_"):
+			has_tests = true
+	if not has_tests:
+		_failures.append("%s: nenhum método test_*" % path)
 		return
 	for m in script.get_script_method_list():
 		var name: String = m["name"]
