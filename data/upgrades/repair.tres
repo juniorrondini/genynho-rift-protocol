@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/upgrade_def.gd" id="1_u"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_repair.png" id="2_i"]
+
+[resource]
+script = ExtResource("1_u")
+id = &"repair"
+name_key = "UPGRADE_REPAIR"
+description_key = "UPGRADE_REPAIR_DESC"
+min_rarity = 1
+max_level = 5
+weight = 0.6
+min_player_level = 3
+modifiers = {"regen_add": 0.4}
+icon = ExtResource("2_i")

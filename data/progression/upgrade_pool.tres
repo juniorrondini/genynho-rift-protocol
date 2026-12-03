@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="UpgradePool" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/upgrade_pool.gd" id="1_p"]
+[ext_resource type="Script" path="res://scripts/defs/upgrade_def.gd" id="2_ud"]
+[ext_resource type="Script" path="res://scripts/defs/weapon_def.gd" id="3_wd"]
+[ext_resource type="Resource" path="res://data/upgrades/might.tres" id="u0"]
+[ext_resource type="Resource" path="res://data/upgrades/haste.tres" id="u1"]
+[ext_resource type="Resource" path="res://data/upgrades/thrusters.tres" id="u2"]
+[ext_resource type="Resource" path="res://data/upgrades/plating.tres" id="u3"]
+[ext_resource type="Resource" path="res://data/upgrades/magnet.tres" id="u4"]
+[ext_resource type="Resource" path="res://data/upgrades/precision.tres" id="u5"]
+[ext_resource type="Resource" path="res://data/upgrades/repair.tres" id="u6"]
+[ext_resource type="Resource" path="res://data/weapons/pulse.tres" id="w0"]
+[ext_resource type="Resource" path="res://data/weapons/orbit.tres" id="w1"]
+[ext_resource type="Resource" path="res://data/weapons/chain.tres" id="w2"]
+
+[resource]
+script = ExtResource("1_p")
+upgrades = Array[ExtResource("2_ud")]([ExtResource("u0"), ExtResource("u1"), ExtResource("u2"), ExtResource("u3"), ExtResource("u4"), ExtResource("u5"), ExtResource("u6")])
+weapons = Array[ExtResource("3_wd")]([ExtResource("w0"), ExtResource("w1"), ExtResource("w2")])

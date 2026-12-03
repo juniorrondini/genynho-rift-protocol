@@ -175,6 +175,22 @@ para grupos caros):
   no chão, saltos até `count` dentro de `chain_range`, dano por `HurtboxComponent.receive`).
 - `--weapons=pulse:3,orbit:2,chain:1` monta o inventário para vitrine e depuração.
 
+### Level up e melhorias (Issue #22)
+
+- `UpgradeDef` (`data/upgrades/*.tres`): `modifiers` (estatística → valor comum), `weight`,
+  `max_level`, `min_rarity`/`max_rarity`, `min_player_level`, `requires_weapon`. Raridades:
+  `RARITY_MULT` multiplica o valor, `RARITY_WEIGHT` (60/25/10/4/1) é o peso base.
+- `UpgradePool` (`data/progression/upgrade_pool.tres`): melhorias, armas e pesos de arma nova,
+  subir arma e bônus de evolução.
+- `UpgradeDrafter`: `eligible` → `draft` (ponderado sem reposição, raridade por carta, `luck`) →
+  `apply` → `describe` (textos antes → depois). Nada elegível ⇒ carta de cura.
+- `PlayerStats` (no Player): soma dos modificadores com tetos (`CAPS`); `Player.apply_stats` aplica
+  velocidade, vida (a mais também cura), coleta e regeneração, e passa dano/recarga/crítico ao
+  `WeaponInventory.set_modifiers`.
+- `LevelUpScreen` (`LevelUpScreen.attach` na run e na arena): pausa em `EventBus.level_up`, sorteio
+  com seed da run + nível, 1/2/3 ou clique, rerolar, `EventBus.upgrade_chosen`. Flags:
+  `--no-levelup`, `--show-levelup`, `--levelup-luck=N`.
+
 ## Definições (Resources em `scripts/defs/`, dados em `data/`)
 
 `CharacterDef`, `WeaponDef`, `EnemyDef`, `UpgradeDef`, `TalentDef` — cada uma com `validate()`

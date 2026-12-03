@@ -36,6 +36,12 @@ var weapon: WeaponDef
 var inventory: WeaponInventory
 ## Raio de coleta de XP (px no chão), da definição; melhorias somam aqui (#22/#23).
 var pickup_radius: float = 90.0
+## Melhorias da run (Issue #22): modificadores somados; `apply_stats` aplica.
+var stats := PlayerStats.new()
+var _base_move_speed: float = 260.0
+var _base_max_health: float = 100.0
+var _base_pickup_radius: float = 90.0
+var _regen_carry: float = 0.0
 var _fire_cooldown: float = 0.0
 var _attack_requested: bool = false
 var _attack_dir: Vector2 = Vector2.ZERO
@@ -59,6 +65,9 @@ func _ready() -> void:
 	inventory.name = "Weapons"
 	add_child(inventory)
 	inventory.changed.connect(func() -> void: weapon = inventory.primary())
+	_base_move_speed = move_speed
+	_base_max_health = health.max_health
+	_base_pickup_radius = pickup_radius
 	_apply_definition()
 	inventory.apply_debug_args()
 	($Collision as CollisionPolygon2D).polygon = Iso.ground_ellipse(32.0)
@@ -74,6 +83,7 @@ func _physics_process(delta: float) -> void:
 	_dash_cooldown_left = maxf(0.0, _dash_cooldown_left - delta)
 	_action_lock = maxf(0.0, _action_lock - delta)
 	_fire_cooldown = maxf(0.0, _fire_cooldown - delta)
+	_regenerate(delta)
 	if _iframes_left > 0.0:
 		_iframes_left -= delta
 		sprite.modulate.a = 0.45 if fmod(_iframes_left, 0.12) < 0.06 else 1.0
@@ -116,9 +126,37 @@ func _apply_definition() -> void:
 	pickup_radius = def.pickup_radius
 	health.max_health = def.max_health
 	health.revive()
+	_base_move_speed = move_speed
+	_base_max_health = def.max_health
+	_base_pickup_radius = pickup_radius
+	apply_stats()
 	if def.sprite_frames != null:
 		sprite.sprite_frames = def.sprite_frames
 		sprite.offset = def.sprite_offset
+
+
+## Aplica os modificadores das melhorias (velocidade, vida, coleta, armas). A vida máxima a mais
+## também cura o mesmo valor.
+func apply_stats() -> void:
+	move_speed = _base_move_speed * (1.0 + stats.get_stat("move_speed_mult"))
+	pickup_radius = _base_pickup_radius * (1.0 + stats.get_stat("pickup_radius_mult"))
+	var new_max := _base_max_health + stats.get_stat("max_health_add")
+	var gained := new_max - health.max_health
+	health.max_health = new_max
+	if gained > 0.0:
+		health.heal(gained)
+	if inventory != null:
+		inventory.set_modifiers(stats.weapon_mods())
+
+
+func _regenerate(delta: float) -> void:
+	var rate := stats.get_stat("regen_add")
+	if rate <= 0.0 or health.is_dead():
+		return
+	_regen_carry += rate * delta
+	if _regen_carry >= 1.0:   # cura em passos inteiros (sem número de cura a cada quadro)
+		health.heal(floorf(_regen_carry))
+		_regen_carry -= floorf(_regen_carry)
 
 
 func _on_damaged(amount: float, _source: Node) -> void:
