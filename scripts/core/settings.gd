@@ -13,6 +13,7 @@ const DEFAULTS := {
 	"video/vsync": true,
 	"game/screen_shake": 1.0,
 	"game/damage_numbers": true,
+	"game/auto_aim": false,
 	"game/locale": "pt_BR",
 }
 

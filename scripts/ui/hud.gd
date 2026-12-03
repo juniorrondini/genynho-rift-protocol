@@ -10,6 +10,7 @@ var _xp: TextureProgressBar
 var _time_label: Label
 var _kills_label: Label
 var _level_label: Label
+var _hp_text: Label
 var _elapsed: float = 0.0
 var kills: int = 0
 
@@ -44,15 +45,15 @@ func _ready() -> void:
 	_hp = _bar("bar_hp", Vector2(172, 60), Vector2(320, 26))
 	_hp.value = 100
 	root.add_child(_hp)
-	var hp_text := _label(font, "100 / 100", 16, Color("#FFE3E8"))
-	hp_text.position = Vector2(186, 61)
-	root.add_child(hp_text)
+	_hp_text = _label(font, "100 / 100", 16, Color("#FFE3E8"))
+	_hp_text.position = Vector2(186, 61)
+	root.add_child(_hp_text)
 
 	# --- barra de XP (topo central)
 	_xp = _bar("bar_xp", Vector2(0, 0), Vector2(520, 12))
 	_xp.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_xp.position = Vector2(-260, 18)
-	_xp.value = 38
+	_xp.value = 0
 	root.add_child(_xp)
 
 	# --- tempo e abates (canto superior direito)
@@ -73,6 +74,35 @@ func _ready() -> void:
 	root.add_child(bar)
 	for spec in [["pulse", "LMB"], ["overload", "E"], ["dash", "ESPAÇO"]]:
 		bar.add_child(_slot(font, spec[0], spec[1]))
+
+	EventBus.player_spawned.connect(_on_player_spawned)
+	EventBus.player_damaged.connect(_on_player_damaged)
+	EventBus.enemy_killed.connect(func(_e: Node2D, _xp_value: int) -> void: kills += 1)
+	var p := get_tree().get_first_node_in_group(&"player") as Player
+	if p != null:
+		_on_player_spawned(p)
+
+
+func _on_player_spawned(p: Node2D) -> void:
+	var pl := p as Player
+	if pl != null and pl.health != null:
+		_set_hp(pl.health.health, pl.health.max_health)
+		if not pl.health.healed.is_connected(_on_healed.bind(pl)):
+			pl.health.healed.connect(_on_healed.bind(pl))
+
+
+func _on_player_damaged(_amount: float, current: float, maximum: float) -> void:
+	_set_hp(current, maximum)
+
+
+func _on_healed(_amount: float, pl: Player) -> void:
+	_set_hp(pl.health.health, pl.health.max_health)
+
+
+func _set_hp(current: float, maximum: float) -> void:
+	_hp.max_value = maximum
+	_hp.value = current
+	_hp_text.text = "%d / %d" % [ceili(current), int(maximum)]
 
 
 func _process(delta: float) -> void:

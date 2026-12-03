@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/reference/reference_scene.tscn" id="1_ref"]
+
+[node name="CombatSandbox" instance=ExtResource("1_ref")]
+live_enemies = true

@@ -21,8 +21,33 @@ const LAYER_ENEMY_HURTBOX: int = 8
 @export var knockback: float = 0.0
 ## Para dano contínuo (contato): intervalo mínimo entre acertos no mesmo alvo.
 @export var repeat_interval: float = 0.5
+@export var damage_type: Damage.Type = Damage.Type.ENERGY
+@export_range(0.0, 1.0) var crit_chance: float = 0.0
+@export var crit_mult: float = 1.5
 
 var source: Node = null
+## Multiplicador vindo de upgrades/talentos (1.0 = sem bônus).
+var damage_mult: float = 1.0
+var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Incrementado a cada reuso (pool): a hurtbox trata cada disparo como uma hitbox nova.
+var serial: int = 0
+
+
+func hit_key() -> String:
+	return "%d:%d" % [get_instance_id(), serial]
+
+
+## Monta o dano contra um alvo (pipeline em Damage.compute).
+func make_damage(resistances: Dictionary, target_pos: Vector2) -> Damage:
+	var atk := Damage.Attack.new()
+	atk.base = damage
+	atk.type = damage_type
+	atk.damage_mult = damage_mult
+	atk.crit_chance = crit_chance
+	atk.crit_mult = crit_mult
+	atk.knockback = knockback
+	return Damage.compute(atk, resistances, rng, target_pos - global_position,
+		source if source != null else self)
 
 
 func _ready() -> void:

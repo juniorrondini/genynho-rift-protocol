@@ -1,0 +1,61 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/projectile.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/effects/pulse_projectile.png" id="2_t"]
+
+[sub_resource type="AtlasTexture" id="pf0"]
+atlas = ExtResource("2_t")
+region = Rect2(0, 0, 96, 48)
+
+[sub_resource type="AtlasTexture" id="pf1"]
+atlas = ExtResource("2_t")
+region = Rect2(96, 0, 96, 48)
+
+[sub_resource type="AtlasTexture" id="pf2"]
+atlas = ExtResource("2_t")
+region = Rect2(192, 0, 96, 48)
+
+[sub_resource type="AtlasTexture" id="pf3"]
+atlas = ExtResource("2_t")
+region = Rect2(288, 0, 96, 48)
+
+[sub_resource type="SpriteFrames" id="frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("pf0")
+}, {
+"duration": 1.0,
+"texture": SubResource("pf1")
+}, {
+"duration": 1.0,
+"texture": SubResource("pf2")
+}, {
+"duration": 1.0,
+"texture": SubResource("pf3")
+}],
+"loop": true,
+"name": &"fly",
+"speed": 14.0
+}]
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+light_mode = 1
+
+[sub_resource type="CircleShape2D" id="shape"]
+radius = 13.0
+
+[node name="Projectile" type="Area2D"]
+script = ExtResource("1_s")
+
+[node name="Visual" type="AnimatedSprite2D" parent="."]
+material = SubResource("add")
+position = Vector2(0, -48)
+sprite_frames = SubResource("frames")
+animation = &"fly"
+offset = Vector2(-17, 0)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -44)
+shape = SubResource("shape")

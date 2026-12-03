@@ -1,0 +1,56 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/effects/shadow_soft.png" id="2_sh"]
+[ext_resource type="Shader" path="res://shaders/hit_flash.gdshader" id="3_fl"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="4_h"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_component.gd" id="5_hu"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox_component.gd" id="6_hi"]
+[ext_resource type="Resource" path="res://data/enemies/slime.tres" id="7_d"]
+
+[sub_resource type="ShaderMaterial" id="flash"]
+shader = ExtResource("3_fl")
+shader_parameter/flash = 0.0
+shader_parameter/flash_color = Color(1, 1, 1, 1)
+
+[sub_resource type="CircleShape2D" id="hurt"]
+radius = 28.0
+
+[sub_resource type="CircleShape2D" id="touch"]
+radius = 22.0
+
+[node name="Enemy" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_s")
+definition = ExtResource("7_d")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.85)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("2_sh")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+material = SubResource("flash")
+
+[node name="Collision" type="CollisionPolygon2D" parent="."]
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("4_h")
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+position = Vector2(0, -30)
+script = ExtResource("5_hu")
+team = 1
+health = NodePath("../Health")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("hurt")
+
+[node name="Contact" type="Area2D" parent="."]
+position = Vector2(0, -20)
+script = ExtResource("6_hi")
+team = 1
+repeat_interval = 0.6
+
+[node name="Shape" type="CollisionShape2D" parent="Contact"]
+shape = SubResource("touch")

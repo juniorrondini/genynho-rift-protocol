@@ -11,6 +11,11 @@ const SEED: int = 4242
 const PAD: int = 19
 
 @export var lights_enabled: bool = true
+## Arena de combate: inimigos vivos (IA, dano) que reaparecem para manter `live_count`.
+@export var live_enemies: bool = false
+@export var live_count: int = 10
+
+const ENEMY_SCENE := preload("res://scenes/enemies/enemy.tscn")
 
 var _rng := RandomNumberGenerator.new()
 var _props: PropLibrary
@@ -177,6 +182,16 @@ func _spawn_prop(prop_name: String, pos: Vector2) -> void:
 
 # ----------------------------------------------------------------- inimigos
 func _place_enemies(center: Vector2) -> void:
+	var pool := ProjectilePool.new()
+	pool.name = "Projectiles"
+	world.add_child(pool)
+	var fb := CombatFeedback.new()
+	fb.name = "CombatFeedback"
+	add_child(fb)
+	if live_enemies:
+		for i in live_count:
+			_spawn_live_enemy(center)
+		return
 	var frames: SpriteFrames = load("res://assets/enemies/slime/slime_frames.tres")
 	var spots := [[Vector2(250, 140), "w", "idle"], [Vector2(330, 60), "sw", "attack"], [Vector2(420, 170), "w", "move"]]
 	for s in spots:
@@ -247,3 +262,23 @@ func _setup_atmosphere() -> void:
 	spores.material = mat
 	spores.z_index = 50
 	player.add_child(spores)
+
+
+## Surge num anel ao redor do jogador, fora da tela próxima, sobre chão jogável.
+func _spawn_live_enemy(around: Vector2) -> void:
+	for attempt in 30:
+		var a := _rng.randf() * TAU
+		var r := _rng.randf_range(520.0, 820.0)
+		var pos := around + Vector2(cos(a) * r, sin(a) * r * 0.5)
+		if not _is_playable(pos):
+			continue
+		var e: Enemy = ENEMY_SCENE.instantiate()
+		e.position = pos
+		e.killed.connect(func(_e: Enemy) -> void: _on_live_enemy_killed())
+		world.add_child(e)
+		return
+
+
+func _on_live_enemy_killed() -> void:
+	if is_inside_tree():
+		get_tree().create_timer(1.2).timeout.connect(func() -> void: _spawn_live_enemy(player.global_position))
