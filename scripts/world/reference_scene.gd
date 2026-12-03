@@ -260,6 +260,7 @@ func _start_horde(center: Vector2) -> void:
 	horde.setup(nav, player)
 	if use_director:
 		_start_director()
+		LevelUpScreen.attach(self)
 		return
 	for i in live_count:
 		_spawn_live_enemy(center)

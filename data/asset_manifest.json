@@ -44,11 +44,27 @@
       "anchor": "center"
     },
     {
+      "path": "assets/ui/card.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/ui/icon_chain.png",
       "anchor": "center"
     },
     {
       "path": "assets/ui/icon_dash.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_haste.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_magnet.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_might.png",
       "anchor": "center"
     },
     {
@@ -60,7 +76,23 @@
       "anchor": "center"
     },
     {
+      "path": "assets/ui/icon_plating.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_precision.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/ui/icon_pulse.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_repair.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_thrusters.png",
       "anchor": "center"
     },
     {

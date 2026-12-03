@@ -43,6 +43,7 @@ buses/default_bus_layout="res://data/audio/default_bus_layout.tres"
 [internationalization]
 
 locale/fallback="pt_BR"
+locale/translations=PackedStringArray("res://data/i18n/strings.pt_BR.translation")
 
 [autoload]
 

@@ -222,6 +222,145 @@ def icon_chain(im, s):
         d.ellipse((x - s * .045, y - s * .045, x + s * .045, y + s * .045), fill=(255, 214, 160, 255))
 
 
+def _hex(c, r, a0=-math.pi / 2):
+    return [(c[0] + math.cos(a0 + k * math.pi / 3) * r, c[1] + math.sin(a0 + k * math.pi / 3) * r) for k in range(6)]
+
+
+def icon_might(im, s):
+    """Potência: núcleo azul com lâminas de energia laranja apontando para fora."""
+    c = s / 2
+    im.alpha_composite(_glow_layer(s, lambda d: d.ellipse((c - s * .3, c - s * .3, c + s * .3, c + s * .3), fill=(255, 122, 26, 170)), s * .08))
+    d = ImageDraw.Draw(im)
+    for k in range(4):
+        a = k * math.pi / 2 - math.pi / 4
+        tip = (c + math.cos(a) * s * .44, c + math.sin(a) * s * .44)
+        l = (c + math.cos(a - .32) * s * .2, c + math.sin(a - .32) * s * .2)
+        r = (c + math.cos(a + .32) * s * .2, c + math.sin(a + .32) * s * .2)
+        d.polygon([l, tip, r], fill=(255, 176, 102, 255))
+        d.line([(c + math.cos(a) * s * .22, c + math.sin(a) * s * .22), tip], fill=(255, 236, 210, 255), width=int(s * .02))
+    d.polygon(_hex((c, c), s * .17), fill=(30, 91, 255, 255))
+    d.polygon(_hex((c, c), s * .1), fill=(232, 244, 255, 255))
+
+
+def icon_haste(im, s):
+    """Ciclo acelerado: engrenagem com seta de rotação e rastros de velocidade."""
+    c = s / 2
+    im.alpha_composite(_glow_layer(s, lambda d: d.ellipse((c - s * .34, c - s * .34, c + s * .34, c + s * .34), outline=(70, 230, 255, 170), width=int(s * .07)), s * .05))
+    d = ImageDraw.Draw(im)
+    teeth = []
+    for k in range(16):
+        a = k * math.pi / 8
+        r = s * (.3 if k % 2 == 0 else .24)
+        for da in (-.12, .12):
+            teeth.append((c + math.cos(a + da) * r, c + math.sin(a + da) * r))
+    d.polygon(teeth, fill=(61, 139, 255, 255))
+    d.ellipse((c - s * .14, c - s * .14, c + s * .14, c + s * .14), fill=(13, 20, 32, 255))
+    d.arc((c - s * .1, c - s * .1, c + s * .1, c + s * .1), 200, 500, fill=(127, 243, 255, 255), width=int(s * .035))
+    a = math.radians(140)
+    tip = (c + math.cos(a) * s * .1, c + math.sin(a) * s * .1)
+    d.polygon([(tip[0] - s * .06, tip[1] - s * .02), (tip[0] + s * .05, tip[1] - s * .04), (tip[0], tip[1] + s * .06)], fill=(127, 243, 255, 255))
+    for k in range(3):
+        y = c - s * .36 + k * s * .05
+        d.line([(c + s * .16 + k * s * .04, y), (c + s * .42, y)], fill=(255, 176, 102, 220), width=int(s * .02))
+
+
+def icon_thrusters(im, s):
+    """Propulsores: dois bocais com chamas ciano e setas para frente."""
+    c = s / 2
+    for x in (c - s * .15, c + s * .15):
+        im.alpha_composite(_glow_layer(s, lambda d, x=x: d.polygon([(x - s * .08, c + s * .08), (x + s * .08, c + s * .08), (x, c + s * .44)], fill=(70, 230, 255, 220)), s * .04))
+        d = ImageDraw.Draw(im)
+        d.polygon([(x - s * .05, c + s * .1), (x + s * .05, c + s * .1), (x, c + s * .34)], fill=(232, 244, 255, 255))
+        d.polygon([(x - s * .1, c - s * .14), (x + s * .1, c - s * .14), (x + s * .07, c + s * .1), (x - s * .07, c + s * .1)], fill=(244, 246, 250, 255))
+        d.line([(x - s * .085, c - s * .02), (x + s * .085, c - s * .02)], fill=(255, 122, 26, 255), width=int(s * .03))
+    d = ImageDraw.Draw(im)
+    for k in range(2):
+        y = c - s * .26 - k * s * .1
+        d.line([(c - s * .14, y + s * .07), (c, y), (c + s * .14, y + s * .07)], fill=(127, 243, 255, 230 - k * 80), width=int(s * .035), joint="curve")
+
+
+def icon_plating(im, s):
+    """Blindagem: escudo hexagonal com placa central e cruz de reparo."""
+    c = s / 2
+    im.alpha_composite(_glow_layer(s, lambda d: d.polygon(_hex((c, c), s * .4), fill=(61, 139, 255, 150)), s * .06))
+    d = ImageDraw.Draw(im)
+    d.polygon(_hex((c, c), s * .36), fill=(30, 91, 255, 255))
+    d.polygon(_hex((c, c), s * .28), fill=(143, 176, 255, 255))
+    d.polygon(_hex((c, c), s * .22), fill=(244, 246, 250, 255))
+    w, l = s * .05, s * .13
+    d.rectangle((c - w, c - l, c + w, c + l), fill=(255, 92, 110, 255))
+    d.rectangle((c - l, c - w, c + l, c + w), fill=(255, 92, 110, 255))
+
+
+def icon_magnet(im, s):
+    """Ímã de fragmentos: ferradura que puxa cristais de XP."""
+    c = s / 2
+    for x, y, r in ((c - s * .02, c - s * .34, .05), (c + s * .22, c - s * .3, .04), (c - s * .25, c - s * .28, .035)):
+        im.alpha_composite(_glow_layer(s, lambda g, x=x, y=y, r=r: g.ellipse((x - s * r * 2, y - s * r * 2, x + s * r * 2, y + s * r * 2), fill=(124, 255, 178, 170)), s * .03))
+        d = ImageDraw.Draw(im)
+        d.polygon([(x, y - s * r * 1.6), (x + s * r, y), (x, y + s * r * 1.6), (x - s * r, y)], fill=(124, 255, 178, 255))
+    d = ImageDraw.Draw(im)
+    d.arc((c - s * .3, c - s * .16, c + s * .3, c + s * .44), 0, 180, fill=(255, 92, 110, 255), width=int(s * .13))
+    for x in (c - s * .3 + s * .065, c + s * .3 - s * .065):
+        d.rectangle((x - s * .065, c - s * .02, x + s * .065, c + s * .15), fill=(255, 92, 110, 255))
+        d.rectangle((x - s * .065, c - s * .1, x + s * .065, c - s * .02), fill=(244, 246, 250, 255))
+
+
+def icon_precision(im, s):
+    """Precisão: retícula com núcleo crítico laranja."""
+    c = s / 2
+    im.alpha_composite(_glow_layer(s, lambda d: d.ellipse((c - s * .08, c - s * .08, c + s * .08, c + s * .08), fill=(255, 122, 26, 230)), s * .05))
+    d = ImageDraw.Draw(im)
+    d.ellipse((c - s * .32, c - s * .32, c + s * .32, c + s * .32), outline=(127, 243, 255, 255), width=int(s * .035))
+    d.ellipse((c - s * .18, c - s * .18, c + s * .18, c + s * .18), outline=(61, 139, 255, 255), width=int(s * .025))
+    for a in (0, 90, 180, 270):
+        r = math.radians(a)
+        d.line([(c + math.cos(r) * s * .22, c + math.sin(r) * s * .22), (c + math.cos(r) * s * .44, c + math.sin(r) * s * .44)], fill=(244, 246, 250, 255), width=int(s * .035))
+    d.ellipse((c - s * .05, c - s * .05, c + s * .05, c + s * .05), fill=(255, 214, 160, 255))
+
+
+def icon_repair(im, s):
+    """Nanorreparo: cápsula verde com partículas subindo."""
+    c = s / 2
+    im.alpha_composite(_glow_layer(s, lambda d: d.rounded_rectangle((c - s * .16, c - s * .3, c + s * .16, c + s * .36), s * .16, fill=(124, 255, 178, 150)), s * .06))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((c - s * .13, c - s * .26, c + s * .13, c + s * .32), s * .13, fill=(244, 246, 250, 255))
+    d.rounded_rectangle((c - s * .13, c + s * .03, c + s * .13, c + s * .32), s * .13, fill=(60, 200, 130, 255))
+    d.rectangle((c - s * .13, c + s * .03, c + s * .13, c + s * .1), fill=(60, 200, 130, 255))
+    d.line([(c - s * .13, c + s * .03), (c + s * .13, c + s * .03)], fill=(30, 91, 255, 255), width=int(s * .025))
+    for x, y, r in ((c + s * .26, c - s * .1, .035), (c + s * .32, c - s * .26, .025), (c - s * .27, c - s * .18, .03)):
+        d.ellipse((x - s * r, y - s * r, x + s * r, y + s * r), fill=(124, 255, 178, 255))
+    w, l = s * .025, s * .07
+    d.rectangle((c - w, c + s * .17 - l, c + w, c + s * .17 + l), fill=(244, 246, 250, 255))
+    d.rectangle((c - l, c + s * .17 - w, c + l, c + s * .17 + w), fill=(244, 246, 250, 255))
+
+
+def card() -> None:
+    """Moldura de carta de melhoria (9-slice). Filete claro e neutro: a raridade tinge por modulate."""
+    w, h = 96 * SS, 128 * SS
+    k = 14 * SS
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.polygon(chamfer_poly(SS, SS, w - SS - 1, h - SS - 1, k), fill=(18, 26, 40, 238))
+    g = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(g).polygon(chamfer_poly(3 * SS, 3 * SS, w - 3 * SS - 1, h - 3 * SS - 1, k), outline=(235, 240, 250, 150), width=5 * SS)
+    im.alpha_composite(g.filter(ImageFilter.GaussianBlur(3 * SS)))
+    d = ImageDraw.Draw(im)
+    pts = chamfer_poly(2 * SS, 2 * SS, w - 2 * SS - 1, h - 2 * SS - 1, k)
+    d.line(pts + [pts[0]], fill=(240, 244, 252, 255), width=2 * SS)
+    inner = chamfer_poly(7 * SS, 7 * SS, w - 7 * SS - 1, h - 7 * SS - 1, k - 4 * SS)
+    d.line(inner + [inner[0]], fill=(240, 244, 252, 90), width=SS)
+    _down(im).save(UI / "card.png")
+
+
+def extra_icons() -> None:
+    """Carta e ícones das melhorias (Issue #22); gerados por último, sem tocar nos existentes."""
+    card()
+    for name, fn in (("might", icon_might), ("haste", icon_haste), ("thrusters", icon_thrusters), ("plating", icon_plating),
+                     ("magnet", icon_magnet), ("precision", icon_precision), ("repair", icon_repair)):
+        icon(name, fn)
+
+
 def main() -> int:
     FX.mkdir(parents=True, exist_ok=True)
     UI.mkdir(parents=True, exist_ok=True)
@@ -239,6 +378,7 @@ def main() -> int:
     icon("dash", icon_dash)
     icon("orbit", icon_orbit)
     icon("chain", icon_chain)
+    extra_icons()
     print("efeitos e UI gerados")
     return 0
 

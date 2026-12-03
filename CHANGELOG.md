@@ -72,6 +72,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   jogador carrega até 4 (`WeaponInventory`, executor por padrão). Linha de armas com ícone e nível no
   HUD; sprites `orbit_orb`, `chain_bolt`, ícones e som `chain_zap` gerados no pipeline (existentes
   inalterados, md5). `--weapons=pulse:3,orbit:2,chain:1` para vitrine/depuração.
+- Level up com cartas (#22): ao subir de nível o jogo pausa e oferece 3 cartas distintas, com
+  ícone, raridade, descrição e valores antes → depois. 5 raridades (Comum, Incomum, Rara, Épica,
+  Lendária) multiplicam o valor da melhoria. Regras de elegibilidade: nível máximo, nível mínimo do
+  jogador, arma exigida, banidas, inventário cheio. Pesos por melhoria, prioridade de evolução para
+  armas a um nível do máximo, sorte desloca a raridade. 7 melhorias (`data/upgrades/`) com ícones
+  próprios, cartas de arma nova e de nível de arma, carta de reserva (cura) quando nada é elegível.
+  Rerolar (1 por run), teclas 1/2/3, vários níveis em sequência. Modificadores aplicados ao jogador e
+  a todas as armas (`PlayerStats`). Primeira tabela de tradução (`data/i18n/strings.csv`, pt_BR).
 - Iluminação 2D em buffer único (`LightField` + `GlowLight`) no lugar de `PointLight2D`:
   arena vazia de 50 para 192 FPS na máquina de referência, mesmo visual.
 

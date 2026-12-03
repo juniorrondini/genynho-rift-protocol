@@ -30,6 +30,8 @@ signal xp_collected(world_position: Vector2, value: int)
 signal xp_changed(xp: int, needed: int, level: int)
 @warning_ignore("unused_signal")
 signal level_up(level: int)
+## Carta escolhida na tela de level up (Issue #22): {kind, def, rarity, weight}.
+signal upgrade_chosen(card: Dictionary)
 
 # --- Armas (Issue #24): [{id, icon, level}] na ordem dos slots
 @warning_ignore("unused_signal")

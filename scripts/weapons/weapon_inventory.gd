@@ -11,6 +11,9 @@ const MAX_SLOTS: int = 4
 ## [{base: WeaponDef, level: int, stats: WeaponDef, executor: Node}]
 var slots: Array[Dictionary] = []
 var player: Node2D
+## Modificadores globais das melhorias (PlayerStats.weapon_mods): damage_mult, cooldown_reduction,
+## crit_chance_add. Aplicados sobre o nível de cada arma.
+var mods: Dictionary = {}
 
 
 func _init(owner_player: Node2D = null) -> void:
@@ -50,7 +53,7 @@ func add(def: WeaponDef) -> int:
 		return level_up(def.id)
 	if is_full():
 		return 0
-	slots.append({"base": def, "level": 1, "stats": def.at_level(1), "executor": null})
+	slots.append({"base": def, "level": 1, "stats": leveled(def, 1), "executor": null})
 	_attach(slots.size() - 1)
 	_emit()
 	return 1
@@ -65,12 +68,34 @@ func level_up(id: StringName) -> int:
 	if s["level"] >= base.max_level():
 		return s["level"]
 	s["level"] += 1
-	s["stats"] = base.at_level(s["level"])
+	_restat(i)
+	_emit()
+	return s["level"]
+
+
+## Valores de `base` no nível `level` com os modificadores globais.
+func leveled(base: WeaponDef, level: int) -> WeaponDef:
+	var w := base.at_level(level)
+	w.damage *= 1.0 + float(mods.get("damage_mult", 0.0))
+	w.cooldown *= 1.0 - float(mods.get("cooldown_reduction", 0.0))
+	w.crit_chance = minf(1.0, w.crit_chance + float(mods.get("crit_chance_add", 0.0)))
+	return w
+
+
+## Troca os modificadores globais e recalcula todas as armas.
+func set_modifiers(m: Dictionary) -> void:
+	mods = m.duplicate()
+	for i in slots.size():
+		_restat(i)
+	_emit()
+
+
+func _restat(i: int) -> void:
+	var s := slots[i]
+	s["stats"] = leveled(s["base"], s["level"])
 	var ex: Node = s["executor"]
 	if ex != null and ex.has_method(&"set_stats"):
 		ex.call(&"set_stats", s["stats"])
-	_emit()
-	return s["level"]
 
 
 ## Arma de projétil principal (a que o Player dispara por mira/auto).

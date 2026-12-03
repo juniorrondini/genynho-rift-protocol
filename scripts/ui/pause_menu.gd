@@ -47,10 +47,10 @@ func _ready() -> void:
 	_seed_label = Hud._label(font, seed_text(), 22, Color("#46E6FF"))
 	_seed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_seed_label)
-	_resume_button = _button(font, "Continuar")
+	_resume_button = make_button(font, "Continuar")
 	_resume_button.pressed.connect(close)
 	box.add_child(_resume_button)
-	_copy_button = _button(font, "Copiar seed")
+	_copy_button = make_button(font, "Copiar seed")
 	_copy_button.pressed.connect(copy_seed)
 	box.add_child(_copy_button)
 	visible = false
@@ -95,7 +95,7 @@ func _exit_tree() -> void:
 		get_tree().paused = false
 
 
-func _button(font: Font, text: String) -> Button:
+static func make_button(font: Font, text: String) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(0, 52)

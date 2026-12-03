@@ -56,6 +56,8 @@ func _ready() -> void:
 	pause_menu.name = "PauseMenu"
 	pause_menu.map_seed = map_seed
 	add_child(pause_menu)
+	if not overview:
+		LevelUpScreen.attach(self)
 	if OS.get_cmdline_user_args().has("--show-pause"):   # evidência: abre a pausa logo após entrar
 		get_tree().create_timer(0.6).timeout.connect(pause_menu.open)
 	_setup_combat()
