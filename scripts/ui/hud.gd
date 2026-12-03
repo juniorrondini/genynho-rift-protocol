@@ -86,6 +86,45 @@ func _ready() -> void:
 	_font = font
 	EventBus.weapons_changed.connect(_on_weapons_changed)
 
+	# --- chefe (Issues #28/#29): barra no topo, aviso do Rift e seta até a arena
+	_boss_box = Control.new()
+	_boss_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_box.visible = false
+	root.add_child(_boss_box)
+	_boss_name = _label(font, "", 20, Color("#FFD27A"))
+	_boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_name.position = Vector2(-320, 40)
+	_boss_name.custom_minimum_size = Vector2(640, 0)
+	_boss_box.add_child(_boss_name)
+	_boss_bar = _bar("bar_boss", Vector2(-320, 72), Vector2(640, 22))
+	_boss_box.add_child(_boss_bar)
+	_banner = _label(font, "", 40, Color("#FF8AF0"))
+	_banner.set_anchors_preset(Control.PRESET_CENTER)
+	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner.position = Vector2(-500, -190)
+	_banner.custom_minimum_size = Vector2(1000, 0)
+	_banner.modulate.a = 0.0
+	root.add_child(_banner)
+	_banner_sub = _label(font, "", 20, Color("#F4F6FA"))
+	_banner_sub.set_anchors_preset(Control.PRESET_CENTER)
+	_banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner_sub.position = Vector2(-500, -136)
+	_banner_sub.custom_minimum_size = Vector2(1000, 0)
+	_banner_sub.modulate.a = 0.0
+	root.add_child(_banner_sub)
+	_arrow = TextureRect.new()
+	_arrow.texture = load(UI + "objective_arrow.png")
+	_arrow.pivot_offset = Vector2(24, 24)
+	_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_arrow.visible = false
+	root.add_child(_arrow)
+	EventBus.rift_opened.connect(_on_rift_opened)
+	EventBus.boss_spawned.connect(_on_boss_spawned)
+	EventBus.boss_health_changed.connect(_on_boss_health)
+	EventBus.boss_phase_changed.connect(_on_boss_phase)
+	EventBus.boss_defeated.connect(_on_boss_defeated)
+
 	EventBus.player_spawned.connect(_on_player_spawned)
 	EventBus.player_damaged.connect(_on_player_damaged)
 	EventBus.enemy_killed.connect(func(_e: Node2D, _xp_value: int) -> void: kills += 1)
@@ -118,6 +157,90 @@ func _on_weapons_changed(slots: Array) -> void:
 		lv.position = Vector2(14, 56)
 		cell.add_child(lv)
 		_weapons_box.add_child(cell)
+
+
+var _boss_box: Control
+var _boss_bar: TextureProgressBar
+var _boss_name: Label
+var _banner: Label
+var _banner_sub: Label
+var _arrow: TextureRect
+## Alvo da seta de objetivo (portal do Rift); INF = sem objetivo.
+var objective: Vector2 = Vector2.INF
+
+
+func _on_rift_opened(at: Vector2) -> void:
+	objective = at
+	show_banner("O RIFT SE ABRIU", "Entre na arena do Guardião")
+
+
+func _on_boss_spawned(boss: Node2D) -> void:
+	objective = Vector2.INF
+	var b := boss as BossController
+	_boss_name.text = tr(b.definition.name_key).to_upper() if b != null else ""
+	for c in _boss_bar.get_children():
+		c.queue_free()
+	if b != null:   # marcadores nos limiares das fases
+		for i in range(1, b.definition.phases.size()):
+			var pip := TextureRect.new()
+			pip.texture = load(UI + "phase_pip.png")
+			pip.position = Vector2(640.0 * b.definition.phases[i].threshold - 8.0, -5.0)
+			pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_boss_bar.add_child(pip)
+	_boss_bar.value = 100
+	_boss_box.visible = true
+	_boss_box.modulate.a = 0.0
+	create_tween().tween_property(_boss_box, ^"modulate:a", 1.0, 0.8)
+	show_banner(_boss_name.text, "Protocolo de defesa ativo")
+
+
+func _on_boss_health(current: float, maximum: float) -> void:
+	_boss_bar.value = 100.0 * current / maxf(maximum, 1.0)
+
+
+func _on_boss_phase(index: int, phase_name: String) -> void:
+	show_banner("FASE %d — %s" % [index + 1, phase_name.to_upper()], "Núcleo exposto: +50% de dano" if phase_name == "Colapso" else "")
+
+
+func _on_boss_defeated(_boss: Node2D) -> void:
+	show_banner("GUARDIÃO DERROTADO", "O Núcleo se estabiliza")
+	var tw := create_tween()
+	tw.tween_interval(1.5)
+	tw.tween_property(_boss_box, ^"modulate:a", 0.0, 0.8)
+
+
+## Texto grande no centro que aparece e some (avisos de objetivo e de fase).
+func show_banner(title: String, sub: String = "") -> void:
+	_banner.text = title
+	_banner_sub.text = sub
+	for l: Label in [_banner, _banner_sub]:
+		var tw := l.create_tween()
+		tw.tween_property(l, ^"modulate:a", 1.0, 0.25)
+		tw.tween_interval(2.6)
+		tw.tween_property(l, ^"modulate:a", 0.0, 0.6)
+
+
+func _update_arrow() -> void:
+	if not objective.is_finite():
+		_arrow.visible = false
+		return
+	var vp := get_viewport()
+	var screen := vp.get_canvas_transform() * objective
+	var rect := vp.get_visible_rect()
+	var margin := 70.0
+	var inner := rect.grow(-margin)
+	_arrow.visible = not rect.has_point(screen)
+	if not _arrow.visible:
+		return
+	var c := rect.get_center()
+	var dir := (screen - c).normalized()
+	var t := INF   # interseção do raio centro→alvo com a borda interna
+	if absf(dir.x) > 0.001:
+		t = minf(t, (inner.size.x * 0.5) / absf(dir.x))
+	if absf(dir.y) > 0.001:
+		t = minf(t, (inner.size.y * 0.5) / absf(dir.y))
+	_arrow.position = c + dir * t - Vector2(24, 24)
+	_arrow.rotation = dir.angle()
 
 
 func weapon_slot_count() -> int:
@@ -174,6 +297,7 @@ func _process(delta: float) -> void:
 		t = GameState.run.time
 		kills = GameState.run.kills
 	_time_label.text = "%02d:%02d" % [int(t) / 60, int(t) % 60]
+	_update_arrow()
 	_kills_label.text = "%d abates" % kills
 
 

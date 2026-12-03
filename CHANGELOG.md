@@ -88,6 +88,20 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   ganhos, regra aplicada e total no perfil, e os botões "Nova run" e "Repetir seed". O tempo e os
   abates do HUD vêm do `RunState`, o mesmo do resumo. Flags: `--end-run=victory|defeat[@S]`,
   `--upgrades=id:n`.
+- Framework de chefes (#28): `BossDef`/`BossPhase`/`BossPattern` em dados (fases por limiar de vida,
+  padrões com wind-up/ativo/recuperação, peso, alcance, recarga e combos `chain_to`) e
+  `BossController` (estados, troca de fase com transição invulnerável, sem repetir padrão, eventos no
+  `EventBus`). Arena do chefe: o Rift abre um portal aos 10:00 na zona mais distante, a seta no HUD
+  aponta o caminho, ao entrar a arena trava (barreira física e muralha de corrupção), a horda some e o
+  chefe surge. Barra do chefe com marcas de fase e faixa de aviso a cada fase.
+- Guardião do Núcleo Corrompido (#29): chefe em 3 fases (Protocolo, Rachadura, Colapso) com 7
+  padrões — pisão (círculo), feixe de laser varrendo um cone, feixe duplo, invocação de drones,
+  chuva de cristais, investida (faixa) e combo pisão→investida. Toda ameaça tem aviso no chão antes
+  do dano. Na fase final a corrupção fecha a arena até 60% do raio. Modelo e 8 animações × 8 direções
+  renderizados no pipeline; efeitos novos (cone de aviso, feixe, onda de choque, cristal, portal,
+  muralha) e UI (barra do chefe, seta de objetivo). Recompensa exclusiva: 40–80 fragmentos e o
+  desbloqueio `stability_core` no perfil. A vitória da run passa a ser derrotar o chefe.
+  Playtest automatizado (`tools/sim/boss_sim.gd`, bot que só usa direcional e dash).
 - Iluminação 2D em buffer único (`LightField` + `GlowLight`) no lugar de `PointLight2D`:
   arena vazia de 50 para 192 FPS na máquina de referência, mesmo visual.
 

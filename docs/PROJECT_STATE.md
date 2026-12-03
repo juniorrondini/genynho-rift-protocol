@@ -55,15 +55,18 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 - #24 Armas: Pulso, Orbes Orbitais, Raios Encadeados, 5 níveis cada, inventário de 4 (PR #62)
 - #22 Level up com cartas: 5 raridades, elegibilidade, pesos, rerolar (PR #63)
 - #31 Ciclo da run · #39 telas de vitória/derrota (falta o retorno ao HUB, que depende do #36)
+- #28 Framework de chefes · #29 Guardião do Núcleo Corrompido (3 fases, 7 padrões, recompensa
+  exclusiva). Playtest automatizado, 6 seeds por build: inicial 0/6, média (build inicial +
+  melhorias) 5/6 com 6–72 de vida restante, forte 6/6 em 30–38 s.
 
 ## Em andamento
 
-- Próximas: #29 chefe (substitui a vitória provisória por tempo) e #36 HUB.
+- Próximas: #36 HUB (fecha também o #39), #30 eventos e recompensas, #27 elites.
 
 ## Próximos passos
 
 1. Loop jogável da v0.2 fechado: run → level up → vitória/derrota → nova run.
-2. #29 primeiro chefe na arena gerada; recompensa na sala secreta (#30).
+2. HUB (#36) para fechar o loop meta; recompensa na sala secreta (#30).
 3. #44: bloqueio de merge exige proteção de branch (GitHub Pro ou repo público) — decisão do dono.
 
 ## Pendências do ambiente

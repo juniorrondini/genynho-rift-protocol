@@ -8,6 +8,9 @@ enum Shape { NONE, CIRCLE, LINE }
 const SHADER := preload("res://shaders/telegraph.gdshader")
 const TEX_CIRCLE := preload("res://assets/effects/telegraph_circle.png")
 const TEX_LINE := preload("res://assets/effects/telegraph_line.png")
+const TEX_CONE := preload("res://assets/effects/telegraph_cone.png")
+## Meia-abertura do cone desenhado na textura (graus).
+const CONE_TEX_HALF_DEG: float = 30.0
 ## Acima das camadas de chão (z -20..-17), abaixo das entidades (z 0).
 const Z: int = -10
 
@@ -62,6 +65,24 @@ func show_line(world_pos: Vector2, dir: Vector2, length: float, width: float, ti
 	var flat := Vector2(dir.x, dir.y * 2.0).normalized()
 	var sx := length / TEX_LINE.get_width()
 	var sy := width / TEX_LINE.get_height()
+	var basis_x := Vector2(flat.x, flat.y * 0.5) * sx
+	var perp := Vector2(-flat.y, flat.x)
+	var basis_y := Vector2(perp.x, perp.y * 0.5) * sy
+	transform = Transform2D(basis_x, basis_y, world_pos)
+	_start(time)
+
+
+## Cone de `length` px com abertura total `angle_deg`, a partir de `world_pos`, na direção de tela
+## `dir` (laser do chefe, Issue #29). No plano do chão, como a faixa.
+func show_cone(world_pos: Vector2, dir: Vector2, length: float, angle_deg: float, time: float) -> void:
+	texture = TEX_CONE
+	centered = false
+	offset = Vector2(0, -TEX_CONE.get_height() * 0.5)
+	var flat := Vector2(dir.x, dir.y * 2.0).normalized()
+	var w := float(TEX_CONE.get_width())
+	var tex_half := w * tan(deg_to_rad(CONE_TEX_HALF_DEG))
+	var sx := length / w
+	var sy := length * tan(deg_to_rad(angle_deg * 0.5)) / tex_half
 	var basis_x := Vector2(flat.x, flat.y * 0.5) * sx
 	var perp := Vector2(-flat.y, flat.x)
 	var basis_y := Vector2(perp.x, perp.y * 0.5) * sy

@@ -22,7 +22,7 @@ import math
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 FX = ROOT / "assets" / "effects"
@@ -375,6 +375,134 @@ def chain_bolt(rng: np.random.Generator) -> Image.Image:
     return _to_img(_colorize(inten), np.clip(inten * 1.4, 0, 1))
 
 
+# ----------------------------------------------------------------- chefe (Issues #28/#29)
+BOSS_HALO = np.array([90.0, 20.0, 140.0])
+BOSS_EDGE = np.array([225.0, 91.0, 255.0])
+BOSS_CORE = np.array([255.0, 232.0, 250.0])
+
+
+def _rift_colorize(intensity: np.ndarray) -> np.ndarray:
+    """Rampa da corrupção: halo violeta -> borda magenta -> núcleo quase branco."""
+    i = np.clip(intensity, 0, 1)[..., None]
+    lo = BOSS_HALO * (1 - np.clip(i * 2, 0, 1)) + BOSS_EDGE * np.clip(i * 2, 0, 1)
+    hi = BOSS_EDGE * (1 - np.clip(i * 2 - 1, 0, 1)) + BOSS_CORE * np.clip(i * 2 - 1, 0, 1)
+    return np.where(i < 0.5, lo, hi)
+
+
+def telegraph_cone(rng: np.random.Generator) -> Image.Image:
+    """Cone de aviso (laser): ápice em (0, h/2), abre 60° para +x. Mesma codificação do círculo:
+    R = contorno, G = progresso (distância ao ápice), A = máscara. O jogo gira e achata no chão."""
+    w, h = 256, 304   # meia-altura >= w·tan(30°): o cone inteiro cabe
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    u = x / (w - 1)
+    ang = np.arctan2(y - h / 2 + 0.5, np.maximum(x, 0.5))
+    half = math.radians(30.0)
+    wob = (_noise(rng, h, w, 6.0) - 0.5) * 0.04
+    side = np.clip((half - np.abs(ang)) / 0.05, 0, 1)
+    far = np.clip((1.0 + wob - u) / 0.03, 0, 1)
+    inside = side * far * np.clip(u / 0.02, 0, 1)
+    rim_side = np.clip(1 - np.abs(np.abs(ang) - (half - 0.03)) / 0.035, 0, 1)
+    rim_far = np.clip(1 - np.abs(u - (0.97 + wob)) / 0.03, 0, 1)
+    outline = np.maximum(rim_side, rim_far) * inside
+    out = np.zeros((h, w, 4))
+    out[..., 0] = outline
+    out[..., 1] = u
+    out[..., 3] = inside
+    return Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8), "RGBA")
+
+
+def laser_beam(rng: np.random.Generator) -> Image.Image:
+    """Feixe do núcleo (Line2D em tile): corte transversal magenta com núcleo branco; pulsos
+    periódicos no comprimento (repete sem emenda)."""
+    w, h = 128, 48
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    t = np.abs(y - h / 2 + 0.5) / (h / 2)
+    flick = 0.75 + 0.25 * np.sin(x / w * 2 * math.pi * 2)
+    core = np.clip(1 - t / 0.2, 0, 1)
+    edge = np.clip(1 - t / 0.55, 0, 1) ** 1.4 * 0.85
+    halo = np.clip(1 - t, 0, 1) ** 2.2 * 0.55
+    inten = np.clip(np.maximum.reduce([core, edge * flick, halo]), 0, 1)
+    return _to_img(_rift_colorize(inten), np.clip(inten * 1.4, 0, 1))
+
+
+def shockwave_ring(rng: np.random.Generator) -> Image.Image:
+    """Onda de choque do pisão no chão (2:1): anel claro com estilhaços; o jogo escala e esmaece."""
+    w, h = 256, 128
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    nx, ny = (x - w / 2 + 0.5) / (w / 2 - 4), (y - h / 2 + 0.5) / (h / 2 - 2)
+    r = np.hypot(nx, ny)
+    ang = np.arctan2(ny, nx)
+    shards = 0.6 + 0.4 * np.abs(np.sin(ang * 9 + rng.uniform(0, 6.28)))
+    ring = np.clip(1 - np.abs(r - 0.86) / 0.1, 0, 1) ** 1.3 * shards
+    inner = np.clip(1 - np.abs(r - 0.7) / 0.2, 0, 1) ** 2 * 0.35
+    inten = np.clip(np.maximum(ring, inner), 0, 1) * (r < 1.0)
+    return _to_img(_rift_colorize(inten), np.clip(inten * 1.3, 0, 1))
+
+
+def crystal_shard(rng: np.random.Generator) -> Image.Image:
+    """Cristal de corrupção que cai do alto (fase 2): prisma facetado magenta, ponta para baixo,
+    com brilho de energia; pintado em 4x."""
+    ss = 4
+    w, h = 64, 128
+    W, H = w * ss, h * ss
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    cx = W / 2
+    top, mid, tip = H * 0.06, H * 0.62, H * 0.97
+    hw = W * 0.3
+    left = [(cx, top), (cx - hw, H * 0.2), (cx - hw * 0.8, mid), (cx, tip)]
+    right = [(cx, top), (cx + hw, H * 0.2), (cx + hw * 0.8, mid), (cx, tip)]
+    d.polygon(left, fill=(178, 60, 255, 255))      # face iluminada (luz do canto superior esquerdo)
+    d.polygon(right, fill=(92, 24, 150, 255))      # face em sombra
+    d.polygon([(cx, top), (cx - hw * 0.45, H * 0.2), (cx, H * 0.5)], fill=(255, 150, 245, 255))
+    d.line([(cx, top), (cx, tip)], fill=(255, 220, 250, 255), width=2 * ss)
+    d.line(left + [left[0]], fill=(20, 19, 31, 255), width=2 * ss)
+    d.line(right, fill=(20, 19, 31, 255), width=2 * ss)
+    glow = im.filter(ImageFilter.GaussianBlur(6 * ss))
+    base = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    base.alpha_composite(Image.eval(glow, lambda v: v // 2))
+    base.alpha_composite(im)
+    return base.convert("RGBa").resize((w, h), Image.Resampling.LANCZOS).convert("RGBA")
+
+
+def rift_portal(rng: np.random.Generator) -> Image.Image:
+    """Portal do Rift no chão da arena (2:1): espiral magenta girando (8 quadros, 1/3 de volta com
+    simetria de 3 braços = loop fechado) e borda de runas."""
+    w, h, n = 256, 128, 8
+    sheet = Image.new("RGBA", (w * n, h))
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    nx, ny = (x - w / 2 + 0.5) / (w / 2 - 4), (y - h / 2 + 0.5) / (h / 2 - 2)
+    r = np.hypot(nx, ny)
+    ang = np.arctan2(ny, nx)
+    for f in range(n):
+        ph = f / n * 2 * math.pi / 3
+        spiral = 0.5 + 0.5 * np.sin(3 * (ang - ph) + r * 9.0)
+        disk = np.clip(1 - r / 0.82, 0, 1) ** 0.6
+        swirl = disk * (0.35 + 0.65 * spiral) * (0.6 + 0.4 * np.clip(1 - r / 0.3, 0, 1))
+        rim = np.clip(1 - np.abs(r - 0.88) / 0.06, 0, 1)
+        runes = rim * (0.6 + 0.4 * (np.sin((ang + ph) * 12) > 0.3))
+        hole = np.clip(1 - r / 0.16, 0, 1) ** 2
+        inten = np.clip(np.maximum.reduce([swirl, runes, hole * 1.2]), 0, 1)
+        sheet.paste(_to_img(_rift_colorize(inten), np.clip(inten * 1.25, 0, 1) * (r < 1.0)), (f * w, 0))
+    return sheet
+
+
+def corruption_wall(rng: np.random.Generator) -> Image.Image:
+    """Muralha de corrupção da arena (2:1): faixa de chamas magenta na borda, veios para fora.
+    O jogo escala para o raio atual (fase 3 encolhe a arena)."""
+    w, h = 512, 256
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    nx, ny = (x - w / 2 + 0.5) / (w / 2 - 4), (y - h / 2 + 0.5) / (h / 2 - 2)
+    r = np.hypot(nx, ny)
+    ang = np.arctan2(ny, nx)
+    flame = 0.5 + 0.5 * np.sin(ang * 24 + np.sin(ang * 7) * 2)
+    band = np.clip(1 - np.abs(r - 0.93) / (0.035 + 0.025 * flame), 0, 1) ** 1.2
+    veins = (np.clip(1 - np.abs(np.sin(ang * 36 + r * 14)) / 0.12, 0, 1) * np.clip((r - 0.86) / 0.06, 0, 1)
+             * np.clip((1.0 - r) / 0.05, 0, 1) * 0.6)
+    inten = np.clip(np.maximum(band, veins), 0, 1) * (r < 1.0)
+    return _to_img(_rift_colorize(inten), np.clip(inten * 1.3, 0, 1))
+
+
 def main() -> int:
     FX.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(SEED)
@@ -389,6 +517,12 @@ def main() -> int:
     elite_aura(rng).save(FX / "elite_aura.png", optimize=True)
     orbit_orb(rng).save(FX / "orbit_orb.png", optimize=True)
     chain_bolt(rng).save(FX / "chain_bolt.png", optimize=True)
+    telegraph_cone(rng).save(FX / "telegraph_cone.png", optimize=True)
+    laser_beam(rng).save(FX / "laser_beam.png", optimize=True)
+    shockwave_ring(rng).save(FX / "shockwave_ring.png", optimize=True)
+    crystal_shard(rng).save(FX / "crystal_shard.png", optimize=True)
+    rift_portal(rng).save(FX / "rift_portal.png", optimize=True)
+    corruption_wall(rng).save(FX / "corruption_wall.png", optimize=True)
     print("vfx ok")
     return 0
 

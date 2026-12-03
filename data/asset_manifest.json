@@ -14,6 +14,10 @@
       "map": "assets/enemies/drone/drone_atlas.json"
     },
     {
+      "image": "assets/enemies/guardian/guardian_atlas.png",
+      "map": "assets/enemies/guardian/guardian_atlas.json"
+    },
+    {
       "image": "assets/enemies/slime/slime_atlas.png",
       "map": "assets/enemies/slime/slime_atlas.json"
     },
@@ -23,6 +27,14 @@
     }
   ],
   "sprites": [
+    {
+      "path": "assets/ui/bar_boss_fill.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/bar_boss_frame.png",
+      "anchor": "center"
+    },
     {
       "path": "assets/ui/bar_hp_fill.png",
       "anchor": "center"
@@ -96,7 +108,15 @@
       "anchor": "center"
     },
     {
+      "path": "assets/ui/objective_arrow.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/ui/panel.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/phase_pip.png",
       "anchor": "center"
     },
     {
@@ -108,11 +128,23 @@
       "anchor": "center"
     },
     {
+      "path": "assets/effects/corruption_wall.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/effects/crystal_shard.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/effects/elite_aura.png",
       "anchor": "center"
     },
     {
       "path": "assets/effects/hit_spark.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/effects/laser_beam.png",
       "anchor": "center"
     },
     {
@@ -132,7 +164,15 @@
       "anchor": "center"
     },
     {
+      "path": "assets/effects/rift_portal.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/effects/shadow_soft.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/effects/shockwave_ring.png",
       "anchor": "center"
     },
     {
@@ -153,6 +193,10 @@
     },
     {
       "path": "assets/effects/telegraph_circle.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/effects/telegraph_cone.png",
       "anchor": "center"
     },
     {

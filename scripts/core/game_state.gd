@@ -4,9 +4,9 @@ extends Node
 
 const DEFAULT_CHARACTER := "res://data/characters/genynho.tres"
 const XP_CURVE := "res://data/progression/xp_curve.tres"
-## Vitória provisória por sobrevivência (GDD §3.1: o Rift abre o chefe por volta de 12:00). O
-## chefe (#29) passa a encerrar a run com vitória; até lá, sobreviver até aqui é vitória.
-const SURVIVAL_VICTORY_TIME: float = 720.0
+## Desestabilização (GDD §3.1): o Rift abre a arena do chefe neste tempo de run. A vitória vem da
+## derrota do chefe (#29).
+const BOSS_TIME: float = 600.0
 ## Fragmentos de Núcleo (GDD §10): por abate, por elite e por minuto sobrevivido.
 const FRAGMENTS_PER_KILLS: int = 10        ## 1 fragmento a cada N abates
 const FRAGMENTS_PER_ELITE: int = 5
@@ -34,6 +34,9 @@ class RunState:
 	var finished: bool = false
 	var victory: bool = false
 	var credited: bool = false      ## a recompensa entrou no perfil nesta run (não em repetição)
+	var boss_defeated: bool = false
+	var boss_bonus: int = 0         ## fragmentos extras do chefe (recompensa exclusiva, GDD §9)
+	var unlocks: Array[StringName] = []   ## desbloqueios ganhos (ex.: stability_core)
 	## [{id, icon, level}] — armas no fim da run (fotografia do inventário do jogador)
 	var weapons: Array = []
 	## id da melhoria -> vezes escolhida (fotografia de Player.stats no fim da run)
@@ -45,6 +48,7 @@ class RunState:
 			"victory": victory, "time": time, "kills": kills, "elites": elites, "level": level,
 			"total_xp": total_xp, "weapons": weapons.duplicate(true), "upgrades": upgrades.duplicate(),
 			"fragments_earned": fragments_earned, "fragments": fragments, "run_seed": run_seed,
+			"boss_defeated": boss_defeated, "boss_bonus": boss_bonus, "unlocks": unlocks.duplicate(),
 		}
 
 
@@ -58,8 +62,6 @@ func _process(delta: float) -> void:
 	# pausável: o tempo da run para com a árvore pausada (level up, pausa)
 	if is_running() and run_clock:
 		tick(delta)
-		if run.time >= SURVIVAL_VICTORY_TIME:
-			end_run(true)
 
 
 ## Liga o relógio da run (as cenas de run ligam; testes avançam o tempo à mão com `tick`).
@@ -113,7 +115,17 @@ func register_kill(_xp_value: int = 0, elite: bool = false) -> void:
 func fragments_earned() -> int:
 	if run == null:
 		return 0
-	return run.kills / FRAGMENTS_PER_KILLS + run.elites * FRAGMENTS_PER_ELITE + int(run.time / 60.0) * FRAGMENTS_PER_MINUTE
+	return run.kills / FRAGMENTS_PER_KILLS + run.elites * FRAGMENTS_PER_ELITE + int(run.time / 60.0) * FRAGMENTS_PER_MINUTE 			+ run.boss_bonus
+
+
+## Chefe derrotado: fragmentos extras sorteados na faixa do chefe e o desbloqueio exclusivo.
+func register_boss_defeat(def: BossDef, rng: RandomNumberGenerator) -> void:
+	if not is_running() or run.boss_defeated:
+		return
+	run.boss_defeated = true
+	run.boss_bonus = rng.randi_range(def.reward_fragments_min, def.reward_fragments_max)
+	if def.reward_unlock != &"":
+		run.unlocks.append(def.reward_unlock)
 
 
 ## Fragmentos creditados ao encerrar com `victory`.
@@ -155,6 +167,10 @@ func end_run(victory: bool) -> void:
 	run.fragments = fragments_for(victory)
 	run.credited = SaveService.credit_run(run.id, run.fragments)
 	if run.credited:
+		var unlocks: Dictionary = SaveService.profile.get("unlocks", {})
+		for u in run.unlocks:
+			unlocks[String(u)] = int(unlocks.get(String(u), 0)) + 1
+		SaveService.profile["unlocks"] = unlocks
 		var stats: Dictionary = SaveService.profile["stats"]
 		stats["runs"] = int(stats.get("runs", 0)) + 1
 		stats["kills"] = int(stats.get("kills", 0)) + run.kills

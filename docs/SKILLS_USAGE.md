@@ -48,5 +48,6 @@ pode ser usada para gerar variações de textura pintada que alimentam o mesmo p
 | #24 | Armas | `animated-sprite-generation`, `depth-sorting-occlusion` | Orbe em 6 quadros com loop fechado (fase periódica); raio em tile horizontal que repete sem emenda (`LINE_TEXTURE_TILE`); orbes trocam de z pela metade da elipse (atrás/na frente do Genynho); distância de alvo do raio medida no chão (y × 2). Efeitos existentes conferidos por md5. |
 | #22 | Level up com cartas | Nenhuma Skill específica (sistema de gameplay, como indica a Issue) | Ícones e moldura da carta gerados no pipeline de UI (`effects_ui.py`, ao fim, existentes conferidos por md5); manifesto validado. |
 | #31/#39 | Ciclo da run e telas de fim | Nenhuma Skill específica (sistema de gameplay, como indicam as Issues) | — |
+| #28/#29 | Guardião e arena | `isometric-character-sprites`, `animated-sprite-generation`, `transparent-cutout-cleanup`, `spritesheet-atlas-packing`, `isometric-grid-math` | 8 animações × 8 direções com a mesma câmera, luz e âncora dos outros personagens (escala 1,55, frame 576); loops idle/move fecham no frame 1; portal em 8 quadros com loop fechado; cutout e atlas pelos scripts das Skills; distâncias e áreas de ataque medidas no chão (y × 2), barreira em elipse 2:1. Efeitos existentes conferidos por md5. |
 
 *(atualizado a cada Issue concluída)*

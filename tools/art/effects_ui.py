@@ -361,6 +361,36 @@ def extra_icons() -> None:
         icon(name, fn)
 
 
+def objective_arrow() -> None:
+    """Seta de objetivo na borda da tela (aponta para +x; o HUD gira): chevron magenta com brilho."""
+    s = 48 * SS
+    im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    pts = [(s * .22, s * .18), (s * .84, s * .5), (s * .22, s * .82), (s * .38, s * .5)]
+    im.alpha_composite(_glow_layer(s, lambda d: d.polygon(pts, fill=(225, 91, 255, 220)), s * .06))
+    d = ImageDraw.Draw(im)
+    d.polygon(pts, fill=(255, 138, 240, 255))
+    d.line(pts + [pts[0]], fill=(255, 236, 252, 255), width=int(s * .035), joint="curve")
+    _down(im).save(UI / "objective_arrow.png")
+
+
+def phase_pip() -> None:
+    """Marcador de fase na barra do chefe: losango dourado pequeno."""
+    s = 16 * SS
+    im = Image.new("RGBA", (s, s * 2), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    c = s / 2
+    d.polygon([(c, 0), (s * .9, s), (c, s * 2 - 1), (s * .1, s)], fill=(255, 210, 122, 255))
+    d.polygon([(c, s * .3), (s * .7, s), (c, s * 1.7), (s * .3, s)], fill=(255, 243, 200, 255))
+    _down(im).save(UI / "phase_pip.png")
+
+
+def boss_ui() -> None:
+    """Barra de vida do chefe e marcadores (Issues #28/#29); gerados por último."""
+    bar("bar_boss", 640, 22, (255, 79, 216), (138, 43, 255))
+    objective_arrow()
+    phase_pip()
+
+
 def main() -> int:
     FX.mkdir(parents=True, exist_ok=True)
     UI.mkdir(parents=True, exist_ok=True)
@@ -379,6 +409,7 @@ def main() -> int:
     icon("orbit", icon_orbit)
     icon("chain", icon_chain)
     extra_icons()
+    boss_ui()
     print("efeitos e UI gerados")
     return 0
 
