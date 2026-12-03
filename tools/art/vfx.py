@@ -8,6 +8,9 @@ Saída em assets/effects/ (tiras horizontais de frames, alfa limpo, cores da ART
   spore_projectile.png  4 frames 64x40 (esporo de corrupção inimigo: magenta/violeta, nunca azul)
   telegraph_circle.png  256x128 área no chão (2:1)   } canais: R = contorno, G = progresso
   telegraph_line.png    256x64 faixa de investida    } (0 na origem, 1 na borda/ponta), A = máscara
+  xp_gems.png           grade 4x4 de 64x88: linhas = pequeno, médio, grande (ciano #46E6FF) e
+                        dourado raro; colunas = brilho percorrendo as facetas. Pés (chão) em y=80.
+  level_up.png          8 frames 256x128: anel de luz ciano se abrindo no chão (2:1) + centelhas
 Determinístico (seed fixa).
 """
 from __future__ import annotations
@@ -209,6 +212,95 @@ def telegraph_line(rng: np.random.Generator) -> Image.Image:
     return Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8), "RGBA")
 
 
+GEM_CYAN = [np.array(c, dtype=np.float64) for c in ((14, 92, 140), (31, 168, 214), (70, 230, 255), (201, 251, 255))]
+GEM_GOLD = [np.array(c, dtype=np.float64) for c in ((154, 90, 10), (232, 162, 31), (255, 216, 74), (255, 243, 176))]
+OUTLINE = np.array([20, 19, 31], dtype=np.float64)   # contorno tingido (ART_DIRECTION §3)
+
+
+def _gem(w: int, h: int, half_w: float, top: float, bottom: float, pal, shine: float, glow: float) -> Image.Image:
+    """Fragmento de cristal facetado (bipirâmide vista de 3/4) com sombra de contato no chão.
+
+    Facetas sombreadas pela luz do canto superior esquerdo; `shine` (0..1) é a posição da faixa de
+    brilho que percorre o cristal. Pintado em 4x e reduzido (bordas suaves).
+    """
+    ss = 4
+    W, H = w * ss, h * ss
+    y, x = np.mgrid[0:H, 0:W].astype(np.float64) / ss
+    cx, ground = w / 2, h - 8.0
+    base_y = ground - 9.0                  # ponta de baixo flutua sobre o chão
+    ridge_y = base_y - bottom              # cintura (aresta horizontal)
+    top_y = ridge_y - top
+    dx = x - cx
+    # silhueta: losango alongado (cima mais longo que baixo), levemente torto (lascado)
+    up = (y <= ridge_y)
+    k_up = np.clip((y - top_y) / max(top, 1e-6), 0, 1)
+    k_dn = np.clip((base_y - y) / max(bottom, 1e-6), 0, 1)
+    half = np.where(up, half_w * k_up ** 0.9, half_w * k_dn ** 1.1)
+    lean = 0.12 * (ridge_y - y)            # inclinação leve para não ficar simétrico demais
+    d = np.abs(dx - lean * up) - half
+    span = ((y >= top_y - 0.4) & (y <= base_y + 0.4)).astype(np.float64)   # só na altura do cristal
+    inside = np.clip(-d * 1.2, 0, 1) * span
+    edge = np.clip(1 - np.abs(d + 0.5) / 0.9, 0, 1) * span
+    # facetas: 4 tons conforme lado e metade + aresta central clara
+    left = dx - lean * up < 0
+    tone = np.where(up, np.where(left, 3, 2), np.where(left, 1, 0)).astype(np.float64)
+    col = np.zeros(x.shape + (3,))
+    for i in range(4):
+        col += (tone == i)[..., None] * pal[i]
+    ridge = np.clip(1 - np.abs(dx - lean * up) / 0.6, 0, 1) * up * 0.5
+    col = col * (1 - ridge[..., None]) + pal[3] * ridge[..., None]
+    band_pos = top_y + (base_y - top_y) * (shine * 1.6 - 0.3)
+    band = np.clip(1 - np.abs((y - band_pos) + dx * 0.8) / 2.2, 0, 1) * 0.75
+    col = col * (1 - band[..., None]) + np.array([255.0, 255.0, 255.0]) * band[..., None]
+    col = col * (1 - edge[..., None] * 0.85) + OUTLINE * edge[..., None] * 0.85
+    a_gem = np.clip(inside + edge, 0, 1)
+    # halo de luz própria + sombra de contato achatada
+    r_glow = np.hypot(dx / (half_w * 2.2), (y - (top_y + ridge_y) / 2) / (top * 1.4))
+    a_glow = np.clip(1 - r_glow, 0, 1) ** 2 * glow
+    shadow = np.clip(1 - np.hypot(dx / (half_w * 1.3), (y - ground) / 3.2), 0, 1) * 0.45
+    a = np.maximum.reduce([a_gem, a_glow, shadow])
+    glow_col = pal[2] * (a_glow > shadow)[..., None] + OUTLINE * (a_glow <= shadow)[..., None]
+    rgb = np.where((a_gem > 0)[..., None], col, glow_col)
+    img = _to_img(rgb, a).resize((w, h), Image.LANCZOS)
+    return img
+
+
+def xp_gems(rng: np.random.Generator) -> Image.Image:
+    cw, ch, frames = 64, 88, 4
+    tiers = [(8.0, 19, 12, GEM_CYAN, 0.6), (10.0, 24, 14, GEM_CYAN, 0.7), (13.0, 31, 18, GEM_CYAN, 0.8),
+             (13.0, 31, 18, GEM_GOLD, 0.85)]
+    sheet = Image.new("RGBA", (cw * frames, ch * len(tiers)))
+    for row, (hw, top, bottom, pal, glow) in enumerate(tiers):
+        for f in range(frames):
+            sheet.paste(_gem(cw, ch, hw, top, bottom, pal, f / frames, glow), (f * cw, row * ch))
+    rng.random()  # consome o RNG de forma estável (próximos efeitos não dependem da arte da gema)
+    return sheet
+
+
+def level_up(rng: np.random.Generator) -> Image.Image:
+    w, h, n = 256, 128, 8
+    sheet = Image.new("RGBA", (w * n, h))
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    nx, ny = (x - w / 2 + 0.5) / (w / 2 - 4), (y - h / 2 + 0.5) / (h / 2 - 2)
+    r = np.hypot(nx, ny)
+    sparks = [(rng.uniform(0, 2 * math.pi), rng.uniform(0.5, 1.0), rng.uniform(1.5, 3.0)) for _ in range(14)]
+    for f in range(n):
+        u = (f + 1) / n
+        rad = 0.25 + 0.72 * (1 - (1 - u) ** 2)
+        thick = 0.16 * (1 - u) + 0.03
+        ring = np.clip(1 - np.abs(r - rad) / thick, 0, 1) ** 1.3
+        inner = np.clip(1 - r / rad, 0, 1) ** 2 * 0.35 * (1 - u)
+        sp = np.zeros_like(r)
+        for a, d, s in sparks:
+            sr = rad * d
+            px = w / 2 + math.cos(a) * sr * (w / 2 - 4)
+            py = h / 2 + math.sin(a) * sr * (h / 2 - 2) - u * 18 * d
+            sp = np.maximum(sp, np.clip(1 - np.hypot(x - px, (y - py) * 1.6) / s, 0, 1))
+        inten = np.maximum.reduce([ring * (1 - u * 0.6), inner, sp * (1 - u * 0.5)])
+        sheet.paste(_to_img(_colorize(inten * 0.6 + 0.4 * ring), np.clip(inten * 1.4, 0, 1)), (f * w, 0))
+    return sheet
+
+
 def main() -> int:
     FX.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(SEED)
@@ -218,6 +310,8 @@ def main() -> int:
     spore_projectile(rng).save(FX / "spore_projectile.png", optimize=True)
     telegraph_circle(rng).save(FX / "telegraph_circle.png", optimize=True)
     telegraph_line(rng).save(FX / "telegraph_line.png", optimize=True)
+    xp_gems(rng).save(FX / "xp_gems.png", optimize=True)
+    level_up(rng).save(FX / "level_up.png", optimize=True)
     print("vfx ok")
     return 0
 
