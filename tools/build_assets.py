@@ -81,6 +81,14 @@ def step_ui(_render: bool) -> None:
     run([PY, str(ART / "effects_ui.py")])
 
 
+def step_vfx(_render: bool) -> None:
+    run([PY, str(ART / "vfx.py")])
+
+
+def step_sfx(_render: bool) -> None:
+    run([PY, str(ROOT / "tools" / "audio" / "sfx.py")])
+
+
 def write_manifest() -> None:
     atlases = []
     for js in sorted(ROOT.glob("assets/**/*_atlas.json")) + sorted(ROOT.glob("assets/art/props/**/*.json")):
@@ -89,13 +97,14 @@ def write_manifest() -> None:
     sprites = [{"path": p.relative_to(ROOT).as_posix(), "anchor": "center"} for p in sorted(ROOT.glob("assets/ui/*.png"))]
     sprites += [{"path": p.relative_to(ROOT).as_posix(), "anchor": "center"} for p in sorted(ROOT.glob("assets/effects/*.png"))]
     sprites += [{"path": p.relative_to(ROOT).as_posix(), "anchor": "tile"} for p in sorted(ROOT.glob("assets/tilesets/**/*.png"))]
-    manifest = {"version": 1, "atlases": atlases, "sprites": sprites}
+    audio = [{"path": p.relative_to(ROOT).as_posix()} for p in sorted(ROOT.glob("assets/audio/**/*.wav"))]
+    manifest = {"version": 1, "atlases": atlases, "sprites": sprites, "audio": audio}
     (ROOT / "data" / "asset_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    print(f"manifesto: {len(atlases)} atlas, {len(sprites)} sprites")
+    print(f"manifesto: {len(atlases)} atlas, {len(sprites)} sprites, {len(audio)} sons")
 
 
 STEPS = {"genynho": step_genynho, "slime": step_slime, "portrait": step_portrait, "props": step_props,
-         "terrain": step_terrain, "ui": step_ui}
+         "terrain": step_terrain, "ui": step_ui, "vfx": step_vfx, "sfx": step_sfx}
 
 
 def main() -> int:

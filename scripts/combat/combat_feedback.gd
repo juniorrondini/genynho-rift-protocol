@@ -4,6 +4,7 @@ extends Node2D
 ##  - números de dano flutuantes (pool de Labels; crítico maior e laranja; dano no jogador em vermelho)
 ##  - hit stop (pausa curtíssima do tempo de jogo) em críticos e quando o jogador é atingido
 ##  - screen shake quando o jogador sofre dano (intensidade em Settings "game/screen_shake")
+##  - efeitos sonoros (autoload Sfx): disparo, impacto, morte de inimigo, dano no jogador, dash
 
 const RISE: float = 46.0
 const LIFE: float = 0.7
@@ -20,6 +21,9 @@ func _ready() -> void:
 	EventBus.damage_dealt.connect(_on_damage)
 	EventBus.hit_stop_requested.connect(hit_stop)
 	EventBus.player_damaged.connect(_on_player_damaged)
+	EventBus.weapon_fired.connect(_on_weapon_fired)
+	EventBus.player_dashed.connect(_on_player_dashed)
+	EventBus.enemy_killed.connect(_on_enemy_killed)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
@@ -28,6 +32,8 @@ func _exit_tree() -> void:
 
 
 func _on_damage(pos: Vector2, amount: float, critical: bool, to_player: bool) -> void:
+	if not to_player:
+		Sfx.play(&"pulse_hit", pos, 2.0 if critical else -2.0)
 	if not bool(Settings.get_value("game/damage_numbers")):
 		return
 	var l := _get_label()
@@ -67,6 +73,8 @@ func _on_player_damaged(amount: float, _current: float, _maximum: float) -> void
 	if p != null:
 		_on_damage(p.global_position + Vector2(0, -110), amount, false, true)
 	EventBus.screen_shake_requested.emit(10.0, 0.25)
+	if p != null:
+		Sfx.play(&"player_hurt", p.global_position, 0.0, 0.03)
 	hit_stop(0.06)
 
 
@@ -87,3 +95,15 @@ func _process(_delta: float) -> void:
 
 func label_count() -> int:
 	return _pool.size()
+
+
+func _on_weapon_fired(pos: Vector2, _weapon: WeaponDef) -> void:
+	Sfx.play(&"pulse_fire", pos, -4.0)
+
+
+func _on_player_dashed(pos: Vector2) -> void:
+	Sfx.play(&"dash", pos, -2.0, 0.04)
+
+
+func _on_enemy_killed(enemy: Node2D, _xp_value: int) -> void:
+	Sfx.play(&"enemy_death", enemy.global_position, -1.0, 0.12)

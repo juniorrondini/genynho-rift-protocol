@@ -133,6 +133,7 @@ func _handle_attack() -> void:
 	if pool == null:
 		return
 	pool.fire(global_position + dir.normalized() * 26.0, dir, weapon, self, HitboxComponent.Team.PLAYER)
+	EventBus.weapon_fired.emit(global_position, weapon)
 	_fire_cooldown = weapon.cooldown
 	facing = Iso.facing_from_screen(dir, facing)
 	play_action("attack")
@@ -182,6 +183,7 @@ func _start_dash(input: Vector2) -> void:
 	facing = Iso.facing_from_screen(screen_dir, facing)
 	_lock("dash", dash_duration)
 	dashed.emit()
+	EventBus.player_dashed.emit(global_position)
 
 
 ## Reproduz uma animação de ação (ataque, conjuração, dano) travando a locomoção visual.
