@@ -31,10 +31,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   atravessar, ricochete, fragmentação e teleguiado por `WeaponDef`; projéteis inimigos
   (`EnemyDef.ranged_weapon`, orbe infectado com arte de esporo magenta); benchmark
   `--screen=bench` e vitrine `--screen=projectiles`; `docs/PERFORMANCE.md` (53 testes).
+- IA dos inimigos (#18): máquina de estados com arquétipos por dados (perseguidor, tanque com
+  investida, super armor e carapaça frontal, atirador que mantém distância); telegraphs no chão
+  (`#FF3B6B`, preenchimento até o impacto, com luz própria); navegação por campo de fluxo
+  compartilhado em grade (contorna obstáculos, sem cortar quinas) e A* para elites; separação da
+  horda em grade espacial, sem física de corpo; vitrine `--screen=ai`. 200 inimigos: ~105 FPS
+  médio na máquina de referência (69 testes).
 - Iluminação 2D em buffer único (`LightField` + `GlowLight`) no lugar de `PointLight2D`:
   arena vazia de 50 para 192 FPS na máquina de referência, mesmo visual.
 
 ### Corrigido
+- Cercado pela horda, golpes seguidos renovavam o hit stop sem fim e o jogo ficava em câmera
+  lenta; agora há intervalo mínimo entre hit stops. Teste de regressão.
 - Projéteis com poucos ativos não eram desenhados quando longe da origem do mundo (caixa
   envolvente do MultiMesh); teleguiado orbitava alvos dentro do raio de curva.
 - Projétil reutilizado do pool acertava o alvo anterior no instante do disparo (metade dos tiros

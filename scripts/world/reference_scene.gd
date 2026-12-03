@@ -20,6 +20,9 @@ const ENEMY_SCENE := preload("res://scenes/enemies/enemy.tscn")
 var _rng := RandomNumberGenerator.new()
 var _props: PropLibrary
 var _placed: Array[Vector2] = []
+## Navegação da horda (Issue #18): grade jogável W×H com obstáculos dos objetos.
+var nav: NavGrid
+var horde: Horde
 
 @onready var ground: TileMapLayer = $Ground
 @onready var stone: TileMapLayer = $Stone
@@ -189,8 +192,7 @@ func _place_enemies(center: Vector2) -> void:
 	fb.name = "CombatFeedback"
 	add_child(fb)
 	if live_enemies:
-		for i in live_count:
-			_spawn_live_enemy(center)
+		_start_horde(center)
 		return
 	var frames: SpriteFrames = load("res://assets/enemies/slime/slime_frames.tres")
 	var spots := [[Vector2(250, 140), "w", "idle"], [Vector2(330, 60), "sw", "attack"], [Vector2(420, 170), "w", "move"]]
@@ -262,13 +264,29 @@ func _setup_atmosphere() -> void:
 	player.add_child(spores)
 
 
+## Grade navegável + Horde, depois os inimigos vivos. Espera um tick de física para que os corpos
+## dos objetos já estejam no espaço consultado por `bake_obstacles`.
+func _start_horde(center: Vector2) -> void:
+	horde = Horde.new()
+	horde.name = "Horde"
+	world.add_child(horde)
+	await get_tree().physics_frame
+	if not is_inside_tree():
+		return
+	nav = NavGrid.new(ground, Vector2i(W, H))
+	nav.bake_obstacles(get_world_2d().direct_space_state)
+	horde.setup(nav, player)
+	for i in live_count:
+		_spawn_live_enemy(center)
+
+
 ## Surge num anel ao redor do jogador, fora da tela próxima, sobre chão jogável.
 func _spawn_live_enemy(around: Vector2) -> void:
 	for attempt in 30:
 		var a := _rng.randf() * TAU
 		var r := _rng.randf_range(520.0, 820.0)
 		var pos := around + Vector2(cos(a) * r, sin(a) * r * 0.5)
-		if not _is_playable(pos):
+		if not _is_playable(pos) or (nav != null and not nav.is_walkable_at(pos)):
 			continue
 		var e: Enemy = ENEMY_SCENE.instantiate()
 		e.position = pos

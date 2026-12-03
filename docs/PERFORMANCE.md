@@ -65,13 +65,35 @@ Diagnóstico (Skill `canvas-performance-optimization`: medir antes de otimizar):
 **Critério atendido:** com 1000 projéteis ativos, o 1% low fica entre 84 e 112 FPS. O pior frame
 isolado (~20–30 ms) aparece também na arena vazia, sem projéteis: não é causado por eles.
 
-## Pendente — horda (Issue #18)
+## Issue #18 — horda com IA
+
+### Antes (física de corpo por inimigo)
 
 | Inimigos | Projéteis | FPS médio | 1% low | Pior frame |
 |---|---|---|---|---|
-| 30 | 0 | 17 | 2,5 | 411 ms |
-| 30 | 1000 | 159 | 76 | 20 ms |
+| 30 (colisão inimigo-inimigo) | 0 | 17 | 2,5 | 411 ms |
+| 200 (colisão só com o mundo) | 0 | 99 | 53 | — |
+| 200 (sem `move_and_slide`, perseguição reta, sem IA) | 0 | 129 | 72 | — |
 
-Com projéteis matando os inimigos, a pilha não se forma; parados sobre o jogador, 30 slimes
-derrubam o jogo. A #18 troca a colisão corpo-a-corpo entre inimigos por separação em grade
-espacial (meta: 200 inimigos a 60 FPS).
+### Gargalos achados (por decomposição, com cronômetro por etapa)
+
+| Etapa (200 inimigos, por tick) | Primeira versão | Corrigida |
+|---|---|---|
+| Separação por inimigo (lia `global_position` de cada vizinho; amontoado ⇒ O(n²)) | ~25 ms (6 FPS) | 1,5 ms: um passe na `Horde` sobre arrays compactos, no máx. 8 vizinhos, escalonado a cada 2 ticks |
+| Decisão (`_think`): busca de vizinhas + linha livre por inimigo | 5–9 ms | 1,5 ms: ponto de mira por célula em cache no `FlowField` (invalidado a cada recálculo) |
+| Conversão mundo → célula via `TileMapLayer` | ~1,3 ms | transformação afim derivada uma vez (teste confere com o TileMapLayer em 3000 pontos) |
+| Reposicionar inimigos parados (encostados no alvo) | — | não escreve a posição se o movimento é desprezível |
+| Remoção da Horda no meio do tick (morte) deslocava índices ⇒ erro por tick | 1% low 27 com 1000 projéteis | saída adiada para o tick seguinte (teste de regressão) |
+
+Também medido e descartado: as `Area2D` (hurtbox + contato) dos 200 inimigos custam dentro do ruído.
+
+### Depois (mesma máquina, 3 execuções por cenário, 12 s, luzes ligadas)
+
+| Inimigos | Projéteis | FPS médio | 1% low | Física média | Pior frame |
+|---|---|---|---|---|---|
+| 100 | 0 | 146 / 154 / 145 | 72 / 70 / 69 | 6,8–7,3 ms | 18–29 ms |
+| 200 | 0 | 105 / 106 / 106 | 56 / 56 / 58 | 10,5–11,1 ms | 22–25 ms |
+| 20 | 1000 | 169 / 166 / 169 | 91 / 92 / 92 | 4,4–4,7 ms | 25–31 ms |
+
+**200 inimigos com IA:** FPS médio ~105 (acima de 60); 1% low 56–58 (os 1% piores frames ficam um
+pouco abaixo de 60). O caso de 1000 projéteis do #17 não piorou (1% low 84–92 antes, 91–92 agora).
