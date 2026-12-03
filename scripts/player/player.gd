@@ -18,6 +18,7 @@ var _dash_cooldown_left: float = 0.0
 var _dash_velocity: Vector2 = Vector2.ZERO
 var _action_lock: float = 0.0
 var _locked_anim: String = ""
+var _dash_requested: bool = false
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var shadow: Sprite2D = $Shadow
@@ -51,10 +52,18 @@ func _physics_process(delta: float) -> void:
 		velocity = velocity.lerp(target, k)
 		if input.length_squared() > 0.01:
 			facing = Iso.facing_from_screen(target, facing)
-		if Input.is_action_just_pressed("dash") and _dash_cooldown_left <= 0.0:
+		if Input.is_action_just_pressed("dash"):
+			_dash_requested = true
+		if _dash_requested and _dash_cooldown_left <= 0.0:
 			_start_dash(input)
+		_dash_requested = false
 	move_and_slide()
 	_update_animation()
+
+
+## Pede um dash no próximo passo de física (entrada, IA, tutorial ou replay).
+func request_dash() -> void:
+	_dash_requested = true
 
 
 func _start_dash(input: Vector2) -> void:

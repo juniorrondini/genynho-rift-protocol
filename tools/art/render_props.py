@@ -13,7 +13,7 @@ import props_models as pm  # noqa: E402
 argv = sys.argv[sys.argv.index("--") + 1:]
 out = Path(argv[0])
 names = argv[1].split(",") if len(argv) > 1 else list(pm.PROPS)
-meta = {}
+meta = json.loads((out / "meta.json").read_text(encoding="utf-8")) if (out / "meta.json").exists() else {}
 for name in names:
     builder, kw, fw, fh, ay, foot = pm.PROPS[name]
     scene = bc.reset_scene()
@@ -25,4 +25,5 @@ for name in names:
     bc.render_to(scene, str(out / f"{name}.png"))
     meta[name] = {"frame": [fw, fh], "anchor": [fw // 2, ay], "footprint": foot}
     print("PROP_DONE", name, flush=True)
+meta = {k: meta[k] for k in pm.PROPS if k in meta}  # ordem estável
 (out / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")

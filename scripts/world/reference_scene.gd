@@ -72,8 +72,8 @@ func _place_props(center: Vector2) -> void:
 		"small": ["bush_a", "bush_b", "mushrooms_a", "mushrooms_b", "rock_a", "rock_b"],
 		"glow": ["crystals_a", "crystals_b"],
 	}
-	_scatter(families["tree"], 70, 210.0, 430.0, center)
-	_scatter(families["small"], 90, 110.0, 330.0, center)
+	_scatter(families["tree"], 38, 260.0, 520.0, center)
+	_scatter(families["small"], 60, 130.0, 360.0, center)
 	_scatter(families["glow"], 14, 160.0, 380.0, center)
 
 
@@ -89,6 +89,8 @@ func _scatter(names: Array, count: int, min_dist: float, clear_radius: float, ce
 			continue
 		if not _far_enough(pos, min_dist):
 			continue
+		if names[0].begins_with("tree") and corrupt.get_cell_source_id(corrupt.local_to_map(pos)) != -1:
+			continue  # mantém a poça de corrupção visível e jogável
 		_spawn_prop(names[_rng.randi() % names.size()], pos)
 		placed += 1
 

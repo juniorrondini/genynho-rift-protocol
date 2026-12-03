@@ -243,6 +243,7 @@ def diamond_alpha(bleed_px: float) -> np.ndarray:
 
 
 EXACT = ((U >= 0) & (U < 1) & (V >= 0) & (V < 1)).astype(np.float64)
+BLEED = diamond_alpha(1.0)
 
 
 def base_sheet(tex: np.ndarray) -> Image.Image:
@@ -286,7 +287,7 @@ def overlay_sheet(tex: np.ndarray, edge_noise: np.ndarray, rim_dark: float, rim_
                 sh = shadow * smoothstep(0.36, 0.5, m) * (1 - alpha)
                 out_a = alpha + sh
                 out_rgb = (rgb * alpha[..., None] + hexc("#0B1412") * sh[..., None]) / np.maximum(out_a, 1e-6)[..., None]
-                out_a *= EXACT
+                out_a *= BLEED  # sangria de 1px: evita rachaduras com câmera em posição fracionária
                 y0 = (by * P + r) * TH
                 x0 = (bx * P + c) * TW
                 sheet[y0:y0 + TH, x0:x0 + TW, :3] = out_rgb
