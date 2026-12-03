@@ -1,0 +1,31 @@
+# Uso das Skills
+
+Fonte: <https://github.com/0xheycat/isometric-game-skills> — licença MIT — commit `6d2ddb0`
+(instalado em 2026-12-03 em `.claude/skills/`, 21 skills).
+
+## Auditoria de segurança e dependências (Issue #2)
+
+- Conteúdo: Markdown + scripts Python (Pillow) + JSON de workflow ComfyUI.
+- Scripts revisados (`cleanup_alpha.py`, `pack_atlas.py`, `build_assets.py`, `validate_skills.py`,
+  `build_workflow.py`): sem acesso a rede, sem `subprocess`/`os.system`/`eval`. O único
+  carregamento dinâmico (`importlib` em `build_assets.py`) importa os próprios scripts da Skill.
+- Dependências: Pillow (já usada no projeto). Nenhuma dependência paga.
+
+## Compatibilidade com o hardware
+
+| Requisito da Skill | Máquina de referência | Decisão |
+|---|---|---|
+| `comfyui-lowvram-setup`: GPU 12 GB (RTX 3060) para SDXL | Intel UHD 630 (iGPU, 1 GB compartilhado), i5-10500T, 16 GB RAM | **Inviável.** SDXL em CPU leva vários minutos por imagem e não garante consistência entre frames. Não aplicada. |
+| Geração por difusão (terrain/object/character) | idem | Substituída por **pré-render 3D procedural no Blender** (gratuito, local) + texturas procedurais em Python. Mantém os *processos e critérios* das Skills (estilo travado, seed fixa, 8 direções, âncora fixa, cutout, atlas). |
+
+Limitação documentada: se uma GPU dedicada for disponibilizada, a Skill `seamless-isometric-terrain`
+pode ser usada para gerar variações de textura pintada que alimentam o mesmo pipeline.
+
+## Registro por tarefa
+
+| Issue | Tarefa | Skills aplicadas | Verificação executada |
+|---|---|---|---|
+| #2 | Instalação e validação | `using-isometric-skills` | `validate_skills.py` → ver resultado abaixo |
+| #4 | Direção de arte | `isometric-art-direction` | `docs/ART_DIRECTION.md` completo; 3 assets de teste pendentes em #13 |
+
+*(atualizado a cada Issue concluída)*

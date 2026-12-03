@@ -1,0 +1,51 @@
+extends SceneTree
+## Runner de testes headless, sem dependências.
+## Uso: godot --headless --path . -s res://tests/run_tests.gd
+## Descobre res://tests/test_*.gd, instancia cada script (RefCounted) e executa
+## todos os métodos test_*. Sai com código 1 se houver falha.
+
+const TEST_DIR := "res://tests"
+
+var _failures: Array[String] = []
+var _passed: int = 0
+
+
+func _initialize() -> void:
+	var files := DirAccess.get_files_at(TEST_DIR)
+	var scripts: Array[String] = []
+	for f in files:
+		if f.begins_with("test_") and f.ends_with(".gd"):
+			scripts.append(TEST_DIR.path_join(f))
+	scripts.sort()
+	for path in scripts:
+		_run_script(path)
+	print("")
+	print("==== %d aprovados, %d falhas ====" % [_passed, _failures.size()])
+	for f in _failures:
+		printerr("  FALHA: " + f)
+	quit(1 if _failures.size() > 0 else 0)
+
+
+func _run_script(path: String) -> void:
+	var script: GDScript = load(path)
+	if script == null:
+		_failures.append("%s: não carregou" % path)
+		return
+	for m in script.get_script_method_list():
+		var name: String = m["name"]
+		if not name.begins_with("test_"):
+			continue
+		var inst: Object = script.new()
+		var ctx := TestContext.new()
+		if inst.has_method("set_context"):
+			inst.call("set_context", ctx)
+		inst.call(name)
+		if ctx.errors.is_empty():
+			_passed += 1
+			print("  ok   %s::%s" % [path.get_file(), name])
+		else:
+			for e in ctx.errors:
+				_failures.append("%s::%s — %s" % [path.get_file(), name, e])
+			print("  FAIL %s::%s" % [path.get_file(), name])
+		if inst is Node:
+			(inst as Node).free()

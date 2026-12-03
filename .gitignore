@@ -1,0 +1,24 @@
+# Godot
+.godot/
+*.translation
+export_presets.cfg.local
+/android/
+# Builds
+/build/
+*.exe
+*.pck
+# Pipeline intermediates (regeneráveis por tools/build_assets.py)
+/tools/art/_work/
+*.blend1
+# Python
+__pycache__/
+*.pyc
+.venv/
+# Ambiente local
+tools/env.ps1
+.env
+*.local
+.claude/settings.local.json
+# SO
+Thumbs.db
+.DS_Store

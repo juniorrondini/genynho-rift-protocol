@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Valida o manifesto de assets (Skill asset-pipeline-automation, passo 3/6).
+
+Falha (exit 1) se:
+- um sprite/atlas referenciado em data/asset_manifest.json não existir;
+- uma entrada não tiver âncora definida;
+- um frame de atlas apontar para fora da imagem.
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MANIFEST = ROOT / "data" / "asset_manifest.json"
+
+
+def main() -> int:
+    if not MANIFEST.exists():
+        print(f"ERRO: manifesto ausente: {MANIFEST}")
+        return 1
+    data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    count = 0
+    for atlas in data.get("atlases", []):
+        img_path = ROOT / atlas["image"]
+        map_path = ROOT / atlas["map"]
+        if not img_path.exists():
+            errors.append(f"atlas ausente: {atlas['image']}")
+            continue
+        if not map_path.exists():
+            errors.append(f"mapa ausente: {atlas['map']}")
+            continue
+        from PIL import Image
+        with Image.open(img_path) as im:
+            w, h = im.size
+        frames = json.loads(map_path.read_text(encoding="utf-8"))
+        frames = frames.get("frames", frames)
+        for name, f in frames.items():
+            count += 1
+            if "anchorX" not in f or "anchorY" not in f:
+                errors.append(f"{atlas['map']}:{name} sem âncora")
+            if f["x"] < 0 or f["y"] < 0 or f["x"] + f["w"] > w or f["y"] + f["h"] > h:
+                errors.append(f"{atlas['map']}:{name} fora do atlas")
+    for sprite in data.get("sprites", []):
+        count += 1
+        if not (ROOT / sprite["path"]).exists():
+            errors.append(f"sprite ausente: {sprite['path']}")
+        if "anchor" not in sprite:
+            errors.append(f"sprite sem âncora: {sprite['path']}")
+    for e in errors:
+        print("ERRO:", e)
+    print(f"{count} referências verificadas, {len(errors)} erro(s)")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
