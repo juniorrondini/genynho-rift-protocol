@@ -12,6 +12,10 @@ extends Resource
 @export var sprite_frames: SpriteFrames
 @export var sprite_offset: Vector2 = Vector2(0, -44)
 @export var light_color: Color = Color(0, 0, 0, 0)  ## alfa 0 = sem luz
+## Área atingível: raio (px) e altura do centro acima dos pés (px). Inimigos que flutuam (drone)
+## têm o corpo mais alto; os grandes (besouro), raio maior.
+@export var hurt_radius: float = 28.0
+@export var hurt_height: float = 30.0
 
 enum Archetype { CHASER, TANK, RANGED }
 
@@ -64,6 +68,8 @@ func validate() -> PackedStringArray:
 		errs.append("%s: keep_min deve ser < keep_max" % id)
 	if windup_time < 0.0 or attack_time <= 0.0 or recover_time < 0.0:
 		errs.append("%s: tempos de ataque inválidos" % id)
+	if hurt_radius <= 0.0:
+		errs.append("%s: hurt_radius deve ser > 0" % id)
 	if sprite_frames == null:
 		errs.append("%s: sem sprite_frames" % id)
 	if ranged_weapon != null:

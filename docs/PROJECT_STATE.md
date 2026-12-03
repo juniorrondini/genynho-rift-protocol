@@ -47,21 +47,19 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 - #8 Arquitetura orientada a dados e eventos (PR #53)
 - #16 Combate com feedback visual e sonoro (PR #54)
 - #17 Projéteis orientados a dados + iluminação em buffer único (PR #55)
+- #18 IA dos inimigos: FSM por arquétipo, telegraphs, flow field, horda (PR #56)
 
 ## Em andamento
 
-- `feat/18-enemy-ai` (#18): FSM por arquétipo, telegraphs, flow field + A* para elites, horda sem
-  física de corpo. 69 testes; benchmark em `docs/PERFORMANCE.md` (200 inimigos ~105 FPS médio,
-  1% low 56–58); evidência `docs/screenshots/enemy_ai_v0.3.webp`.
+- `feat/19-enemy-sprites` (#19): Besouro de Silício e Drone Infectado (6 animações × 8 direções),
+  windup no Slime. Prancha `docs/screenshots/enemies_contact_v0.3.png`.
 
 ## Próximos passos
 
-1. Merge da #18.
-2. #19 sprites dos inimigos: Besouro (arquétipo tanque) e Drone Infectado (à distância, orbe
-   infectado) — hoje os arquétipos são testados sobre a arte do slime · #21 XP.
-3. #20 spawner com orçamento de ameaça e balanceamento (inclui invulnerabilidade curta do jogador
-   após dano: cercado por 200 inimigos ele perde vida muito rápido) · #14 mapa procedural (a
-   `NavGrid` já se monta a partir de qualquer TileMapLayer + props).
+1. Merge da #19.
+2. #21 XP (fragmentos ciano) · #20 spawner com orçamento de ameaça e balanceamento (inclui
+   invulnerabilidade curta do jogador após dano).
+3. #14 mapa procedural (a `NavGrid` já se monta a partir de qualquer TileMapLayer + props).
 
 ## Pendências do ambiente
 

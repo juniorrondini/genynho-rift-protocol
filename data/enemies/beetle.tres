@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/enemy_def.gd" id="1_s"]
+[ext_resource type="SpriteFrames" path="res://assets/enemies/beetle/beetle_frames.tres" id="2_f"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"beetle"
+name_key = "ENEMY_BEETLE"
+max_health = 70.0
+move_speed = 85.0
+contact_damage = 14.0
+xp_value = 4
+radius = 42.0
+sprite_frames = ExtResource("2_f")
+sprite_offset = Vector2(0, -50)
+light_color = Color(0.88, 0.36, 1, 0.35)
+hurt_radius = 44.0
+hurt_height = 32.0
+archetype = 1
+attack_range = 260.0
+attack_cooldown = 3.0
+windup_time = 0.6
+attack_time = 0.35
+recover_time = 0.7
+attack_speed_mult = 4.0
+attack_contact_mult = 1.6
+stun_time = 0.15
+super_armor = true
+frontal_resist = 0.5

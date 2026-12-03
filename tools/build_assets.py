@@ -6,7 +6,7 @@ Uso:
   .venv/Scripts/python tools/build_assets.py --only terrain,props
   .venv/Scripts/python tools/build_assets.py --skip-render    # reprocessa renders existentes
 
-Etapas: genynho, slime (Blender 8 direções -> atlas + SpriteFrames), portrait,
+Etapas: genynho, slime, beetle, drone (Blender 8 direções -> atlas + SpriteFrames), portrait,
 props (Blender -> atlas), terrain (Python -> tiles + TileSet), ui (Python), manifest+validate.
 Requer $BLENDER (ou tools/env.ps1). Falha alto em qualquer erro.
 """
@@ -52,11 +52,19 @@ def step_genynho(render: bool) -> None:
     run([PY, str(ART / "process_sprites.py"), str(raw), "genynho", "assets/characters/genynho"])
 
 
-def step_slime(render: bool) -> None:
-    raw = WORK / "slime" / "raw"
-    if render:
-        bl("render_character.py", "slime_model", str(raw))
-    run([PY, str(ART / "process_sprites.py"), str(raw), "slime", "assets/enemies/slime"])
+def _enemy_step(name: str):
+    """Inimigo pré-renderizado: tools/art/<name>_model.py -> assets/enemies/<name>/."""
+    def step(render: bool) -> None:
+        raw = WORK / name / "raw"
+        if render:
+            bl("render_character.py", f"{name}_model", str(raw))
+        run([PY, str(ART / "process_sprites.py"), str(raw), name, f"assets/enemies/{name}"])
+    return step
+
+
+step_slime = _enemy_step("slime")
+step_beetle = _enemy_step("beetle")
+step_drone = _enemy_step("drone")
 
 
 def step_portrait(render: bool) -> None:
@@ -103,7 +111,7 @@ def write_manifest() -> None:
     print(f"manifesto: {len(atlases)} atlas, {len(sprites)} sprites, {len(audio)} sons")
 
 
-STEPS = {"genynho": step_genynho, "slime": step_slime, "portrait": step_portrait, "props": step_props,
+STEPS = {"genynho": step_genynho, "slime": step_slime, "beetle": step_beetle, "drone": step_drone, "portrait": step_portrait, "props": step_props,
          "terrain": step_terrain, "ui": step_ui, "vfx": step_vfx, "sfx": step_sfx}
 
 
