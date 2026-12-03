@@ -102,6 +102,31 @@ Camadas de física: 1 world, 2 player, 3 enemies, 4 pickups, 5 player_hitbox, 6 
 - `XpCurve` (`data/progression/xp_curve.tres`): `round(base + growth·(nível−1)^expoente)`.
   `GameState.add_xp` sobe vários níveis de uma vez e emite `level_up` por nível e `xp_changed`.
 
+### Mapa procedural (Issue #14)
+
+- `MapGenerator` (`scripts/procedural/`, lógica pura): seed + `MapGenParams`
+  (`data/maps/forest_gen.tres`) -> `MapData`. Grade 88×88; salas numa área de 48×48 no centro,
+  o resto é floresta que emoldura a câmera.
+  1. BSP em folhas de 11 a 22 células.
+  2. Grafo: adjacências das folhas, árvore geradora mínima (Kruskal) + laços (≥ 2 caminhos
+     alternativos). Spawn = folha mais central; chefe = mais distante em saltos (preferindo folhas
+     grandes); segredo = folha que vira beco com um corredor estreito; POIs nos templates que couberem.
+  3. Templates curados em `data/maps/templates/*.json` (linhas de caracteres + legenda de terreno e
+     objetos), validados ao carregar.
+  4. Corredores por passeio aleatório com viés para o alvo (2 células; segredo: 1), completados em L
+     se passarem do limite de passos.
+  5. Autômato celular (2 iterações) arredonda as bordas; templates e corredores ficam fixos.
+  6. Só o chão ligado ao spawn (vizinhança 4) continua; terreno e decoração por ruído (floresta
+     densa nas bordas, objetos pequenos longe dos corredores e do spawn).
+- `MapData`: JSON versionado (`layers.ground`, `layers.objects`, `meta.walkable`, `zones`, `edges`,
+  `spawn`, `boss`), `from_json` valida e recusa dados inconsistentes; `fingerprint()` para testes.
+- `RunWorld` (`scenes/world/run_world.tscn`, tela `run`): aplica o mapa (chão + faixa extra de 12
+  células, colisão das paredes de borda em faixas por linha, objetos sem colisão no fundo da
+  floresta), NavGrid da camada walkable + obstáculos, Horde, SpawnDirector, XP, CameraRig limitada
+  ao chão, `PauseMenu` com a seed. `tools/sim/map_dump.gd` imprime um mapa em ASCII.
+- Surgimento de inimigos (`SpawnDirector.pick_point`) usa o custo de caminho do campo de fluxo
+  (≤ 18 células), não só a distância em linha reta.
+
 ### Spawn e dificuldade (Issue #20)
 
 - `WaveTable` (`data/spawning/forest_waves.tres`): curva de ameaça por minuto
