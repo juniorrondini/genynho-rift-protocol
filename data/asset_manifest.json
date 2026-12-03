@@ -6,6 +6,14 @@
       "map": "assets/characters/genynho/genynho_atlas.json"
     },
     {
+      "image": "assets/enemies/beetle/beetle_atlas.png",
+      "map": "assets/enemies/beetle/beetle_atlas.json"
+    },
+    {
+      "image": "assets/enemies/drone/drone_atlas.png",
+      "map": "assets/enemies/drone/drone_atlas.json"
+    },
+    {
       "image": "assets/enemies/slime/slime_atlas.png",
       "map": "assets/enemies/slime/slime_atlas.json"
     },
