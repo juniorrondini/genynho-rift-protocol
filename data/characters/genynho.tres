@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CharacterDef" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/character_def.gd" id="1_s"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/genynho/genynho_frames.tres" id="2_f"]
+[ext_resource type="Texture2D" path="res://assets/characters/genynho/genynho_portrait.png" id="3_p"]
+[ext_resource type="Resource" path="res://data/weapons/pulse.tres" id="4_w"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"genynho"
+name_key = "CHAR_GENYNHO"
+max_health = 100.0
+move_speed = 260.0
+dash_distance = 180.0
+dash_cooldown = 1.2
+pickup_radius = 90.0
+starting_weapon = ExtResource("4_w")
+sprite_frames = ExtResource("2_f")
+sprite_offset = Vector2(0, -72)
+portrait = ExtResource("3_p")

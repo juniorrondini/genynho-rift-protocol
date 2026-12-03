@@ -32,6 +32,28 @@ tests/         testes headless (unitários + seeds)
 | `SaveService` | Persistência versionada, escrita atômica, migração |
 | `Settings` | Qualidade gráfica, áudio, controles, screen shake |
 
+## Cena raiz e telas
+
+`scenes/main/main.tscn` (cena principal) contém `Screens` (container), `Overlay/Fade` e o
+`SceneRouter`, que troca telas com fade (`go_to(&"reference")` ou caminho `res://`).
+Debug: `godot --path . -- --screen=occlusion`.
+
+## Combate (componentes)
+
+| Componente | Papel |
+|---|---|
+| `HealthComponent` | vida, `take_damage`/`heal`/`revive`, sinais `damaged`, `died` (uma vez), `changed`; `invulnerable` |
+| `HitboxComponent` (Area2D) | causa dano; `team`, `damage`, `knockback`, `repeat_interval` |
+| `HurtboxComponent` (Area2D) | recebe dano de hitboxes da equipe oposta e aplica no Health ligado; dano contínuo por intervalo |
+
+Camadas de física: 1 world, 2 player, 3 enemies, 4 pickups, 5 player_hitbox, 6 enemy_hitbox,
+7 player_hurtbox, 8 enemy_hurtbox (a equipe configura camada/máscara automaticamente).
+
+## Definições (Resources em `scripts/defs/`, dados em `data/`)
+
+`CharacterDef`, `WeaponDef`, `EnemyDef`, `UpgradeDef`, `TalentDef` — cada uma com `validate()`
+(testado em `tests/test_services.gd`).
+
 ## Isometria e profundidade (Skills `isometric-grid-math`, `depth-sorting-occlusion`, `godot4-isometric-tilemap`)
 
 - `TileMapLayer` com `TileSet` isométrico 128×64, *Diamond Down*.
