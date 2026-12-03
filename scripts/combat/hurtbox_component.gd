@@ -2,6 +2,10 @@ class_name HurtboxComponent
 extends Area2D
 ## Área que recebe dano. Detecta HitboxComponent da equipe oposta e aplica o dano no
 ## HealthComponent ligado. Dano contínuo respeita `repeat_interval` por hitbox.
+## Hitboxes de acerto único (projéteis) só acertam ao entrar: um projétil devolvido ao pool não
+## emite `area_exited`, e mantê-lo na lista fazia o próximo disparo acertar o alvo antigo.
+
+const ONE_SHOT_INTERVAL: float = 10.0
 
 signal hurt(info: Damage, hitbox: HitboxComponent)
 
@@ -40,7 +44,8 @@ func _on_area_entered(area: Area2D) -> void:
 	var hb := area as HitboxComponent
 	if hb == null or hb.team == team:
 		return
-	_overlapping.append(hb)
+	if hb.repeat_interval < ONE_SHOT_INTERVAL:
+		_overlapping.append(hb)
 	_try_hit(hb)
 
 
@@ -48,8 +53,6 @@ func _on_area_exited(area: Area2D) -> void:
 	var hb := area as HitboxComponent
 	if hb != null:
 		_overlapping.erase(hb)
-		if hb.repeat_interval >= 10.0:  # acerto único (projétil): a chave não é mais necessária
-			_cooldowns.erase(hb.hit_key())
 
 
 func _physics_process(delta: float) -> void:
@@ -67,7 +70,8 @@ func _physics_process(delta: float) -> void:
 func _try_hit(hb: HitboxComponent) -> void:
 	if health == null or _cooldowns.has(hb.hit_key()):
 		return
-	_cooldowns[hb.hit_key()] = hb.repeat_interval
+	if hb.repeat_interval < ONE_SHOT_INTERVAL:
+		_cooldowns[hb.hit_key()] = hb.repeat_interval
 	if health.is_dead() or health.invulnerable:
 		return
 	var info := hb.make_damage(resistances, global_position)

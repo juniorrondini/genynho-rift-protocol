@@ -5,7 +5,6 @@ extends Node2D
 ##  - hit stop (pausa curtíssima do tempo de jogo) em críticos e quando o jogador é atingido
 ##  - screen shake quando o jogador sofre dano (intensidade em Settings "game/screen_shake")
 
-const FONT := preload("res://assets/ui/fonts/Manrope-Variable.woff2")
 const RISE: float = 46.0
 const LIFE: float = 0.7
 const COLOR_NORMAL := Color("#E8F4FF")
@@ -35,7 +34,7 @@ func _on_damage(pos: Vector2, amount: float, critical: bool, to_player: bool) ->
 	l.text = str(int(amount))
 	var col := COLOR_PLAYER if to_player else (COLOR_CRIT if critical else COLOR_NORMAL)
 	l.add_theme_color_override(&"font_color", col)
-	l.add_theme_font_size_override(&"font_size", 34 if critical else 24)
+	l.add_theme_font_size_override(&"font_size", 44 if critical else 32)
 	l.position = to_local(pos) + Vector2(randf_range(-14, 14), 0) - l.size * 0.5
 	l.modulate.a = 1.0
 	l.scale = Vector2.ONE * (1.35 if critical else 1.0)
@@ -52,11 +51,11 @@ func _get_label() -> Label:
 		if not l.visible:
 			return l
 	var l := Label.new()
-	l.add_theme_font_override(&"font", FONT)
-	l.add_theme_constant_override(&"outline_size", 6)
+	l.add_theme_font_override(&"font", UiFonts.manrope(800))
+	l.add_theme_constant_override(&"outline_size", 12)
 	l.add_theme_color_override(&"font_outline_color", Color("#14131F"))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.size = Vector2(80, 40)
+	l.size = Vector2(110, 56)
 	l.pivot_offset = l.size * 0.5
 	add_child(l)
 	_pool.append(l)

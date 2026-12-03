@@ -52,6 +52,7 @@ script = ExtResource("1_s")
 [node name="Visual" type="AnimatedSprite2D" parent="."]
 material = SubResource("add")
 position = Vector2(0, -48)
+scale = Vector2(1.4, 1.4)
 sprite_frames = SubResource("frames")
 animation = &"fly"
 offset = Vector2(-17, 0)

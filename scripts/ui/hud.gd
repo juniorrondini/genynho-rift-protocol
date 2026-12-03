@@ -17,7 +17,7 @@ var kills: int = 0
 
 func _ready() -> void:
 	layer = 10
-	var font := load("res://assets/ui/fonts/Manrope-Variable.woff2") as Font
+	var font: Font = UiFonts.manrope(700)
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -61,7 +61,7 @@ func _ready() -> void:
 	_time_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_time_label.position = Vector2(-150, 22)
 	root.add_child(_time_label)
-	_kills_label = _label(font, "0 abates", 18, Color("#A8F7FF"))
+	_kills_label = _label(font, "0 abates", 20, Color("#A8F7FF"))
 	_kills_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_kills_label.position = Vector2(-150, 60)
 	root.add_child(_kills_label)

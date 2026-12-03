@@ -91,3 +91,35 @@ func test_pool_reuses_projectiles() -> void:
 	var again: Projectile = a.pool.fire(Vector2.ZERO, Vector2.RIGHT, w, a.player, HitboxComponent.Team.PLAYER)
 	t.check(shots.has(again), "reutiliza instância existente")
 	a.root.free()
+
+
+## Regressão: projétil reutilizado não pode "acertar" de novo o último alvo no instante do
+## disparo (o transform físico ficava no ponto do impacto anterior enquanto oculto).
+func test_reused_projectile_does_not_ghost_hit_previous_target() -> void:
+	var a := _arena()
+	a.pool.prewarm = 0
+	var w: WeaponDef = load("res://data/weapons/pulse.tres")
+	var e := _enemy(a.root, Vector2(200, 0))
+	e.health.max_health = 1000.0
+	e.health.revive()
+	var first: Projectile = a.pool.fire(Vector2.ZERO, Vector2.RIGHT, w, a.player, HitboxComponent.Team.PLAYER)
+	await _frames(30)
+	var hp_after_first := e.health.health
+	t.check(hp_after_first < 1000.0, "primeiro disparo acerta")
+	# esvazia o pool para que o próximo disparo reutilize justamente o projétil que acertou
+	var reused: Array[Projectile] = []
+	while a.pool.free_count() > 0:
+		var p: Projectile = a.pool.fire(Vector2(-3000, -3000), Vector2.LEFT, w, a.player, HitboxComponent.Team.PLAYER)
+		reused.append(p)
+	t.check(reused.has(first), "o projétil que acertou foi reutilizado")
+	var landed := [0]
+	var cb := func(_p: Projectile, hit: bool) -> void:
+		if hit:
+			landed[0] += 1
+	for p in reused:
+		p.finished.connect(cb)
+	await _frames(10)
+	t.eq(e.health.health, hp_after_first, "alvo anterior não sofre dano de disparo distante")
+	t.eq(landed[0], 0, "nenhum disparo distante termina como acerto")
+	Engine.time_scale = 1.0
+	a.root.free()
