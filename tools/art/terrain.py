@@ -209,6 +209,62 @@ def tex_corrupt(rng) -> tuple[np.ndarray, np.ndarray]:
     return composite(np.clip(col, 0, 255), p.img), glow
 
 
+def worley(rng, n_points: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Voronoi periódico (toro SIZE): F1, F2 e id da célula mais próxima."""
+    pts = rng.uniform(0, SIZE, (n_points, 2))
+    f1 = np.full((SIZE, SIZE), 1e9)
+    f2 = np.full((SIZE, SIZE), 1e9)
+    cid = np.zeros((SIZE, SIZE), dtype=np.int32)
+    xs = np.arange(SIZE, dtype=np.float64) + 0.5
+    for y0 in range(0, SIZE, 64):
+        ys = np.arange(y0, y0 + 64, dtype=np.float64)[:, None, None] + 0.5
+        dx = np.abs(xs[None, :, None] - pts[None, None, :, 0])
+        dy = np.abs(ys - pts[None, None, :, 1])
+        dx = np.minimum(dx, SIZE - dx)
+        dy = np.minimum(dy, SIZE - dy)
+        d = np.sqrt(dx * dx + dy * dy * 1.0)
+        part = np.partition(d, 1, axis=2)
+        f1[y0:y0 + 64] = part[..., 0]
+        f2[y0:y0 + 64] = part[..., 1]
+        cid[y0:y0 + 64] = np.argmin(d, axis=2)
+    return f1, f2, cid
+
+
+NSLAB = 80
+
+
+def tex_stone(rng) -> np.ndarray:
+    """Lajes de pedra antiga (piso das ruínas): Voronoi + bisel com luz superior-esquerda."""
+    f1, f2, cid = worley(rng, NSLAB)
+    edge = f2 - f1
+    tones = rng.uniform(0.82, 1.12, NSLAB)
+    hue = rng.uniform(-1, 1, NSLAB)
+    low, mid = fbm(rng, 160, 3), fbm(rng, 30, 3)
+    v = 0.5 * low + 0.5 * mid
+    col = ramp(v, [(0.3, "#3E4658"), (0.5, "#525C70"), (0.65, "#636E83"), (0.8, "#76829A")])
+    col = col * tones[cid][..., None] + np.stack([hue[cid] * 4, hue[cid] * 2, -hue[cid] * 3], -1)
+    # bisel: gradiente do campo de borda aponta para fora da laje; luz vem de cima-esquerda
+    gy, gx = np.gradient(edge)
+    lit = -(gx * -0.7 + gy * -0.7)
+    bevel = (1 - smoothstep(2.0, 9.0, edge))
+    col = col * (1 + 0.35 * np.clip(lit, -1, 1)[..., None] * bevel[..., None])
+    gap = 1 - smoothstep(1.0, 3.2, edge)
+    col = col * (1 - gap[..., None]) + hexc("#14161C") * gap[..., None]
+    # musgo crescendo nas juntas (liga a pedra ao bioma)
+    joint_moss = (1 - smoothstep(2.0, 6.0, edge)) * smoothstep(0.5, 0.65, fbm(rng, 50, 2))
+    col = col * (1 - 0.8 * joint_moss[..., None]) + hexc("#3A6A5D") * 0.8 * joint_moss[..., None]
+    # rachaduras e desgaste
+    crack = smoothstep(0.975, 0.992, 1.0 - np.abs(2.0 * fbm(rng, 90, 4, 0.6) - 1.0))
+    col = col * (1 - 0.35 * crack[..., None])
+    # runas apagadas raras (tech-fantasia): brilho ciano fraco em algumas lajes
+    rune_cells = rng.random(NSLAB) < 0.14
+    ring = smoothstep(14.0, 16.0, f1) * (1 - smoothstep(18.0, 20.0, f1))
+    dot = 1 - smoothstep(4.0, 6.0, f1)
+    rune = rune_cells[cid] * np.maximum(ring, dot) * smoothstep(14.0, 20.0, edge)
+    col = col * (1 - 0.8 * rune[..., None]) + hexc("#7FF0FA") * 0.8 * rune[..., None]
+    return np.clip(col, 0, 255)
+
+
 # ---------------------------------------------------------------- projeção em losangos
 def _tile_uv() -> tuple[np.ndarray, np.ndarray]:
     py, px = np.mgrid[0:TH, 0:TW].astype(np.float64)
@@ -313,7 +369,8 @@ def preview(path: Path, bases: dict, overlays: dict, w: int = 22, h: int = 22) -
     for r in range(h):
         for c in range(w):
             put(bases["dirt"], c % P, r % P, c, r)
-    for name, vtx in (("moss", moss_v), ("corrupt", cor_v)):
+    stone_v = (((xx - 6) ** 2 + (yy - 6) ** 2) < 14 + rng.normal(0, 3, xx.shape)).astype(int)
+    for name, vtx in (("stone", stone_v), ("moss", moss_v), ("corrupt", cor_v)):
         for r in range(h):
             for c in range(w):
                 cfg = vtx[r, c] | (vtx[r, c + 1] << 1) | (vtx[r + 1, c + 1] << 2) | (vtx[r + 1, c] << 3)
@@ -326,9 +383,10 @@ def preview(path: Path, bases: dict, overlays: dict, w: int = 22, h: int = 22) -
 
 def write_tileset(path: Path, bases: dict, overlays: dict) -> None:
     """TileSet isométrico 2:1 (Skill godot4-isometric-tilemap): shape=ISOMETRIC, layout=DIAMOND_DOWN.
-    Fontes: 0 = base terra, 1 = overlay musgo, 2 = overlay corrupção."""
-    sources = [("dirt", f"base_dirt.png", bases["dirt"].size), ("moss", "overlay_moss.png", overlays["moss"].size),
-               ("corrupt", "overlay_corrupt.png", overlays["corrupt"].size)]
+    Fontes: 0 = base terra, 1 = overlay musgo, 2 = overlay corrupção, 3 = overlay pedra."""
+    sources = [("dirt", "base_dirt.png", bases["dirt"].size), ("moss", "overlay_moss.png", overlays["moss"].size),
+               ("corrupt", "overlay_corrupt.png", overlays["corrupt"].size),
+               ("stone", "overlay_stone.png", overlays["stone"].size)]
     lines = [f'[gd_resource type="TileSet" load_steps={len(sources) * 2 + 1} format=3]', ""]
     for i, (_n, f, _s) in enumerate(sources):
         lines.append(f'[ext_resource type="Texture2D" path="res://assets/tilesets/forest/{f}" id="t{i}"]')
@@ -364,6 +422,10 @@ def main() -> int:
         "moss": overlay_sheet(moss, edge_moss, rim_dark=0.22, rim_color="#78B89A", shadow=0.45),
         "corrupt": overlay_sheet(corrupt, edge_cor, rim_dark=0.0, rim_color=None, shadow=0.3, glow_edge="#E15BFF"),
     }
+    # pedra usa RNG próprio: acrescentá-la não altera as texturas existentes (saída estável)
+    rng_stone = np.random.default_rng(SEED + 3)
+    stone = tex_stone(rng_stone)
+    overlays["stone"] = overlay_sheet(stone, fbm(rng_stone, 35, 3), rim_dark=0.3, rim_color="#9AA6BE", shadow=0.4)
     for k, im in overlays.items():
         im.save(OUT / f"overlay_{k}.png", optimize=True)
     meta = {
@@ -372,7 +434,7 @@ def main() -> int:
         "base": {k: f"base_{k}.png" for k in bases},
         "overlay": {k: f"overlay_{k}.png" for k in overlays},
         "overlay_layout": "config 1..15 -> bloco b=config-1 em (b%4, b//4) de 8x8 tiles; tile = bloco*8 + (c%8, r%8)",
-        "order": ["dirt", "moss", "corrupt"],
+        "order": ["dirt", "stone", "moss", "corrupt"],
     }
     (OUT / "terrain.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
     write_tileset(OUT / "forest_tileset.tres", bases, overlays)

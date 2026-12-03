@@ -34,5 +34,9 @@ pode ser usada para gerar variações de textura pintada que alimentam o mesmo p
 | #12 | Objetos | `isometric-object-sprites`, `isometric-building-sprites` (pilares com footprint) | Um objeto por imagem, âncora centro-base, footprint e sombra de contato; placement test na cena de referência |
 | #9 | Isometria no Godot | `isometric-grid-math`, `godot4-isometric-tilemap`, `depth-sorting-occlusion`, `tile-picking-interaction` | TileSet ISOMETRIC/DIAMOND_DOWN 128×64; ida-e-volta em 10 000 células; picking dentro do losango; Y-sort com origem nos pés |
 | #7 | Pipeline | `asset-pipeline-automation` | `tools/build_assets.py` (um comando) + `tools/validate_assets.py` (falha alto; roda no CI) |
+| #11 | Pedra das ruínas (4º terreno) | `seamless-isometric-terrain`, `autotiling-transitions` | Voronoi periódico (toro) ⇒ sem emendas; RNG próprio para não alterar texturas existentes (hashes conferidos); 16 casos × 4 fontes testados |
+| #10 | Câmera | `camera-pan-zoom-controls` | `CameraRig`: clamp rígido, zoom mínimo recalculado pela área; `tests/test_camera.gd` (4 cantos, zoom extremo, look-ahead) + screenshot no canto |
+| #9/#12 | Oclusão | `depth-sorting-occlusion`, `isometric-object-sprites` | `occlusion_scene.tscn`: Genynho nos 4 lados da árvore e 3 objetos num tile, screenshot inspecionado |
+| #7 | Idempotência | `asset-pipeline-automation` | `build_assets.py --skip-render` 2× ⇒ hashes de `assets/` e `data/` idênticos; validação 1123 referências, 0 erros |
 
 *(atualizado a cada Issue concluída)*

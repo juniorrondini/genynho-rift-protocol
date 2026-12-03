@@ -10,6 +10,8 @@ const KEYS := {
 	"dash": [KEY_SPACE],
 	"ability": [KEY_E],
 	"pause": [KEY_ESCAPE],
+	"zoom_in": [KEY_EQUAL, KEY_KP_ADD],
+	"zoom_out": [KEY_MINUS, KEY_KP_SUBTRACT],
 }
 const JOY_AXES := {
 	"move_left": [JOY_AXIS_LEFT_X, -1.0],
@@ -21,7 +23,10 @@ const JOY_BUTTONS := {
 	"dash": JOY_BUTTON_A,
 	"ability": JOY_BUTTON_X,
 	"pause": JOY_BUTTON_START,
+	"zoom_in": JOY_BUTTON_DPAD_UP,
+	"zoom_out": JOY_BUTTON_DPAD_DOWN,
 }
+const WHEEL := {"zoom_in": MOUSE_BUTTON_WHEEL_UP, "zoom_out": MOUSE_BUTTON_WHEEL_DOWN}
 
 
 func _enter_tree() -> void:
@@ -45,6 +50,10 @@ static func register_defaults() -> void:
 		var ev := InputEventJoypadButton.new()
 		ev.button_index = JOY_BUTTONS[action]
 		InputMap.action_add_event(action, ev)
+	for action: String in WHEEL:
+		var wb := InputEventMouseButton.new()
+		wb.button_index = WHEEL[action]
+		InputMap.action_add_event(action, wb)
 	if not InputMap.has_action("attack"):
 		InputMap.add_action("attack")
 		var mb := InputEventMouseButton.new()

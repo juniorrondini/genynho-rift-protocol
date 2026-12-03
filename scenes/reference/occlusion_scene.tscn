@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/occlusion_scene.gd" id="1_s"]
+[ext_resource type="TileSet" path="res://assets/tilesets/forest/forest_tileset.tres" id="2_ts"]
+
+[node name="OcclusionScene" type="Node2D"]
+script = ExtResource("1_s")
+
+[node name="Ground" type="TileMapLayer" parent="."]
+z_index = -20
+tile_set = ExtResource("2_ts")
+
+[node name="Moss" type="TileMapLayer" parent="."]
+z_index = -18
+tile_set = ExtResource("2_ts")
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true

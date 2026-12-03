@@ -16,11 +16,13 @@
   },
   "overlay": {
     "moss": "overlay_moss.png",
-    "corrupt": "overlay_corrupt.png"
+    "corrupt": "overlay_corrupt.png",
+    "stone": "overlay_stone.png"
   },
   "overlay_layout": "config 1..15 -> bloco b=config-1 em (b%4, b//4) de 8x8 tiles; tile = bloco*8 + (c%8, r%8)",
   "order": [
     "dirt",
+    "stone",
     "moss",
     "corrupt"
   ]

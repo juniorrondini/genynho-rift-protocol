@@ -16,7 +16,7 @@ func test_tileset_is_isometric_2_to_1() -> void:
 	t.eq(ts.tile_shape, TileSet.TILE_SHAPE_ISOMETRIC, "tile_shape")
 	t.eq(ts.tile_layout, TileSet.TILE_LAYOUT_DIAMOND_DOWN, "tile_layout")
 	t.eq(ts.tile_size, Vector2i(128, 64), "tile_size")
-	t.eq(ts.get_source_count(), 3, "fontes (terra, musgo, corrupção)")
+	t.eq(ts.get_source_count(), 4, "fontes (terra, musgo, corrupção, pedra)")
 
 
 func test_round_trip_10k_cells() -> void:
@@ -63,14 +63,19 @@ func test_facing_8_directions() -> void:
 
 func test_all_corner_configs_map_to_existing_tiles() -> void:
 	var ts: TileSet = load(TILESET)
-	var src := ts.get_source(GroundBuilder.SRC_MOSS) as TileSetAtlasSource
-	for cfg in range(1, 16):
-		for r in 8:
-			for c in 8:
-				var ac := GroundBuilder.overlay_atlas_coords(cfg, c, r)
-				if not src.has_tile(ac):
-					t.check(false, "config %d (%d,%d) -> %s inexistente" % [cfg, c, r, str(ac)])
-					return
+	t.check(ts.get_source_count() >= 4, "4 tipos de terreno (terra, pedra, musgo, corrupção)")
+	for sid in GroundBuilder.OVERLAY_SOURCES:
+		var src := ts.get_source(sid) as TileSetAtlasSource
+		t.check(src != null, "fonte %d existe" % sid)
+		if src == null:
+			continue
+		for cfg in range(1, 16):
+			for r in 8:
+				for c in 8:
+					var ac := GroundBuilder.overlay_atlas_coords(cfg, c, r)
+					if not src.has_tile(ac):
+						t.check(false, "fonte %d config %d (%d,%d) -> %s inexistente" % [sid, cfg, c, r, str(ac)])
+						return
 
 
 func test_corner_config_bits() -> void:

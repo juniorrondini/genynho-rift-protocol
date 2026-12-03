@@ -12,12 +12,16 @@ script = ExtResource("1_ref")
 z_index = -20
 tile_set = ExtResource("2_ts")
 
-[node name="Moss" type="TileMapLayer" parent="."]
+[node name="Stone" type="TileMapLayer" parent="."]
 z_index = -19
 tile_set = ExtResource("2_ts")
 
-[node name="Corrupt" type="TileMapLayer" parent="."]
+[node name="Moss" type="TileMapLayer" parent="."]
 z_index = -18
+tile_set = ExtResource("2_ts")
+
+[node name="Corrupt" type="TileMapLayer" parent="."]
+z_index = -17
 tile_set = ExtResource("2_ts")
 
 [node name="World" type="Node2D" parent="."]

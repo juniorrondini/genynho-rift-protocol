@@ -20,13 +20,14 @@ def main() -> int:
     ap.add_argument("out")
     ap.add_argument("--frames", type=int, default=120)
     ap.add_argument("--resolution", default="1920x1080")
+    ap.add_argument("--extra", default="", help="args extras para a cena, ex.: --player-cell=0,0")
     a = ap.parse_args()
     godot = os.environ.get("GODOT") or str(DEFAULT_GODOT)
     out = Path(a.out).resolve()
     cmd = [godot, "--path", str(ROOT), "--resolution", a.resolution]
     if a.scene != "-":
         cmd.append(a.scene)
-    cmd += ["--", f"--screenshot={out.as_posix()}", f"--frames={a.frames}"]
+    cmd += ["--", f"--screenshot={out.as_posix()}", f"--frames={a.frames}"] + a.extra.split()
     r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
     errors = [ln for ln in (r.stdout + r.stderr).splitlines() if "ERROR" in ln or "SCRIPT ERROR" in ln]
     for ln in errors:

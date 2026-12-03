@@ -9,6 +9,7 @@ Implementa as regras travadas em docs/ART_DIRECTION.md:
 from __future__ import annotations
 
 import math
+from pathlib import Path
 
 import bpy
 from mathutils import Euler, Vector
@@ -269,5 +270,6 @@ def emission_material(name: str, color: str, strength: float = 2.0) -> bpy.types
 
 
 def render_to(scene: bpy.types.Scene, path: str) -> None:
-    scene.render.filepath = path
+    # caminho absoluto: o Blender resolve caminhos relativos a partir da raiz do disco
+    scene.render.filepath = str(Path(path).resolve())
     bpy.ops.render.render(write_still=True)

@@ -12,6 +12,9 @@ const PERIOD: int = 8
 const SRC_DIRT: int = 0
 const SRC_MOSS: int = 1
 const SRC_CORRUPT: int = 2
+const SRC_STONE: int = 3
+## Fontes de overlay, na ordem de empilhamento (de baixo para cima).
+const OVERLAY_SOURCES: Array[int] = [SRC_STONE, SRC_MOSS, SRC_CORRUPT]
 
 
 ## Configuração de cantos (0..15) para a célula (c, r). `vtx` é linha-major com (w+1) colunas.
@@ -33,11 +36,14 @@ static func base_atlas_coords(c: int, r: int) -> Vector2i:
 
 
 ## Preenche base (terra) + overlays. `overlays` = [[layer, source_id, vtx], ...].
-static func build(base: TileMapLayer, w: int, h: int, overlays: Array) -> void:
+## `origin` desloca a grade: a célula local (c, r) vai para `origin + (c, r)`; a variante
+## do atlas usa a coordenada absoluta para manter a textura contínua.
+static func build(base: TileMapLayer, w: int, h: int, overlays: Array, origin: Vector2i = Vector2i.ZERO) -> void:
 	base.clear()
 	for r in h:
 		for c in w:
-			base.set_cell(Vector2i(c, r), SRC_DIRT, base_atlas_coords(c, r))
+			var cell := origin + Vector2i(c, r)
+			base.set_cell(cell, SRC_DIRT, base_atlas_coords(cell.x, cell.y))
 	for entry in overlays:
 		var layer: TileMapLayer = entry[0]
 		var src: int = entry[1]
@@ -47,4 +53,5 @@ static func build(base: TileMapLayer, w: int, h: int, overlays: Array) -> void:
 			for c in w:
 				var cfg := corner_config(vtx, w, c, r)
 				if cfg != 0:
-					layer.set_cell(Vector2i(c, r), src, overlay_atlas_coords(cfg, c, r))
+					var cell := origin + Vector2i(c, r)
+					layer.set_cell(cell, src, overlay_atlas_coords(cfg, cell.x, cell.y))
