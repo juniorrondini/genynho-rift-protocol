@@ -45,6 +45,7 @@ func _ready() -> void:
 	var scene: PackedScene = load("res://scenes/sandbox/combat_sandbox.tscn")
 	_arena = scene.instantiate()
 	_arena.set("live_count", enemies)
+	_arena.set("use_director", false)   # contagem fixa: medição comparável
 	add_child(_arena)
 	for k in 8:
 		var w := (load("res://data/weapons/pulse.tres") as WeaponDef).duplicate() as WeaponDef

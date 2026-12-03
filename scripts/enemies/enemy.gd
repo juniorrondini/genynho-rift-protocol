@@ -88,10 +88,51 @@ func _apply_definition() -> void:
 	(hurt_shape.shape as CircleShape2D).radius = definition.hurt_radius
 	hurtbox.position = Vector2(0, -definition.hurt_height)
 	($Shadow as Sprite2D).scale = Vector2.ONE * 0.7 * definition.radius / 26.0   # 26 = slime
+	sprite.scale = Vector2.ONE * definition.visual_scale
+	if definition.elite:
+		_add_elite_aura()
 	if definition.light_color.a > 0.0:
 		var l := GlowLight.make(Color(definition.light_color, 1.0), definition.light_color.a, 0.8)
 		l.position = Vector2(0, -30)
 		add_child(l)
+
+
+## Aura de elite no chão (rift, ART_DIRECTION): anel animado + luz magenta.
+func _add_elite_aura() -> void:
+	var aura := AnimatedSprite2D.new()
+	aura.name = "EliteAura"
+	aura.sprite_frames = _elite_frames()
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	aura.material = mat
+	aura.z_as_relative = false
+	aura.z_index = -9   # no chão, sob as entidades
+	aura.scale = Vector2.ONE * definition.radius / 42.0   # largura ≈ 5,3 × raio (2,6 × o corpo)
+	aura.visibility_layer |= GlowLight.LIGHT_LAYER
+	add_child(aura)
+	aura.play(&"loop")
+	var l := GlowLight.make(Color("#FF2BD6"), 0.7, 1.2)
+	l.position = Vector2(0, -10)
+	add_child(l)
+
+
+static var _aura_frames: SpriteFrames
+
+
+static func _elite_frames() -> SpriteFrames:
+	if _aura_frames == null:
+		var tex: Texture2D = load("res://assets/effects/elite_aura.png")
+		_aura_frames = SpriteFrames.new()
+		_aura_frames.remove_animation(&"default")
+		_aura_frames.add_animation(&"loop")
+		_aura_frames.set_animation_speed(&"loop", 10.0)
+		_aura_frames.set_animation_loop(&"loop", true)
+		for f in 8:
+			var at := AtlasTexture.new()
+			at.atlas = tex
+			at.region = Rect2(f * 224, 0, 224, 112)
+			_aura_frames.add_frame(&"loop", at)
+	return _aura_frames
 
 
 func body_radius() -> float:

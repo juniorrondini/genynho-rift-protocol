@@ -30,3 +30,7 @@ signal xp_collected(world_position: Vector2, value: int)
 signal xp_changed(xp: int, needed: int, level: int)
 @warning_ignore("unused_signal")
 signal level_up(level: int)
+
+# --- Spawn (Issue #20)
+@warning_ignore("unused_signal")
+signal elite_spawned(enemy: Node2D)
