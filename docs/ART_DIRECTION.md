@@ -59,6 +59,16 @@ talentos de Path of Exile 2, riqueza de cenário de Torchlight II.
 | Olhos, sorriso, botão | `#1E5BFF` / sombra `#1238B8` / brilho `#7FA4FF` |
 | Tela do rosto | `#FFFFFF` com leve gradiente `#E9EEF6` |
 | Energia (Pulso Genesys) | núcleo `#E8F4FF`, halo `#3D8BFF`, borda `#7FF3FF` |
+| Tronco (ovo) | `#2458E8` / sombra `#15339C` / brilho `#79A0FF`; faixas brancas em V + emblema hexagonal "G" |
+| Braços, pescoço (metal) | `#B4BCC9` / sombra `#69738A` / brilho `#F2F5FA`; luvas brancas, punhos laranja |
+| Jato de flutuação | espiral emissiva `#4FA8FF` |
+
+**Anatomia (decisão de 2026-12-03, referência de corpo inteiro do mascote fornecida pelo
+usuário):** cabeça trapezoidal com o rosto original (moldura laranja, olhos, sorriso, botão),
+pescoço metálico curto, tronco em ovo azul com faixas brancas, braços cinza articulados
+(ombro, cotovelo) com luvas brancas e punhos laranja, sem pernas — flutua sobre um jato
+espiral azul. A cabeça é propositalmente um pouco maior que no mascote para manter o rosto
+legível em tamanho de jogo. Modelo: `tools/art/genynho_model.py`.
 
 ### 4.2 Bioma 1 — Floresta Corrompida
 
@@ -89,7 +99,7 @@ talentos de Path of Exile 2, riqueza de cenário de Torchlight II.
 
 | Elemento | Altura em tiles | Pixels (1×) aprox. |
 |---|---|---|
-| Genynho | 0,9 tile de largura, ~1 tile de altura | ~110 × 100 |
+| Genynho (corpo inteiro) | ~0,8 tile de largura, ~1,6 tile de altura | ~75 × 130 |
 | Inimigo comum | 0,6 – 1,2 | 70 – 140 |
 | Elite | 1,3 – 1,6 | 150 – 200 |
 | Chefe | 3 – 4 | 350 – 500 |

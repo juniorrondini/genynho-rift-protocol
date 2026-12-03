@@ -16,14 +16,14 @@ out.mkdir(parents=True, exist_ok=True)
 scene = bc.reset_scene()
 bc.setup_lights(scene)
 parts = gm.build(scene)
-cam = bc.setup_camera(scene, 192, 150, supersample=2)
+cam = bc.setup_camera(scene, 256, 200, supersample=2)
 for d in ("s", "se", "e", "n"):
     parts["root"].rotation_euler = (0, 0, math.radians(bc.DIRECTIONS[d]))
     bc.render_to(scene, str(out / f"iso_{d}.png"))
 # vista frontal
 parts["root"].rotation_euler = (0, 0, 0)
 cam.rotation_euler = Euler((math.radians(90), 0, 0))
-cam.location = (0, -10, gm.HOVER + gm.H * 0.5)
-cam.data.ortho_scale = 1.3
+cam.location = (0, -10, gm.TOTAL * 0.5)
+cam.data.ortho_scale = gm.TOTAL * 1.12
 scene.render.resolution_x = scene.render.resolution_y = 640
 bc.render_to(scene, str(out / "front.png"))

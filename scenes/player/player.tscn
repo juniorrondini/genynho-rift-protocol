@@ -16,6 +16,6 @@ texture = ExtResource("3_sh")
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 sprite_frames = ExtResource("2_f")
 animation = &"idle_s"
-offset = Vector2(0, -54)
+offset = Vector2(0, -72)
 
 [node name="Collision" type="CollisionPolygon2D" parent="."]

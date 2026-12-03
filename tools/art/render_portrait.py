@@ -21,10 +21,12 @@ cam_data.type = "ORTHO"
 cam = bpy.data.objects.new("PortraitCam", cam_data)
 scene.collection.objects.link(cam)
 scene.camera = cam
-target = Vector((0, 0, gm.HOVER + gm.H * 0.5))
+# retrato = busto (cabeça + peito); turnaround = corpo inteiro
+BUST = Vector((0, 0, gm.HEAD_CENTER - 0.09 * gm.S))
+FULL = Vector((0, 0, gm.TOTAL * 0.5))
 
 
-def shoot(name: str, yaw_deg: float, elev_deg: float, size_px: int, ortho: float) -> None:
+def shoot(name: str, yaw_deg: float, elev_deg: float, size_px: int, ortho: float, target: Vector) -> None:
     parts["root"].rotation_euler = (0, 0, math.radians(yaw_deg))
     cam.rotation_euler = Euler((math.radians(90 - elev_deg), 0, 0))
     d = cam.rotation_euler.to_matrix() @ Vector((0, 0, -1))
@@ -34,6 +36,6 @@ def shoot(name: str, yaw_deg: float, elev_deg: float, size_px: int, ortho: float
     bc.render_to(scene, str(out / f"{name}.png"))
 
 
-shoot("portrait", 18, 14, 512, 1.45)
+shoot("portrait", 18, 14, 512, 0.62 * gm.S * 1.62, BUST)
 for k, yaw in enumerate((0, 45, 90, 135, 180, 225, 270, 315)):
-    shoot(f"turn_{k}_{yaw}", yaw, 8, 384, 1.5)
+    shoot(f"turn_{k}_{yaw}", yaw, 8, 384, gm.TOTAL * 1.12, FULL)

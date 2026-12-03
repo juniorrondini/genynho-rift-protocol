@@ -35,17 +35,36 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 
 ## Concluído
 
-- #1 Infraestrutura · #2 Skills (auditadas, validadas) · #3 GDD
-- #4 Direção de arte: documento travado (falta a prancha de 3 assets de teste, em #13)
-- #44 Runner de testes + CI (base; cresce com cada sistema)
+- #1 Infraestrutura · #2 Skills (auditadas, validadas) · #3 GDD · #44 Runner de testes + CI
+- Fase 1 (PR da branch `feat/7-genynho-art-pipeline`):
+  - #4 Direção de arte travada e validada na cena de referência
+  - #5/#6 Genynho de **corpo inteiro** (decisão do usuário em 2026-12-03, referência de corpo do
+    mascote): 9 animações × 8 direções, retrato, turnaround, prancha de expressões
+  - #7 Pipeline de arte determinístico (`tools/build_assets.py`, 2 execuções ⇒ hashes idênticos)
+  - #9 Isometria + Y-sort (cena de oclusão) · #10 Movimento + CameraRig (zoom, look-ahead, limites)
+  - #11 Terreno: terra, pedra, musgo, corrupção, transições Wang · #12 17 props
+  - #13 Cena de referência (`docs/REFERENCE_SCENE.md`)
+
+## Em andamento (branches empilhadas, worktree `D:\GAME BONITO\wt-8`)
+
+- `feat/8-architecture` (#8): autoloads GameState/Settings/SaveService, Resources de definição,
+  componentes Health/Hitbox/Hurtbox, cena Main + SceneRouter. Commit `2664682`, 31 testes.
+- `feat/16-combat` (sobre a #8): pipeline de dano, projétil Pulso com pool, inimigo base,
+  feedback (números, hit stop, screen shake), arena de combate. Commit `60d456b`, 41 testes.
+  Falta: playtest visual com o Genynho novo, benchmark de 1000 projéteis (#17).
+- Ordem de merge: este PR (#7 e cia.) → #8 → #16 (rebase `--onto main` após cada squash).
 
 ## Próximos passos
 
-1. #7 Pipeline Blender → cutout → atlas (`tools/art/`).
-2. #5 Concept/turnaround do Genynho → #6 animações 8 direções.
-3. #11 Tileset Floresta Corrompida · #12 Props.
-4. #8/#9/#10 Arquitetura, isometria, movimento.
-5. #13 Cena de referência (fecha v0.1).
+1. Merge deste PR; rebase de `feat/8-architecture` e `feat/16-combat`.
+2. #17 benchmark e projéteis inimigos · #18 IA por estados + separação de horda · #21 XP.
+3. #14 Geração procedural do mapa (substitui a montagem fixa da cena de referência).
+
+## Pendências do ambiente
+
+- `C:\tools\art\_work\portrait` (renders antigos do retrato): criada por engano por um caminho
+  relativo no Blender (corrigido em `render_to`). A remoção automática foi bloqueada pela
+  verificação de segurança; pode ser apagada manualmente.
 
 ## Bloqueios
 
