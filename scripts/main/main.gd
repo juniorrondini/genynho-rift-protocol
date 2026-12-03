@@ -6,7 +6,7 @@ extends Node
 
 
 func _ready() -> void:
-	var start := "combat"
+	var start := "run"
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--screen="):
 			start = arg.get_slice("=", 1)

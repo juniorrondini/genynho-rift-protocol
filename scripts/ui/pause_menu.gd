@@ -1,0 +1,118 @@
+class_name PauseMenu
+extends CanvasLayer
+## Pausa (Issue #14): mostra a seed da run (reproduzível) e permite copiá-la ou continuar.
+## Ação "pause" (Esc / Start) alterna. Funciona com a árvore pausada (PROCESS_MODE_ALWAYS).
+
+const UI := "res://assets/ui/"
+
+var map_seed: int = 0:
+	set(v):
+		map_seed = v
+		if _seed_label != null:
+			_seed_label.text = seed_text()
+
+var _root: Control
+var _seed_label: Label
+var _copy_button: Button
+var _resume_button: Button
+
+
+func _ready() -> void:
+	layer = 20
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var font: Font = UiFonts.manrope(700)
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0.03, 0.04, 0.08, 0.62)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(dim)
+	var panel := Hud._nine(load(UI + "panel.png"), 24)
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.size = Vector2(440, 300)
+	panel.position = -panel.size * 0.5
+	_root.add_child(panel)
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 40
+	box.offset_right = -40
+	box.offset_top = 34
+	box.offset_bottom = -34
+	box.add_theme_constant_override(&"separation", 14)
+	panel.add_child(box)
+	var title := Hud._label(font, "PAUSA", 34, Color("#F4F6FA"))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+	_seed_label = Hud._label(font, seed_text(), 22, Color("#46E6FF"))
+	_seed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_seed_label)
+	_resume_button = _button(font, "Continuar")
+	_resume_button.pressed.connect(close)
+	box.add_child(_resume_button)
+	_copy_button = _button(font, "Copiar seed")
+	_copy_button.pressed.connect(copy_seed)
+	box.add_child(_copy_button)
+	visible = false
+
+
+func seed_text() -> String:
+	return "Seed  %d" % map_seed
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"pause"):
+		toggle()
+		get_viewport().set_input_as_handled()
+
+
+func toggle() -> void:
+	if visible:
+		close()
+	else:
+		open()
+
+
+func open() -> void:
+	visible = true
+	get_tree().paused = true
+	_copy_button.text = "Copiar seed"
+	_resume_button.grab_focus()
+
+
+func close() -> void:
+	visible = false
+	get_tree().paused = false
+
+
+func copy_seed() -> void:
+	DisplayServer.clipboard_set(str(map_seed))
+	_copy_button.text = "Copiada!"
+
+
+func _exit_tree() -> void:
+	if visible:
+		get_tree().paused = false
+
+
+func _button(font: Font, text: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0, 52)
+	b.add_theme_font_override(&"font", font)
+	b.add_theme_font_size_override(&"font_size", 22)
+	b.add_theme_color_override(&"font_color", Color("#F4F6FA"))
+	b.add_theme_color_override(&"font_hover_color", Color("#FFB066"))
+	b.add_theme_color_override(&"font_focus_color", Color("#FFB066"))
+	var tex: Texture2D = load(UI + "slot.png")
+	for state in [&"normal", &"hover", &"pressed", &"focus"]:
+		var sb := StyleBoxTexture.new()
+		sb.texture = tex
+		sb.texture_margin_left = 14
+		sb.texture_margin_right = 14
+		sb.texture_margin_top = 14
+		sb.texture_margin_bottom = 14
+		if state == &"hover" or state == &"focus":
+			sb.modulate_color = Color(1.15, 1.1, 1.0)
+		b.add_theme_stylebox_override(state, sb)
+	return b

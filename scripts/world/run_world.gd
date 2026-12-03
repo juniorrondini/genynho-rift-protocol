@@ -1,0 +1,214 @@
+class_name RunWorld
+extends Node2D
+## Run com mapa procedural (Issue #14): gera o MapData pela seed e o aplica ao mundo:
+## chão com transições Wang (TileMapLayers), paredes de floresta (colisão nas bordas), objetos,
+## NavGrid da horda, SpawnDirector (#20), XP (#21), câmera e pausa com a seed.
+##
+## Argumentos (debug/evidência): `--seed=N` (padrão: aleatória), `--overview` (mapa inteiro,
+## sem inimigos nem HUD), `--director-time=S` (diretor começa no segundo S), `--show-pause`.
+
+## Faixa extra de chão (células) além da grade do mapa: a câmera nunca mostra vazio.
+const EXTRA: int = 12
+const CAMERA_MARGIN: float = 360.0
+
+@export var lights_enabled: bool = true
+@export var use_director: bool = true
+@export var gen_params: MapGenParams
+@export var wave_table: WaveTable
+## Seed fixa (> 0) para testes e cenas montadas; 0 = `--seed=N` ou aleatória.
+@export var fixed_seed: int = 0
+
+var map: MapData
+var map_seed: int = 0
+var nav: NavGrid
+var horde: Horde
+var director: SpawnDirector
+var pause_menu: PauseMenu
+var overview: bool = false
+var gen_ms: float = 0.0
+
+@onready var ground: TileMapLayer = $Ground
+@onready var stone: TileMapLayer = $Stone
+@onready var moss: TileMapLayer = $Moss
+@onready var corrupt: TileMapLayer = $Corrupt
+@onready var world: Node2D = $World
+@onready var player: Player = $World/Player
+
+
+func _ready() -> void:
+	map_seed = fixed_seed if fixed_seed > 0 else seed_from_args()
+	overview = OS.get_cmdline_user_args().has("--overview")
+	var t0 := Time.get_ticks_usec()
+	map = MapGenerator.new(gen_params).generate(map_seed)
+	gen_ms = (Time.get_ticks_usec() - t0) / 1000.0
+	print("RUN seed=%d gen=%.0fms floor=%d objects=%d" % [map_seed, gen_ms, map.floor_count(), map.objects.size()])
+	GameState.start_run(map_seed)
+	build_ground()
+	_build_walls()
+	_place_objects()
+	player.position = cell_position(map.spawn)
+	if overview:
+		_setup_overview()
+	else:
+		_setup_camera()
+	Atmosphere.setup(self, player, lights_enabled)
+	pause_menu = PauseMenu.new()
+	pause_menu.name = "PauseMenu"
+	pause_menu.map_seed = map_seed
+	add_child(pause_menu)
+	if OS.get_cmdline_user_args().has("--show-pause"):   # evidência: abre a pausa logo após entrar
+		get_tree().create_timer(0.6).timeout.connect(pause_menu.open)
+	_setup_combat()
+
+
+## `--seed=N`; sem argumento, uma seed nova a cada run.
+static func seed_from_args() -> int:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--seed="):
+			return int(a.get_slice("=", 1))
+	var r := RandomNumberGenerator.new()
+	r.randomize()
+	return r.randi_range(1, 999_999)
+
+
+func cell_position(c: Vector2i) -> Vector2:
+	return ground.map_to_local(c)
+
+
+# ----------------------------------------------------------------- chão
+## Terreno por célula -> vértices (cantos) por camada; um vértice entra na camada quando ao
+## menos 2 das 4 células em volta dele são daquele terreno (Skill autotiling-transitions).
+func build_ground() -> void:
+	var gw := map.width + 2 * EXTRA
+	var overlays := []
+	for spec in [[stone, GroundBuilder.SRC_STONE, MapData.Terrain.STONE],
+			[moss, GroundBuilder.SRC_MOSS, MapData.Terrain.MOSS],
+			[corrupt, GroundBuilder.SRC_CORRUPT, MapData.Terrain.CORRUPT]]:
+		var vtx := PackedByteArray()
+		vtx.resize((gw + 1) * (gw + 1))
+		for vr in gw + 1:
+			for vc in gw + 1:
+				var n := 0
+				for o: Vector2i in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]:
+					var c := Vector2i(vc - EXTRA, vr - EXTRA) + o
+					if map.terrain_at(c) == spec[2]:
+						n += 1
+				vtx[vr * (gw + 1) + vc] = 1 if n >= 2 else 0
+		overlays.append([spec[0], spec[1], vtx])
+	GroundBuilder.build(ground, gw, gw, overlays, Vector2i(-EXTRA, -EXTRA))
+
+
+# ----------------------------------------------------------------- paredes e objetos
+## Colisão das paredes de floresta que tocam o chão, em faixas por linha (paralelogramos):
+## poucas formas em vez de uma por célula.
+func _build_walls() -> void:
+	var body := StaticBody2D.new()
+	body.name = "Walls"
+	body.collision_layer = 1
+	for r in map.height:
+		var c := 0
+		while c < map.width:
+			if not _is_edge_wall(Vector2i(c, r)):
+				c += 1
+				continue
+			var c0 := c
+			while c + 1 < map.width and _is_edge_wall(Vector2i(c + 1, r)):
+				c += 1
+			var a := cell_position(Vector2i(c0, r))
+			var b := cell_position(Vector2i(c, r))
+			var poly := CollisionPolygon2D.new()
+			poly.polygon = PackedVector2Array([a + Vector2(0, -32), b + Vector2(64, 0), b + Vector2(0, 32), a + Vector2(-64, 0)])
+			body.add_child(poly)
+			c += 1
+	add_child(body)
+
+
+func _is_edge_wall(c: Vector2i) -> bool:
+	if map.is_walkable(c):
+		return false
+	for o in MapGenerator.N8:
+		if map.is_walkable(c + o):
+			return true
+	return false
+
+
+func _place_objects() -> void:
+	var lib := PropLibrary.new()
+	for o in map.objects:
+		var n := lib.make(o["name"], lights_enabled, o["solid"])
+		n.position = cell_position(Vector2i(int(o["cell"][0]), int(o["cell"][1]))) + Vector2(o["offset"][0], o["offset"][1])
+		world.add_child(n)
+
+
+## Retângulo (mundo) que envolve todo o chão jogável.
+func floor_bounds() -> Rect2:
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for r in map.height:
+		for c in map.width:
+			if map.walkable[r * map.width + c] == 1:
+				var p := cell_position(Vector2i(c, r))
+				lo = lo.min(p)
+				hi = hi.max(p)
+	return Rect2(lo, hi - lo)
+
+
+# ----------------------------------------------------------------- câmera
+func _setup_camera() -> void:
+	var cam := CameraRig.new()
+	cam.name = "Camera"
+	add_child(cam)
+	cam.setup(player, floor_bounds().grow(CAMERA_MARGIN))
+	cam.make_current()
+
+
+func _setup_overview() -> void:
+	var b := floor_bounds().grow(260.0)
+	var cam := Camera2D.new()
+	cam.name = "OverviewCamera"
+	cam.position = b.get_center()
+	var vp := get_viewport().get_visible_rect().size
+	var z := minf(vp.x / b.size.x, vp.y / b.size.y)
+	cam.zoom = Vector2(z, z)
+	add_child(cam)
+	cam.make_current()
+	var hud := get_node_or_null(^"Hud") as CanvasLayer
+	if hud != null:
+		hud.visible = false
+
+
+# ----------------------------------------------------------------- combate
+func _setup_combat() -> void:
+	var pool := ProjectilePool.new()
+	pool.name = "Projectiles"
+	world.add_child(pool)
+	var fb := CombatFeedback.new()
+	fb.name = "CombatFeedback"
+	add_child(fb)
+	var gems := XpGemField.new()
+	gems.name = "XpGems"
+	world.add_child(gems)
+	horde = Horde.new()
+	horde.name = "Horde"
+	world.add_child(horde)
+	await get_tree().physics_frame
+	if not is_inside_tree():
+		return
+	nav = NavGrid.new(ground, Vector2i(map.width, map.height))
+	for r in map.height:
+		for c in map.width:
+			if map.walkable[r * map.width + c] == 0:
+				nav.set_walkable(Vector2i(c, r), false)
+	nav.bake_obstacles(get_world_2d().direct_space_state)
+	horde.setup(nav, player)
+	if use_director and not overview:
+		director = SpawnDirector.new()
+		director.name = "SpawnDirector"
+		director.setup(wave_table if wave_table != null else load("res://data/spawning/forest_waves.tres"), map_seed)
+		director.nav = nav
+		director.world = world
+		director.player = player
+		add_child(director)
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--director-time="):
+				director.fast_forward(float(a.get_slice("=", 1)))
