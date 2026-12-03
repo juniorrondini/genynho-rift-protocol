@@ -11,6 +11,8 @@ var _time_label: Label
 var _kills_label: Label
 var _level_label: Label
 var _hp_text: Label
+var _weapons_box: HBoxContainer
+var _font: Font
 var _elapsed: float = 0.0
 var kills: int = 0
 
@@ -75,6 +77,15 @@ func _ready() -> void:
 	for spec in [["pulse", "LMB"], ["overload", "E"], ["dash", "ESPAÇO"]]:
 		bar.add_child(_slot(font, spec[0], spec[1]))
 
+	# --- armas e níveis (inferior esquerdo, Issue #24)
+	_weapons_box = HBoxContainer.new()
+	_weapons_box.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_weapons_box.position = Vector2(28, -104)
+	_weapons_box.add_theme_constant_override("separation", 12)
+	root.add_child(_weapons_box)
+	_font = font
+	EventBus.weapons_changed.connect(_on_weapons_changed)
+
 	EventBus.player_spawned.connect(_on_player_spawned)
 	EventBus.player_damaged.connect(_on_player_damaged)
 	EventBus.enemy_killed.connect(func(_e: Node2D, _xp_value: int) -> void: kills += 1)
@@ -87,8 +98,39 @@ func _ready() -> void:
 		_on_player_spawned(p)
 
 
+func _on_weapons_changed(slots: Array) -> void:
+	for c in _weapons_box.get_children():
+		c.queue_free()
+	for s: Dictionary in slots:
+		var cell := Control.new()
+		cell.custom_minimum_size = Vector2(64, 76)
+		var frame := _nine(load(UI + "slot.png"), 14)
+		frame.size = Vector2(64, 64)
+		cell.add_child(frame)
+		var icon := TextureRect.new()
+		icon.texture = s["icon"]
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.position = Vector2(8, 8)
+		icon.size = Vector2(48, 48)
+		cell.add_child(icon)
+		var lv := _label(_font, "Nv %d" % int(s["level"]), 15, Color("#FFB066"))
+		lv.position = Vector2(14, 56)
+		cell.add_child(lv)
+		_weapons_box.add_child(cell)
+
+
+func weapon_slot_count() -> int:
+	return _weapons_box.get_child_count()
+
+
 func _on_player_spawned(p: Node2D) -> void:
 	var pl := p as Player
+	if pl != null and pl.inventory != null:
+		var info: Array = []
+		for s in pl.inventory.slots:
+			info.append({"id": (s["base"] as WeaponDef).id, "icon": (s["base"] as WeaponDef).icon, "level": s["level"]})
+		_on_weapons_changed(info)
 	if pl != null and pl.health != null:
 		_set_hp(pl.health.health, pl.health.max_health)
 		if not pl.health.healed.is_connected(_on_healed.bind(pl)):

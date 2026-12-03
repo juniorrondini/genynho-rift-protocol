@@ -1,16 +1,43 @@
-[gd_resource type="Resource" script_class="WeaponDef" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="WeaponDef" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/defs/weapon_def.gd" id="1_s"]
-[ext_resource type="Texture2D" path="res://assets/ui/icon_pulse.png" id="2_i"]
+[ext_resource type="Script" path="res://scripts/defs/weapon_level.gd" id="2_l"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_pulse.png" id="3_i"]
+
+[sub_resource type="Resource" id="lv2"]
+script = ExtResource("2_l")
+description = "+5 de dano"
+damage_add = 5.0
+
+[sub_resource type="Resource" id="lv3"]
+script = ExtResource("2_l")
+description = "+1 projétil em leque"
+count_add = 1
+
+[sub_resource type="Resource" id="lv4"]
+script = ExtResource("2_l")
+description = "Disparo 20% mais rápido"
+cooldown_mult = 0.8
+
+[sub_resource type="Resource" id="lv5"]
+script = ExtResource("2_l")
+description = "+1 projétil e atravessa 1 inimigo"
+count_add = 1
+pierce_add = 1
 
 [resource]
 script = ExtResource("1_s")
 id = &"pulse"
 name_key = "WEAPON_PULSE"
+description = "Disparo de energia na direção da mira."
 damage = 12.0
 cooldown = 0.55
 projectile_speed = 760.0
 range_px = 560.0
 pierce = 0
 knockback = 140.0
-icon = ExtResource("2_i")
+pattern = 0
+count = 1
+spread_deg = 12.0
+icon = ExtResource("3_i")
+levels = Array[ExtResource("2_l")]([SubResource("lv2"), SubResource("lv3"), SubResource("lv4"), SubResource("lv5")])

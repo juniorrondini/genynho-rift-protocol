@@ -51,16 +51,16 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 - #19 Besouro de Silício e Drone Infectado, windup no Slime (PR #57)
 - #21 XP e coleta: fragmentos, curva de nível, level up (PR #58)
 - #20 Spawn e dificuldade: orçamento de ameaça, grupos, elites (PR #59)
-- #14 Mapa procedural por seed (PR #60) · #15 validação de mapas, 500 seeds
+- #14 Mapa procedural por seed (PR #60) · #15 validação de mapas, 500 seeds (PR #61)
+- #24 Armas: Pulso, Orbes Orbitais, Raios Encadeados, 5 níveis cada, inventário de 4
 
 ## Em andamento
 
-- Próximas: #24 armas (Orbes Orbitais, Raios Encadeados) → #22 level up com cartas → #31/#39 ciclo
-  da run e telas de fim.
+- Próximas: #22 level up com cartas → #31/#39 ciclo da run e telas de fim.
 
 ## Próximos passos
 
-1. #24, #22, #31/#39 (fecham o loop jogável da v0.2).
+1. #22, #31/#39 (fecham o loop jogável da v0.2).
 2. #29 primeiro chefe na arena gerada; recompensa na sala secreta (#30).
 3. #44: bloqueio de merge exige proteção de branch (GitHub Pro ou repo público) — decisão do dono.
 

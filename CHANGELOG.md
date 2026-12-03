@@ -66,6 +66,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   células livres da `NavGrid`; limite de 140 vivos com teto do crédito guardado (sem avalanche).
   Invulnerabilidade de 0,5 s com piscar após o jogador levar dano. Arena (`--screen=combat`) usa o
   diretor; `--director-time=S` começa no segundo S (90 testes).
+- Armas (#24): Pulso Genesys, Orbes Orbitais (orbes girando em elipse no chão, dano contínuo por
+  inimigo) e Raios Encadeados (acerta o mais próximo e salta entre inimigos, Line2D serrilhada com
+  textura). Cada arma tem 5 níveis (`WeaponLevel`, acumulativos via `WeaponDef.at_level`) e o
+  jogador carrega até 4 (`WeaponInventory`, executor por padrão). Linha de armas com ícone e nível no
+  HUD; sprites `orbit_orb`, `chain_bolt`, ícones e som `chain_zap` gerados no pipeline (existentes
+  inalterados, md5). `--weapons=pulse:3,orbit:2,chain:1` para vitrine/depuração.
 - Iluminação 2D em buffer único (`LightField` + `GlowLight`) no lugar de `PointLight2D`:
   arena vazia de 50 para 192 FPS na máquina de referência, mesmo visual.
 

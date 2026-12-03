@@ -11,6 +11,27 @@ extends Resource
 @export var pierce: int = 0                  ## inimigos atravessados além do primeiro
 @export var knockback: float = 120.0
 @export var icon: Texture2D
+## Texto curto da arma (cartas de melhoria e HUD).
+@export var description: String = ""
+
+## Padrão de ataque (Issue #24): projétil disparado, orbes em volta do jogador, raio que salta.
+enum Pattern { PROJECTILE, ORBIT, CHAIN }
+@export var pattern: Pattern = Pattern.PROJECTILE
+## Projéteis por disparo (em leque de `spread_deg`), orbes em volta ou alvos do raio.
+@export var count: int = 1
+@export var spread_deg: float = 14.0
+## Níveis 2..5 (cumulativos). Nível 1 = valores base.
+@export var levels: Array[WeaponLevel] = []
+
+@export_group("Órbita")
+@export var orbit_radius: float = 110.0
+@export var orbit_speed_deg: float = 170.0
+## Intervalo mínimo entre acertos do mesmo orbe no mesmo inimigo.
+@export var orbit_hit_interval: float = 0.45
+
+@export_group("Raio encadeado")
+## Distância (chão) de cada salto entre alvos; `range_px` é o alcance do primeiro.
+@export var chain_range: float = 260.0
 
 @export_group("Dano")
 @export var damage_type: Damage.Type = Damage.Type.ENERGY
@@ -44,7 +65,12 @@ func validate() -> PackedStringArray:
 		errs.append("%s: cooldown deve ser > 0" % id)
 	if range_px <= 0.0:
 		errs.append("%s: range_px deve ser > 0" % id)
-	if projectile_speed > 0.0 and not ProjectileVisuals.ALL.has(projectile_visual):
+	if count < 1:
+		errs.append("%s: count deve ser >= 1" % id)
+	for lv in levels:
+		if lv == null or lv.description == "":
+			errs.append("%s: nível sem descrição" % id)
+	if pattern == Pattern.PROJECTILE and projectile_speed > 0.0 and not ProjectileVisuals.ALL.has(projectile_visual):
 		errs.append("%s: visual de projétil desconhecido %s" % [id, projectile_visual])
 	if pierce < 0 or bounces < 0 or split_count < 0:
 		errs.append("%s: pierce/bounces/split_count devem ser >= 0" % id)
@@ -56,3 +82,27 @@ func validate() -> PackedStringArray:
 ## Dano por segundo nominal (sem crítico nem atravessar), útil para balanceamento.
 func dps() -> float:
 	return damage / cooldown
+
+
+func max_level() -> int:
+	return levels.size() + 1
+
+
+## Cópia com os valores do nível `lv` (1..max_level). Recursos compartilhados (ícone) não são copiados.
+func at_level(lv: int) -> WeaponDef:
+	var d := duplicate() as WeaponDef
+	for i in clampi(lv, 1, max_level()) - 1:
+		var l := levels[i]
+		d.damage += l.damage_add
+		d.cooldown *= l.cooldown_mult
+		d.count += l.count_add
+		d.pierce += l.pierce_add
+		d.range_px += l.range_add
+		d.orbit_radius *= l.area_mult
+		d.chain_range *= l.area_mult
+	return d
+
+
+## Descrição da melhoria que leva ao nível `lv` (2..max_level).
+func level_description(lv: int) -> String:
+	return levels[lv - 2].description if lv >= 2 and lv <= max_level() else description

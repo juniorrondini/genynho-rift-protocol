@@ -44,7 +44,15 @@
       "anchor": "center"
     },
     {
+      "path": "assets/ui/icon_chain.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/ui/icon_dash.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_orbit.png",
       "anchor": "center"
     },
     {
@@ -64,6 +72,10 @@
       "anchor": "center"
     },
     {
+      "path": "assets/effects/chain_bolt.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/effects/elite_aura.png",
       "anchor": "center"
     },
@@ -73,6 +85,10 @@
     },
     {
       "path": "assets/effects/level_up.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/effects/orbit_orb.png",
       "anchor": "center"
     },
     {
@@ -133,6 +149,9 @@
     }
   ],
   "audio": [
+    {
+      "path": "assets/audio/sfx/chain_zap.wav"
+    },
     {
       "path": "assets/audio/sfx/dash.wav"
     },

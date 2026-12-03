@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="WeaponDef" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/weapon_def.gd" id="1_s"]
+[ext_resource type="Script" path="res://scripts/defs/weapon_level.gd" id="2_l"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_chain.png" id="3_i"]
+
+[sub_resource type="Resource" id="lv2"]
+script = ExtResource("2_l")
+description = "+1 salto"
+count_add = 1
+
+[sub_resource type="Resource" id="lv3"]
+script = ExtResource("2_l")
+description = "+7 de dano"
+damage_add = 7.0
+
+[sub_resource type="Resource" id="lv4"]
+script = ExtResource("2_l")
+description = "Recarga 25% menor"
+cooldown_mult = 0.75
+
+[sub_resource type="Resource" id="lv5"]
+script = ExtResource("2_l")
+description = "+2 saltos e saltos 25% mais longos"
+count_add = 2
+area_mult = 1.25
+
+[resource]
+script = ExtResource("1_s")
+id = &"chain"
+name_key = "WEAPON_CHAIN"
+description = "Raio que salta entre inimigos próximos."
+damage = 15.0
+cooldown = 1.6
+projectile_speed = 0.0
+range_px = 460.0
+knockback = 60.0
+pattern = 2
+count = 3
+chain_range = 270.0
+icon = ExtResource("3_i")
+levels = Array[ExtResource("2_l")]([SubResource("lv2"), SubResource("lv3"), SubResource("lv4"), SubResource("lv5")])
