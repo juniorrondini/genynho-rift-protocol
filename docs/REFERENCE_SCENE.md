@@ -35,6 +35,8 @@ de qualidade** do jogo: todo asset novo deve parecer pertencer a esta cena.
 | Câmera no canto oeste (sem vazio) | `docs/screenshots/camera_corner_left.png` |
 | Oclusão nos 4 lados da árvore + 3 objetos num tile | `docs/screenshots/occlusion_tree_4_sides.png` (cena `scenes/reference/occlusion_scene.tscn`) |
 | Genynho × mascote original | `docs/art/genynho_comparison.png` |
+| Prancha de turnaround e expressões | `docs/art/genynho_concept_sheet.png` |
+| Terreno 32×32 sem emendas (visão geral, 1×, 2×) | `docs/screenshots/terrain_32x32_{overview,1x,2x_crop}.png` |
 
 Inspeção contra `ART_DIRECTION.md`: projeção 2:1, luz superior-esquerda consistente entre
 personagem, objetos e terreno; contorno tingido `#14131F`; paleta do bioma (verde-azulado,
