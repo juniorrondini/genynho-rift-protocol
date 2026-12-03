@@ -45,7 +45,8 @@ func footprint_px(prop_name: String) -> float:
 	return float(_frames[prop_name]["footprint"]) * Iso.PX_PER_UNIT
 
 
-func make(prop_name: String, lights_enabled: bool = true) -> Node2D:
+## `solid` falso: sem corpo de colisão (floresta funda, que o jogador nunca alcança).
+func make(prop_name: String, lights_enabled: bool = true, solid: bool = true) -> Node2D:
 	var fr: Dictionary = _frames[prop_name]
 	var root := Node2D.new()
 	root.name = prop_name
@@ -58,7 +59,7 @@ func make(prop_name: String, lights_enabled: bool = true) -> Node2D:
 	spr.offset = -Vector2(fr["anchorX"], fr["anchorY"])
 	root.add_child(spr)
 	# colisão: elipse no footprint (troncos/rochas bloqueiam, arbustos e fungos não)
-	if not (prop_name.begins_with("bush") or prop_name.begins_with("mushrooms")):
+	if solid and not (prop_name.begins_with("bush") or prop_name.begins_with("mushrooms")):
 		var body := StaticBody2D.new()
 		body.collision_layer = 1
 		var poly := CollisionPolygon2D.new()

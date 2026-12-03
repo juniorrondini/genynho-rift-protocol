@@ -12,6 +12,7 @@ const SCREENS := {
 	&"bench": "res://scenes/bench/projectile_bench.tscn",
 	&"projectiles": "res://scenes/sandbox/projectile_showcase.tscn",
 	&"ai": "res://scenes/sandbox/ai_showcase.tscn",
+	&"run": "res://scenes/world/run_world.tscn",
 }
 
 @export var container: Node
