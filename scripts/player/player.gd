@@ -10,9 +10,16 @@ signal dashed
 @export var dash_distance: float = 180.0
 @export var dash_duration: float = 0.18
 @export var dash_cooldown: float = 1.2
+## Definição de personagem; vazio = GameState.character.
+@export var definition: CharacterDef
 
 var facing: String = "s"
-var invulnerable: bool = false
+## Invulnerabilidade (dash, i-frames): espelhada no HealthComponent.
+var invulnerable: bool = false:
+	set(v):
+		invulnerable = v
+		if health != null:
+			health.invulnerable = v
 var _dash_time_left: float = 0.0
 var _dash_cooldown_left: float = 0.0
 var _dash_velocity: Vector2 = Vector2.ZERO
@@ -22,10 +29,15 @@ var _dash_requested: bool = false
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var shadow: Sprite2D = $Shadow
+@onready var health: HealthComponent = $Health
+@onready var hurtbox: HurtboxComponent = $Hurtbox
 
 
 func _ready() -> void:
+	_apply_definition()
 	($Collision as CollisionPolygon2D).polygon = Iso.ground_ellipse(32.0)
+	health.damaged.connect(_on_damaged)
+	health.died.connect(_on_died)
 	# brilho azul do propulsor de flutuação, iluminando o chão sob o Genynho
 	var glow := PointLight2D.new()
 	glow.texture = PropLibrary.make_light_texture()
@@ -59,6 +71,33 @@ func _physics_process(delta: float) -> void:
 		_dash_requested = false
 	move_and_slide()
 	_update_animation()
+
+
+func _apply_definition() -> void:
+	var def := definition if definition != null else GameState.character
+	if def == null:
+		return
+	move_speed = def.move_speed
+	dash_distance = def.dash_distance
+	dash_cooldown = def.dash_cooldown
+	health.max_health = def.max_health
+	health.revive()
+	if def.sprite_frames != null:
+		sprite.sprite_frames = def.sprite_frames
+		sprite.offset = def.sprite_offset
+
+
+func _on_damaged(amount: float, _source: Node) -> void:
+	EventBus.player_damaged.emit(amount, health.health, health.max_health)
+	if not health.is_dead():
+		play_action("hurt")
+
+
+func _on_died(_source: Node) -> void:
+	set_physics_process(false)
+	velocity = Vector2.ZERO
+	_play("death", true)
+	EventBus.player_died.emit()
 
 
 ## Pede um dash no próximo passo de física (entrada, IA, tutorial ou replay).

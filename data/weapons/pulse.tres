@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/weapon_def.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_pulse.png" id="2_i"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"pulse"
+name_key = "WEAPON_PULSE"
+damage = 12.0
+cooldown = 0.55
+projectile_speed = 760.0
+range_px = 560.0
+pierce = 0
+knockback = 140.0
+icon = ExtResource("2_i")

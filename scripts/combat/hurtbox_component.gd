@@ -1,0 +1,70 @@
+class_name HurtboxComponent
+extends Area2D
+## Área que recebe dano. Detecta HitboxComponent da equipe oposta e aplica o dano no
+## HealthComponent ligado. Dano contínuo respeita `repeat_interval` por hitbox.
+
+signal hurt(amount: float, hitbox: HitboxComponent)
+
+@export var team: HitboxComponent.Team = HitboxComponent.Team.PLAYER:
+	set(v):
+		team = v
+		_apply_layers()
+@export var health: HealthComponent
+
+var _cooldowns: Dictionary = {}  # instance_id da hitbox -> segundos restantes
+var _overlapping: Array[HitboxComponent] = []
+
+
+func _ready() -> void:
+	monitoring = true
+	monitorable = true
+	_apply_layers()
+	area_entered.connect(_on_area_entered)
+	area_exited.connect(_on_area_exited)
+
+
+func _apply_layers() -> void:
+	collision_layer = 0
+	collision_mask = 0
+	var mine := HitboxComponent.LAYER_PLAYER_HURTBOX if team == HitboxComponent.Team.PLAYER \
+		else HitboxComponent.LAYER_ENEMY_HURTBOX
+	var enemy_hitbox := HitboxComponent.LAYER_ENEMY_HITBOX if team == HitboxComponent.Team.PLAYER \
+		else HitboxComponent.LAYER_PLAYER_HITBOX
+	set_collision_layer_value(mine, true)
+	set_collision_mask_value(enemy_hitbox, true)
+
+
+func _on_area_entered(area: Area2D) -> void:
+	var hb := area as HitboxComponent
+	if hb == null or hb.team == team:
+		return
+	_overlapping.append(hb)
+	_try_hit(hb)
+
+
+func _on_area_exited(area: Area2D) -> void:
+	var hb := area as HitboxComponent
+	if hb != null:
+		_overlapping.erase(hb)
+
+
+func _physics_process(delta: float) -> void:
+	for key in _cooldowns.keys():
+		_cooldowns[key] -= delta
+		if _cooldowns[key] <= 0.0:
+			_cooldowns.erase(key)
+	for hb in _overlapping.duplicate():
+		if not is_instance_valid(hb):
+			_overlapping.erase(hb)
+		elif not _cooldowns.has(hb.get_instance_id()):
+			_try_hit(hb)
+
+
+func _try_hit(hb: HitboxComponent) -> void:
+	if health == null or _cooldowns.has(hb.get_instance_id()):
+		return
+	var applied := health.take_damage(hb.damage, hb.source if hb.source != null else hb)
+	_cooldowns[hb.get_instance_id()] = hb.repeat_interval
+	if applied > 0.0:
+		hurt.emit(applied, hb)
+		hb.notify_hit(self)
