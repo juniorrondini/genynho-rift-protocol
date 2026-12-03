@@ -70,6 +70,26 @@ Feedback (`CombatFeedback`, só apresentação, guiado pelo EventBus): números 
 Camadas de física: 1 world, 2 player, 3 enemies, 4 pickups, 5 player_hitbox, 6 enemy_hitbox,
 7 player_hurtbox, 8 enemy_hurtbox (a equipe configura camada/máscara automaticamente).
 
+### IA dos inimigos (Issue #18, Skill `isometric-pathfinding`)
+
+- `Enemy` é uma máquina de estados: IDLE → CHASE → WINDUP (telegraph) → ATTACK → RECOVER, com
+  STUNNED ao ser atingido e DEAD. Arquétipos por `EnemyDef.archetype`: perseguidor (bote curto),
+  tanque (investida em linha, `super_armor`, `frontal_resist` via `HurtboxComponent.damage_scale`) e
+  à distância (mantém `keep_min..keep_max`, circula, dispara `ranged_weapon`).
+- `NavGrid` (`scripts/ai/`): células livres do TileMapLayer jogável; obstáculos por
+  `bake_obstacles` (consulta de forma contra os corpos estáticos dos props, após um tick de física).
+  Mundo ↔ célula por transformação afim derivada do TileMapLayer.
+- `FlowField`: Dijkstra 10/14 em fila de baldes a partir da célula do jogador; diagonais nunca
+  cortam quinas; ponto de mira por célula (string-pulling) em cache. Recalcula só quando o jogador
+  troca de célula (no máx. a cada 0,1 s). Custo independe do número de inimigos.
+- `NavGrid.astar()` (AStarGrid2D, mesma regra de quinas): caminhos individuais para elites
+  (`EnemyDef.individual_path`).
+- `Horde`: sem física de corpo para a horda (movimento cinemático restrito às células livres),
+  separação num passe sobre arrays compactos (hash espacial, máx. 8 vizinhos, escalonada) e
+  decisão escalonada (perto: a cada 2 ticks; longe: a cada 4).
+- `Telegraph`: sprite no chão (z −10) com shader `#FF3B6B` cujo preenchimento cresce até o
+  impacto; também desenhado no buffer do LightField (emite luz própria).
+
 ## Definições (Resources em `scripts/defs/`, dados em `data/`)
 
 `CharacterDef`, `WeaponDef`, `EnemyDef`, `UpgradeDef`, `TalentDef` — cada uma com `validate()`
@@ -98,10 +118,9 @@ Medições e método: `docs/PERFORMANCE.md` (benchmark `--screen=bench`).
   redesenha o que ilumina. Fontes de luz são `GlowLight`.
 - Projéteis orientados a dados com grade espacial e MultiMesh (1000 ativos: 1% low ≥ 84 FPS).
 - Pooling de XP e números de dano.
-- IA escalonada (inimigos distantes atualizam a cada N frames); flow field compartilhado para hordas.
-- Colisão inimigo-inimigo por separação em grid espacial (sem física rígida para hordas).
+- Horda (#18): flow field compartilhado, separação em lote sobre arrays, decisão escalonada, sem
+  física de corpo (200 inimigos: ~105 FPS médio, 1% low 56–58).
 - Atlas por conjunto de sprites; `VisibleOnScreenNotifier2D`/culling de decoração.
-- Benchmarks de horda (50/100/200 inimigos) entram no `docs/PERFORMANCE.md` com a #18.
 
 ## Save
 

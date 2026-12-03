@@ -39,5 +39,6 @@ pode ser usada para gerar variações de textura pintada que alimentam o mesmo p
 | #9/#12 | Oclusão | `depth-sorting-occlusion`, `isometric-object-sprites` | `occlusion_scene.tscn`: Genynho nos 4 lados da árvore e 3 objetos num tile, screenshot inspecionado |
 | #7 | Idempotência | `asset-pipeline-automation` | `build_assets.py --skip-render` 2× ⇒ hashes de `assets/` e `data/` idênticos; validação 1123 referências, 0 erros |
 | #17 | Desempenho | `canvas-performance-optimization` | Medido antes (benchmark na arena real, 3 execuções); causa achada por decomposição (luzes 2D, Area2D por projétil, horda); correções: buffer único de luz, projéteis em arrays + grade espacial + MultiMesh (sem alocação por disparo, culling pela caixa dos ativos); medido depois: 1000 projéteis com 1% low ≥ 84 FPS (`docs/PERFORMANCE.md`) |
+| #18 | IA e navegação da horda | `isometric-pathfinding`, `isometric-grid-math`, `canvas-performance-optimization` | Vizinhança de 8 com regra de quinas (diagonal só se as duas ortogonais estão livres), custos 10/14, caminho em células livres; A* (AStarGrid2D) com a mesma regra e mesmo custo do campo de fluxo (teste); conversão mundo↔célula conferida contra o TileMapLayer em 3000 pontos; inimigos contornam parede em teste; benchmark de 200 inimigos antes/depois em `docs/PERFORMANCE.md` |
 
 *(atualizado a cada Issue concluída)*
