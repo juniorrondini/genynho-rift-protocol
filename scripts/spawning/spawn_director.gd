@@ -23,6 +23,9 @@ const MAX_GROUPS_PER_TICK: int = 3
 const VIEW_MARGIN: float = 90.0
 const MAX_SPAWN_DISTANCE: float = 1500.0
 const POINT_TRIES: int = 48
+## Custo máximo de caminho (FlowField: 10 por passo reto) até o jogador: em mapas com corredores a
+## distância em linha reta engana, e o inimigo levaria muito tempo para chegar.
+const MAX_PATH_COST: int = 180
 
 var table: WaveTable
 var rng := RandomNumberGenerator.new()
@@ -153,7 +156,9 @@ func _materialize(defs: Array[EnemyDef], elite: bool, spread: float) -> int:
 		return 0
 	if _cells.is_empty():
 		_cells = walkable_cells(nav)
-	var anchor := pick_point(nav, _cells, rng, view_rect(), player.global_position)
+	var horde := get_tree().get_first_node_in_group(Horde.GROUP) as Horde
+	var flow: FlowField = horde.flow if horde != null else null
+	var anchor := pick_point(nav, _cells, rng, view_rect(), player.global_position, flow)
 	if not anchor.is_finite():
 		return 0
 	var n := 0
@@ -187,18 +192,23 @@ static func walkable_cells(g: NavGrid) -> Array[Vector2i]:
 	return out
 
 
-## Célula livre fora de `view` (+ VIEW_MARGIN) e a no máximo MAX_SPAWN_DISTANCE (chão) de `center`.
-## Sorteia; se nada servir, a mais próxima de `center` que esteja fora da tela. INF se não houver.
-static func pick_point(g: NavGrid, cells: Array[Vector2i], r: RandomNumberGenerator, view: Rect2, center: Vector2) -> Vector2:
+## Célula livre fora de `view` (+ VIEW_MARGIN), a no máximo MAX_SPAWN_DISTANCE (chão) de `center` e,
+## com `flow`, a no máximo MAX_PATH_COST de caminho. Sorteia; se nada servir, a de menor caminho (ou
+## distância) que esteja fora da tela. INF se não houver.
+static func pick_point(g: NavGrid, cells: Array[Vector2i], r: RandomNumberGenerator, view: Rect2, center: Vector2, flow: FlowField = null) -> Vector2:
 	if cells.is_empty():
 		return Vector2.INF
 	var hidden := view.grow(VIEW_MARGIN)
 	var max2 := MAX_SPAWN_DISTANCE * MAX_SPAWN_DISTANCE
 	for i in POINT_TRIES:
-		var p := g.center_of(cells[r.randi() % cells.size()])
+		var c := cells[r.randi() % cells.size()]
+		var p := g.center_of(c)
 		var d := p - center
-		if not hidden.has_point(p) and Vector2(d.x, d.y * 2.0).length_squared() <= max2:
-			return p
+		if hidden.has_point(p) or Vector2(d.x, d.y * 2.0).length_squared() > max2:
+			continue
+		if flow != null and flow.distance(c) > MAX_PATH_COST:
+			continue
+		return p
 	var best := Vector2.INF
 	var best_d := INF
 	for c in cells:
@@ -206,7 +216,7 @@ static func pick_point(g: NavGrid, cells: Array[Vector2i], r: RandomNumberGenera
 		if hidden.has_point(p):
 			continue
 		var d := p - center
-		var dd := Vector2(d.x, d.y * 2.0).length_squared()
+		var dd := float(flow.distance(c)) if flow != null else Vector2(d.x, d.y * 2.0).length_squared()
 		if dd < best_d:
 			best_d = dd
 			best = p
