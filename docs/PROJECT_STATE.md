@@ -36,7 +36,7 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 ## Concluído
 
 - #1 Infraestrutura · #2 Skills (auditadas, validadas) · #3 GDD · #44 Runner de testes + CI
-- Fase 1 (PR da branch `feat/7-genynho-art-pipeline`):
+- Fase 1 (PR #52, merge em `main`):
   - #4 Direção de arte travada e validada na cena de referência
   - #5/#6 Genynho de **corpo inteiro** (decisão do usuário em 2026-12-03, referência de corpo do
     mascote): 9 animações × 8 direções, retrato, turnaround, prancha de expressões
@@ -44,20 +44,18 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
   - #9 Isometria + Y-sort (cena de oclusão) · #10 Movimento + CameraRig (zoom, look-ahead, limites)
   - #11 Terreno: terra, pedra, musgo, corrupção, transições Wang · #12 17 props
   - #13 Cena de referência (`docs/REFERENCE_SCENE.md`)
+- #8 Arquitetura orientada a dados e eventos (autoloads, Resources, componentes, SceneRouter)
 
-## Em andamento (branches empilhadas, worktree `D:\GAME BONITO\wt-8`)
+## Em andamento (worktree `D:\GAME BONITO\wt-8`)
 
-- `feat/8-architecture` (#8): autoloads GameState/Settings/SaveService, Resources de definição,
-  componentes Health/Hitbox/Hurtbox, cena Main + SceneRouter. Commit `2664682`, 31 testes.
-- `feat/16-combat` (sobre a #8): pipeline de dano, projétil Pulso com pool, inimigo base,
-  feedback (números, hit stop, screen shake), arena de combate. Commit `60d456b`, 41 testes.
-  Falta: playtest visual com o Genynho novo, benchmark de 1000 projéteis (#17).
-- Ordem de merge: este PR (#7 e cia.) → #8 → #16 (rebase `--onto main` após cada squash).
+- `feat/16-combat` (#16, empilhada sobre a #8): pipeline de dano, projétil Pulso com pool,
+  inimigo base, feedback (números, hit stop, screen shake), arena de combate. 41 testes.
+  Falta: rebase sobre `main` após o merge da #8 e playtest visual com o Genynho novo.
 
 ## Próximos passos
 
-1. Merge deste PR; rebase de `feat/8-architecture` e `feat/16-combat`.
-2. #17 benchmark e projéteis inimigos · #18 IA por estados + separação de horda · #21 XP.
+1. Merge da #8; rebase e PR da `feat/16-combat`.
+2. #17 benchmark de 1000 projéteis e projéteis inimigos · #18 IA por estados + separação de horda · #21 XP.
 3. #14 Geração procedural do mapa (substitui a montagem fixa da cena de referência).
 
 ## Pendências do ambiente

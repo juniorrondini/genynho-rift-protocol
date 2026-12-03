@@ -15,3 +15,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   (look-ahead, zoom limitado, sem mostrar fora do mapa), HUD estilizado.
 - Cena de referência visual (`docs/REFERENCE_SCENE.md`) e cena de validação de oclusão.
 - Testes: isometria, autotiling, assets, movimento, câmera (18 testes).
+- Arquitetura (#8): autoloads `GameState`, `Settings` (ConfigFile, aplicado na hora) e `SaveService`
+  (JSON versionado, escrita atômica com `.bak`, migração v0→v1, crédito de run idempotente);
+  Resources de definição (personagem, arma, inimigo, upgrade, talento) com `validate()`;
+  componentes `HealthComponent`/`HitboxComponent`/`HurtboxComponent`; cena Main + `SceneRouter`
+  com fade; camadas de física nomeadas; barramentos de áudio Music/SFX (31 testes).
