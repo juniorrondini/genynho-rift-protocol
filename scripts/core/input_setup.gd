@@ -1,0 +1,56 @@
+extends Node
+## Autoload `InputSetup`: registra as ações de entrada padrão (teclado, mouse e controle).
+## Em código para permitir remapeamento e persistência nas configurações (Issue #40/#41).
+
+const KEYS := {
+	"move_left": [KEY_A, KEY_LEFT],
+	"move_right": [KEY_D, KEY_RIGHT],
+	"move_up": [KEY_W, KEY_UP],
+	"move_down": [KEY_S, KEY_DOWN],
+	"dash": [KEY_SPACE],
+	"ability": [KEY_E],
+	"pause": [KEY_ESCAPE],
+}
+const JOY_AXES := {
+	"move_left": [JOY_AXIS_LEFT_X, -1.0],
+	"move_right": [JOY_AXIS_LEFT_X, 1.0],
+	"move_up": [JOY_AXIS_LEFT_Y, -1.0],
+	"move_down": [JOY_AXIS_LEFT_Y, 1.0],
+}
+const JOY_BUTTONS := {
+	"dash": JOY_BUTTON_A,
+	"ability": JOY_BUTTON_X,
+	"pause": JOY_BUTTON_START,
+}
+
+
+func _enter_tree() -> void:
+	register_defaults()
+
+
+static func register_defaults() -> void:
+	for action: String in KEYS:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action, 0.2)
+		for key: int in KEYS[action]:
+			var ev := InputEventKey.new()
+			ev.physical_keycode = key
+			InputMap.action_add_event(action, ev)
+	for action: String in JOY_AXES:
+		var ev := InputEventJoypadMotion.new()
+		ev.axis = JOY_AXES[action][0]
+		ev.axis_value = JOY_AXES[action][1]
+		InputMap.action_add_event(action, ev)
+	for action: String in JOY_BUTTONS:
+		var ev := InputEventJoypadButton.new()
+		ev.button_index = JOY_BUTTONS[action]
+		InputMap.action_add_event(action, ev)
+	if not InputMap.has_action("attack"):
+		InputMap.add_action("attack")
+		var mb := InputEventMouseButton.new()
+		mb.button_index = MOUSE_BUTTON_LEFT
+		InputMap.action_add_event("attack", mb)
+		var rt := InputEventJoypadMotion.new()
+		rt.axis = JOY_AXIS_TRIGGER_RIGHT
+		rt.axis_value = 1.0
+		InputMap.action_add_event("attack", rt)
