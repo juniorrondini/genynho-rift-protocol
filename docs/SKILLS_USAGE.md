@@ -25,7 +25,7 @@ pode ser usada para gerar variações de textura pintada que alimentam o mesmo p
 
 | Issue | Tarefa | Skills aplicadas | Verificação executada |
 |---|---|---|---|
-| #2 | Instalação e validação | `using-isometric-skills` | `validate_skills.py` → ver resultado abaixo |
+| #2 | Instalação e validação | `using-isometric-skills` | `python -I -X utf8 scripts/validate_skills.py` → **21 skills, 0 erros** (exit 0). No Windows é preciso `-X utf8` (console cp1252 quebra no emoji final). Cópia instalada idêntica à origem (`diff -rq`). |
 | #4 | Direção de arte | `isometric-art-direction` | `docs/ART_DIRECTION.md` completo; 3 assets de teste pendentes em #13 |
 
 *(atualizado a cada Issue concluída)*
