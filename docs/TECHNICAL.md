@@ -90,6 +90,18 @@ Camadas de física: 1 world, 2 player, 3 enemies, 4 pickups, 5 player_hitbox, 6 
 - `Telegraph`: sprite no chão (z −10) com shader `#FF3B6B` cujo preenchimento cresce até o
   impacto; também desenhado no buffer do LightField (emite luz própria).
 
+### XP e coleta (Issue #21)
+
+- `XpGemField` (`scripts/pickups/`): fragmentos em arrays compactos (POPPING → IDLE → ATTRACTED),
+  desenhados por um MultiMesh com shader de grade (coluna = quadro, linha = tamanho/dourado).
+  Abate (`EventBus.enemy_killed`) solta um fragmento com o XP do inimigo.
+- Atração: dentro de `Player.pickup_radius` (distância no chão, `y × 2`) o fragmento recua e
+  persegue com aceleração limitada (`move_toward` da velocidade: sem órbita); coleta a 30 px.
+- Fusão a cada 0,5 s quando há ≥ 40 no chão (células de 40 px somam o valor); acima de 600, o novo
+  valor vai para o vizinho parado mais próximo. O total de XP nunca se perde (testado).
+- `XpCurve` (`data/progression/xp_curve.tres`): `round(base + growth·(nível−1)^expoente)`.
+  `GameState.add_xp` sobe vários níveis de uma vez e emite `level_up` por nível e `xp_changed`.
+
 ## Definições (Resources em `scripts/defs/`, dados em `data/`)
 
 `CharacterDef`, `WeaponDef`, `EnemyDef`, `UpgradeDef`, `TalentDef` — cada uma com `validate()`

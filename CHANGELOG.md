@@ -41,6 +41,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   compartilhado em grade (contorna obstáculos, sem cortar quinas) e A* para elites; separação da
   horda em grade espacial, sem física de corpo; vitrine `--screen=ai`. 200 inimigos: ~105 FPS
   médio na máquina de referência (69 testes).
+- XP e coleta (#21): cada abate solta um fragmento de XP (ciano `#46E6FF`, 3 tamanhos por valor e
+  dourado raro) que salta do corpo; no raio de coleta do jogador ele recua e acelera até ele, sem
+  órbita. Fragmentos orientados a dados num único MultiMesh, com fusão dos que estão parados e
+  limite de 600 sem perder XP. Curva de nível em `data/progression/xp_curve.tres`; barra e nível no
+  HUD; anel e som de level up; tom do som de coleta sobe em sequência. 500 fragmentos no chão:
+  1% low ≥ 80 FPS (80 testes).
 - Iluminação 2D em buffer único (`LightField` + `GlowLight`) no lugar de `PointLight2D`:
   arena vazia de 50 para 192 FPS na máquina de referência, mesmo visual.
 
