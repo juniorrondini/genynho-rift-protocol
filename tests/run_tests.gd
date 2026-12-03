@@ -25,7 +25,7 @@ func _run_all() -> void:
 	var files := DirAccess.get_files_at(TEST_DIR)
 	var scripts: Array[String] = []
 	for f in files:
-		if f.begins_with("test_") and f.ends_with(".gd"):
+		if f.begins_with("test_") and f.ends_with(".gd") and _selected(f):
 			scripts.append(TEST_DIR.path_join(f))
 	scripts.sort()
 	for path in scripts:
@@ -35,6 +35,14 @@ func _run_all() -> void:
 	for f in _failures:
 		printerr("  FALHA: " + f)
 	quit(1 if _failures.size() > 0 else 0)
+
+
+## `-- --only=test_x` roda só os arquivos cujo nome contém o filtro (depuração local).
+func _selected(file: String) -> bool:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--only="):
+			return file.contains(arg.trim_prefix("--only="))
+	return true
 
 
 func _run_script(path: String) -> void:
@@ -58,6 +66,8 @@ func _run_script(path: String) -> void:
 		var ctx := TestContext.new()
 		if inst.has_method("set_context"):
 			inst.call("set_context", ctx)
+		if OS.get_cmdline_user_args().has("--trace"):   # mostra o teste que travar
+			print("  ..   %s::%s" % [path.get_file(), name])
 		await inst.call(name)  # testes podem ser corrotinas (await de frames de física)
 		if ctx.errors.is_empty():
 			_passed += 1
