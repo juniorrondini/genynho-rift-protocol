@@ -45,6 +45,7 @@ var _center: Array[Vector2i] = []
 var _spawn_id: int = -1
 var _boss_id: int = -1
 var _occupied: Dictionary = {}   # célula grossa -> posições (em células, float) dos objetos
+var _object_cells: Dictionary = {}   # célula -> true (um objeto por célula)
 
 
 func _init(p: MapGenParams = null) -> void:
@@ -101,6 +102,7 @@ func generate(map_seed: int) -> MapData:
 	_leaves.clear()
 	_edges.clear()
 	_occupied.clear()
+	_object_cells.clear()
 	var inner := _w - 2 * params.pad
 	_bsp(Rect2i(params.pad, params.pad, inner, inner), 0)
 	_build_graph()
@@ -490,6 +492,8 @@ func _keep_connected() -> void:
 	for o in _m.objects:
 		if _m.walkable[int(o["cell"][1]) * _w + int(o["cell"][0])] == 1:
 			kept.append(o)
+		else:
+			_object_cells.erase(Vector2i(int(o["cell"][0]), int(o["cell"][1])))
 	_m.objects = kept
 
 
@@ -615,6 +619,9 @@ func _free(pos: Vector2, spacing: float) -> bool:
 
 
 func _add_object(name: String, cell: Vector2i, offset: Vector2, solid: bool = true) -> void:
+	if _object_cells.has(cell):
+		return   # templates vizinhos podem se sobrepor: um objeto por célula
+	_object_cells[cell] = true
 	var blocks := solid and not (name.begins_with("bush") or name.begins_with("mushrooms"))
 	_m.objects.append({"name": name, "cell": [cell.x, cell.y], "offset": [snappedf(offset.x, 0.1), snappedf(offset.y, 0.1)], "solid": blocks})
 

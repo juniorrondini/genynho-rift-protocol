@@ -47,6 +47,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   limite de 600 sem perder XP. Curva de nível em `data/progression/xp_curve.tres`; barra e nível no
   HUD; anel e som de level up; tom do som de coleta sobe em sequência. 500 fragmentos no chão:
   1% low ≥ 80 FPS (80 testes).
+- Validação de mapas (#15): `MapValidator` (alcance de zonas e arena, ilhas, raio livre do spawn,
+  espaço para a horda, objetos sobrepostos) e lote de 500 seeds no CI com relatório por seed;
+  `tools/sim/map_batch.gd`.
 - Mapa procedural por seed (#14): `MapGenerator` (BSP, grafo de zonas com árvore geradora + laços,
   templates curados em `data/maps/templates/`, corredores por passeio aleatório, autômato celular
   nas bordas, ruído no terreno e na decoração) gera um `MapData` em JSON versionado (camadas
@@ -67,6 +70,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   arena vazia de 50 para 192 FPS na máquina de referência, mesmo visual.
 
 ### Corrigido
+- Templates vizinhos que se sobrepunham podiam pôr dois objetos na mesma célula (6 em 500 seeds);
+  agora há um objeto por célula.
 - Inimigos surgiam longe pelo caminho em mapas com corredores (perto em linha reta, mas atrás da
   floresta) e demoravam a chegar: o ponto de surgimento agora respeita o custo de caminho do campo
   de fluxo.
