@@ -26,6 +26,7 @@ static func new_profile() -> Dictionary:
 		"unlocked_characters": ["genynho"],
 		"processed_runs": [],         # run_id já creditados (recompensa aplicada uma vez)
 		"stats": {"runs": 0, "best_time": 0.0, "kills": 0},
+		"unlocks": {},                 # id -> quantidade (ex.: stability_core, recompensa de chefe #29)
 	}
 
 

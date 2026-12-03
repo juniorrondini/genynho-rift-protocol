@@ -65,6 +65,7 @@ def _enemy_step(name: str):
 step_slime = _enemy_step("slime")
 step_beetle = _enemy_step("beetle")
 step_drone = _enemy_step("drone")
+step_guardian = _enemy_step("guardian")
 
 
 def step_portrait(render: bool) -> None:
@@ -111,7 +112,7 @@ def write_manifest() -> None:
     print(f"manifesto: {len(atlases)} atlas, {len(sprites)} sprites, {len(audio)} sons")
 
 
-STEPS = {"genynho": step_genynho, "slime": step_slime, "beetle": step_beetle, "drone": step_drone, "portrait": step_portrait, "props": step_props,
+STEPS = {"genynho": step_genynho, "slime": step_slime, "beetle": step_beetle, "drone": step_drone, "guardian": step_guardian, "portrait": step_portrait, "props": step_props,
          "terrain": step_terrain, "ui": step_ui, "vfx": step_vfx, "sfx": step_sfx}
 
 

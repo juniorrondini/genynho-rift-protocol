@@ -84,7 +84,7 @@ func test_run_state_is_isolated_and_cleared() -> void:
 	_restore_save()
 
 
-func test_clock_and_survival_victory() -> void:
+func test_clock_does_not_end_run() -> void:
 	_isolate_save()
 	GameState.start_run(41)
 	GameState._process(5.0)
@@ -92,9 +92,9 @@ func test_clock_and_survival_victory() -> void:
 	GameState.run_clock = true
 	GameState._process(5.0)
 	t.near(GameState.run.time, 5.0, 0.001, "relógio da run")
-	GameState.run.time = GameState.SURVIVAL_VICTORY_TIME - 0.5
+	GameState.run.time = GameState.BOSS_TIME + 300.0
 	GameState._process(1.0)
-	t.check(GameState.run.finished and GameState.run.victory, "sobreviver até o tempo-alvo é vitória")
+	t.check(not GameState.run.finished, "o tempo sozinho não encerra a run: a vitória vem do chefe (#29)")
 	_restore_save()
 
 

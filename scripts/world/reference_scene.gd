@@ -280,6 +280,12 @@ func _start_director() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--director-time="):
 			director.fast_forward(float(arg.get_slice("=", 1)))
+	if OS.get_cmdline_user_args().has("--boss"):   # luta com o chefe na arena de combate (#29)
+		var arena := BossArena.new()
+		arena.name = "BossArena"
+		add_child(arena)
+		arena.setup(player.global_position + Vector2(0, -150), 620.0, world, player, director)
+		arena.lock()
 
 
 ## Surge num anel ao redor do jogador, fora da tela próxima, sobre chão jogável.

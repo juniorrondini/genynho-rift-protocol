@@ -196,13 +196,39 @@ para grupos caros):
 - `GameState.start_run(seed)` cria um `RunState` novo: nada passa de uma run para outra. O
   `run_id` é único (tempo + seed + aleatório). `run_clock` liga o relógio nas cenas de run;
   `_process` é pausável.
-- Fim da run: `EventBus.player_died` chama `end_run(false)`; sobreviver até
-  `SURVIVAL_VICTORY_TIME` (12:00, provisório até o #29) chama `end_run(true)`. `end_run` copia as
+- Fim da run: `EventBus.player_died` chama `end_run(false)`; derrotar o chefe chama `end_run(true)`
+  (o relógio não encerra a run; o Rift abre em `BOSS_TIME`, 10:00). `end_run` copia as
   armas e melhorias do jogador, calcula os fragmentos e os credita uma vez por `run_id`
   (`SaveService.credit_run`).
 - Fragmentos: 1 a cada 10 abates, 5 por elite, 2 por minuto; vitória 100%, derrota 60% (`DEFEAT_KEEP`).
 - `RunEndScreen` (`attach` na run e na arena): mostra `RunState.summary()`, pausa e oferece
   "Nova run" (`RunWorld.next_seed = -1`) e "Repetir seed"; `GameState.clear_run()` ao sair.
+
+### Chefes (Issues #28/#29)
+
+- Dados: `BossDef` (vida, contato, velocidade, sprites, fases, recompensa) → `BossPhase` (limiar de
+  vida, padrões, multiplicadores de velocidade/dano sofrido/recuperação) → `BossPattern` (`kind`,
+  peso, `windup` ≥ 0,3 s, `active`, `recover`, `cooldown`, dano, raio/comprimento/largura/ângulo,
+  alcance mínimo/máximo, `chain_to` para combos). `data/bosses/guardian.tres`, gerado por
+  `tools/data/make_guardian.py` (números de balanceamento num lugar só).
+- `BossController` (CharacterBody2D, grupos `enemies` e `boss`): INTRO → IDLE → WINDUP → ACTIVE →
+  RECOVER, TRANSITION (invulnerável) ao cruzar um limiar, DEAD. Escolha: combo enfileirado, senão
+  filtro por recarga, alcance e sem repetir o último, sorteio por peso. Ganchos `_on_windup`,
+  `_on_active`, `_on_active_tick`, `_on_end`, `_on_cancel`, `_on_phase` implementados por
+  `GuardianBoss`. Sinais: `EventBus.boss_spawned`, `boss_health_changed`, `boss_phase_changed`,
+  `boss_defeated`.
+- `BossArena`: DORMANT → OPEN (`rift_opened`, portal) → FIGHT (barreira de 48 segmentos, horda
+  removida, diretor parado) → DONE (`GameState.register_boss_defeat`, vitória após 2,2 s). Fase
+  final: área segura encolhe a 0,6 R em 22 s, 7 de dano a cada 0,5 s fora dela.
+- Recompensa: `RunState.boss_bonus` (sorteio entre `reward_fragments_min/max`) somado aos
+  fragmentos; `reward_unlock` gravado em `profile["unlocks"]` uma vez por run.
+- Flags: `--boss` (teleporta e trava a arena), `--boss-time=S`.
+- Playtest: `godot --headless --fixed-fps 60 -s res://tools/sim/boss_sim.gd -- --build=media --seed=N`
+  imprime `BOSS_SIM {json}` com resultado, tempo, vida e dano por origem. Na run real:
+  `--screen=run --boss --boss-bot` acopla o mesmo bot (captura de evidência).
+- Sprites: atlas do Guardião 8192² (664 quadros) importado como VRAM comprimido (S3TC, 64 MB em
+  vez de 256 MB sem compressão; `guardian_atlas.png.import`, `compress/mode=2`), o resto segue
+  sem perda. Luz de preenchimento própria no corpo para a armadura ler no ambiente noturno.
 
 ## Definições (Resources em `scripts/defs/`, dados em `data/`)
 

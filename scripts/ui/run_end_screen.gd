@@ -104,7 +104,7 @@ func _build(s: Dictionary) -> void:
 	tw.tween_property(_panel, ^"position:y", -PANEL_SIZE.y * 0.5, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	_text("VITÓRIA" if victory else "DERROTA", _font, 52, accent, Vector2(0, 30), true)
-	_text("O Núcleo resistiu ao Rift." if victory else "O Genynho caiu, mas o conhecimento fica.",
+	_text("O Guardião caiu e o Núcleo resistiu ao Rift." if victory else "O Genynho caiu, mas o conhecimento fica.",
 			_font_body, 19, Color("#AEB9CC"), Vector2(0, 98), true)
 	_text("Seed  %d" % int(s["run_seed"]), _font_body, 15, Color("#46E6FF"), Vector2(0, 128), true)
 
@@ -144,6 +144,10 @@ func _build(s: Dictionary) -> void:
 	var frag := _text("+0", _font, 40, Color("#FFB066"), Vector2(470, 412))
 	_count(frag, float(s["fragments"]), "plus", 0.6)
 	_text("Total: %d" % int(s["profile_fragments"]), _font_body, 16, Color("#AEB9CC"), Vector2(470, 462))
+	if s.get("boss_defeated", false):   # recompensa exclusiva do chefe (#29)
+		var unlock := "  ·  Núcleo de Estabilidade +1" if (s.get("unlocks", []) as Array).has(&"stability_core") else ""
+		_text("Guardião derrotado: +%d fragmentos%s" % [int(s["boss_bonus"]), unlock], _font, 15, Color("#FFD27A"),
+				Vector2(70, 474))
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override(&"separation", 24)

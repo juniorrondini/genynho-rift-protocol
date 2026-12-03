@@ -237,8 +237,8 @@ func nearest_enemy(max_range: float) -> Node2D:
 	var best: Node2D = null
 	var best_d := max_range
 	for n in get_tree().get_nodes_in_group(&"enemies"):
-		var e := n as Enemy
-		if e == null or e.dead:
+		var e := n as Node2D   # inimigos e chefes (todos expõem `dead`)
+		if e == null or e.get(&"dead") == true:
 			continue
 		var to := e.global_position - global_position
 		var d := Vector2(to.x, to.y * 2.0).length()

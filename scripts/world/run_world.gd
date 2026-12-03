@@ -228,3 +228,29 @@ func _setup_combat() -> void:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--director-time="):
 				director.fast_forward(float(a.get_slice("=", 1)))
+		_setup_boss_arena()
+
+
+## Arena do chefe na zona "boss" do mapa (#29): raio pelo menor lado da folha, no chão.
+var arena: BossArena
+
+
+func _setup_boss_arena() -> void:
+	var zones := map.zones_of("boss")
+	if zones.is_empty():
+		return
+	var rect: Array = zones[0]["rect"]
+	var edge := cell_position(Vector2i(1, 0)) - cell_position(Vector2i.ZERO)
+	var cell_ground := Vector2(edge.x, edge.y * 2.0).length()
+	arena = BossArena.new()
+	arena.name = "BossArena"
+	add_child(arena)
+	arena.setup(cell_position(map.boss), 0.42 * minf(float(rect[2]), float(rect[3])) * cell_ground, world, player, director)
+	if OS.get_cmdline_user_args().has("--boss"):   # debug/evidência: começa na arena, luta já
+		player.position = cell_position(map.boss) + Vector2(0, 160)
+		arena.lock()
+		if OS.get_cmdline_user_args().has("--boss-bot"):   # evidência: o bot de playtest joga a luta
+			var bot: Node = (load("res://tools/sim/boss_bot.gd") as GDScript).new()
+			bot.set(&"player", player)
+			bot.set(&"arena", arena)
+			add_child(bot)
