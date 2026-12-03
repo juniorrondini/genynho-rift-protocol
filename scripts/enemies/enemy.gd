@@ -45,11 +45,7 @@ func _apply_definition() -> void:
 	sprite.offset = definition.sprite_offset
 	($Collision as CollisionPolygon2D).polygon = Iso.ground_ellipse(definition.radius)
 	if definition.light_color.a > 0.0:
-		var l := PointLight2D.new()
-		l.texture = PropLibrary.make_light_texture()
-		l.color = Color(definition.light_color, 1.0)
-		l.energy = definition.light_color.a
-		l.texture_scale = 0.8
+		var l := GlowLight.make(Color(definition.light_color, 1.0), definition.light_color.a, 0.8)
 		l.position = Vector2(0, -30)
 		add_child(l)
 

@@ -208,11 +208,7 @@ func _place_enemies(center: Vector2) -> void:
 		spr.frame = _rng.randi_range(0, 4)
 		e.add_child(spr)
 		if lights_enabled:
-			var l := PointLight2D.new()
-			l.texture = PropLibrary.make_light_texture()
-			l.color = Color("#E15BFF")
-			l.energy = 0.5
-			l.texture_scale = 0.9
+			var l := GlowLight.make(Color("#E15BFF"), 0.5, 0.9)
 			l.position = Vector2(0, -30)
 			e.add_child(l)
 		world.add_child(e)
@@ -234,9 +230,11 @@ func _setup_camera() -> void:
 
 
 func _setup_atmosphere() -> void:
-	var cm := CanvasModulate.new()
-	cm.color = Color("#8FA6C9") if lights_enabled else Color(1, 1, 1)
-	add_child(cm)
+	if lights_enabled:
+		var lf := LightField.new()
+		lf.name = "LightField"
+		lf.ambient = Color("#8FA6C9")
+		add_child(lf)
 	var spores := CPUParticles2D.new()
 	spores.texture = load("res://assets/effects/spore.png")
 	spores.amount = 70

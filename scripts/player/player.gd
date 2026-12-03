@@ -51,12 +51,7 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	# brilho azul do propulsor de flutuação, iluminando o chão sob o Genynho
-	var glow := PointLight2D.new()
-	glow.texture = PropLibrary.make_light_texture()
-	glow.color = Color("#3D8BFF")
-	glow.energy = 0.55
-	glow.texture_scale = 1.1
-	add_child(glow)
+	add_child(GlowLight.make(Color("#3D8BFF"), 0.55, 1.1))
 	EventBus.player_spawned.emit(self)
 	_play("idle")
 

@@ -22,7 +22,6 @@ const LIGHTS := {
 
 var _frames: Dictionary = {}
 var _atlas: Texture2D
-var _light_tex: Texture2D
 
 
 func _init() -> void:
@@ -31,7 +30,6 @@ func _init() -> void:
 	var data: Dictionary = JSON.parse_string(f.get_as_text())
 	_frames = data["frames"]
 	_atlas = load(ATLAS_PNG)
-	_light_tex = make_light_texture()
 
 
 func names() -> PackedStringArray:
@@ -70,11 +68,7 @@ func make(prop_name: String, lights_enabled: bool = true) -> Node2D:
 		root.add_child(body)
 	if lights_enabled and LIGHTS.has(prop_name):
 		var spec: Array = LIGHTS[prop_name]
-		var light := PointLight2D.new()
-		light.texture = _light_tex
-		light.color = spec[0]
-		light.energy = spec[1]
-		light.texture_scale = spec[2]
+		var light := GlowLight.make(spec[0], spec[1], spec[2])
 		light.position = Vector2(0, -float(fr["anchorY"]) * 0.35)
 		root.add_child(light)
 	return root
