@@ -58,6 +58,8 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 - #28 Framework de chefes · #29 Guardião do Núcleo Corrompido (3 fases, 7 padrões, recompensa
   exclusiva). Playtest automatizado, 6 seeds por build: inicial 0/6, média (build inicial +
   melhorias) 5/6 com 6–72 de vida restante, forte 6/6 em 30–38 s.
+- #33 Save v2 (esquema validado, recuperação pelo backup, migração v1→v2, histórico e estatísticas)
+  · #32 Economia: carteira com ledger auditável, sem duplicação
 
 ## Em andamento
 
