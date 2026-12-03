@@ -300,7 +300,7 @@ func _on_shield_changed(current: float, _maximum: float, pl: Player) -> void:
 func _set_hp(current: float, maximum: float) -> void:
 	_hp.max_value = maximum
 	_hp.value = current
-	_hp_text.text = "%d / %d" % [ceili(current), int(maximum)]
+	_hp_text.text = "%d / %d" % [ceili(minf(current, maximum)), ceili(maximum)]
 	if _shield >= 1.0:
 		_hp_text.text += "  ·  escudo %d" % floori(_shield)
 

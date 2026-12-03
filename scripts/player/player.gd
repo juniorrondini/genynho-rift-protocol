@@ -189,14 +189,27 @@ func _apply_if_dirty() -> void:
 
 ## Talentos permanentes do perfil (Issue #34), aplicados no início da run.
 func _apply_talents() -> void:
-	TalentTree.apply_profile(stats.block, SaveService.profile)
-	revives_left = int(TalentTree.mechanic(SaveService.profile, "revive"))
+	var profile := _debug_talent_profile()
+	TalentTree.apply_profile(stats.block, profile)
+	revives_left = int(TalentTree.mechanic(profile, "revive"))
 	var def := definition if definition != null else GameState.character
 	if def != null and def.starting_weapon != null and inventory != null:
-		for i in int(TalentTree.mechanic(SaveService.profile, "start_level")):
+		for i in int(TalentTree.mechanic(profile, "start_level")):
 			inventory.add(def.starting_weapon)
 	apply_stats()
 	health.shield = health.max_shield
+
+
+## Debug/vitrine: `--talents=def_shield:3,off_power:2` usa um perfil temporário com esses talentos
+## (nada é gravado). Sem a flag, o perfil salvo.
+func _debug_talent_profile() -> Dictionary:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--talents="):
+			var ranks := {}
+			for part in a.get_slice("=", 1).split(","):
+				ranks[part.get_slice(":", 0)] = int(part.get_slice(":", 1)) if part.contains(":") else 1
+			return {"talents": ranks}
+	return SaveService.profile
 
 
 ## Revives restantes nesta run (talento Núcleo Reserva, #34).

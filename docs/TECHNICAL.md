@@ -301,6 +301,7 @@ em 7 ramos (`data/talents/`, gerados por `tools/data/make_talents.py`, que tamb�
 chaves `TALENT_*` em `strings.csv`). `TalentTree`: `buy` (gasto na carteira com ref única por nível
 e redistribuição), `respec` (devolve tudo o que foi pago), `apply_profile` (efeitos no StatBlock no
 início da run), `mechanic`, `validate_tree` (pré-requisito inexistente, ciclo, ramo vazio).
+Debug/vitrine: `--talents=def_shield:3,off_power:2` (perfil temporário, nada é gravado).
 
 ### Economia (Issue #32)
 
