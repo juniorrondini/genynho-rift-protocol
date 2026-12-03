@@ -24,6 +24,10 @@ signal hurt(info: Damage, hitbox: HitboxComponent)
 ## Hurtboxes na árvore, por equipe (consultadas pelo ProjectilePool).
 static var _registry: Dictionary = {HitboxComponent.Team.PLAYER: [], HitboxComponent.Team.ENEMY: []}
 
+## Escala opcional do dano pela direção do golpe (tela, do atacante para o alvo) -> fator.
+## Ex.: carapaça frontal do tanque (Issue #18).
+var damage_scale: Callable
+
 var _cooldowns: Dictionary = {}  # HitboxComponent.hit_key() -> segundos restantes
 var _overlapping: Array[HitboxComponent] = []
 var _shape: CollisionShape2D
@@ -117,6 +121,8 @@ func receive(attack: Damage.Attack, direction: Vector2, source: Node, rng: Rando
 	if not can_be_hit():
 		return null
 	var info := Damage.compute(attack, resistances, rng, direction, source)
+	if damage_scale.is_valid():
+		info.amount *= float(damage_scale.call(direction))
 	info.amount = health.take_damage(info.amount, info.source)
 	if info.amount <= 0.0:
 		return null
@@ -132,6 +138,8 @@ func _try_hit(hb: HitboxComponent) -> void:
 	if health.is_dead() or health.invulnerable:
 		return
 	var info := hb.make_damage(resistances, global_position)
+	if damage_scale.is_valid():
+		info.amount *= float(damage_scale.call(global_position - hb.global_position))
 	info.amount = health.take_damage(info.amount, info.source)
 	if info.amount > 0.0:
 		hurt.emit(info, hb)

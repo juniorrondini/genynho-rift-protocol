@@ -146,13 +146,14 @@ func test_ranged_enemy_fires_at_player_in_range() -> void:
 	p.position = Vector2(300, 0)
 	var e := _enemy(a.root, Vector2.ZERO)
 	var def: EnemyDef = e.definition.duplicate()
+	def.archetype = EnemyDef.Archetype.RANGED
 	def.ranged_weapon = load("res://data/weapons/infected_orb.tres")
 	def.move_speed = 0.0
 	e.definition = def
 	e.target = p
 	e.set_physics_process(true)
 	var fired := [0]
-	for i in 60:
+	for i in 90:   # espera inicial 0,6 s + preparação 0,35 s
 		await _frames(1)
 		fired[0] = maxi(fired[0], a.pool.active_count)
 	t.eq(fired[0], 1, "inimigo à distância dispara no jogador")

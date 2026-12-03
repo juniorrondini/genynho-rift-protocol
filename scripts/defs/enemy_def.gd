@@ -13,6 +13,36 @@ extends Resource
 @export var sprite_offset: Vector2 = Vector2(0, -44)
 @export var light_color: Color = Color(0, 0, 0, 0)  ## alfa 0 = sem luz
 
+enum Archetype { CHASER, TANK, RANGED }
+
+@export_group("IA")
+## Perseguidor (bote curto), tanque (investida em linha, carapaça frontal) ou à distância
+## (mantém faixa de distância e dispara `ranged_weapon`).
+@export var archetype: Archetype = Archetype.CHASER
+@export var aggro_range: float = 2400.0
+## Distância no chão (px) para iniciar o ataque corpo a corpo (perseguidor/tanque).
+@export var attack_range: float = 150.0
+@export var attack_cooldown: float = 2.0
+@export var windup_time: float = 0.35
+@export var attack_time: float = 0.25
+@export var recover_time: float = 0.45
+## Velocidade do bote/investida em múltiplos de `move_speed`.
+@export var attack_speed_mult: float = 2.6
+## Dano de contato durante o ataque em múltiplos de `contact_damage`.
+@export var attack_contact_mult: float = 1.5
+@export var stun_time: float = 0.22
+## Preparação e ataque não são interrompidos por acertos (tanque).
+@export var super_armor: bool = false
+## Redução do dano recebido pela frente (0..0.9), p.ex. carapaça.
+@export_range(0.0, 0.9) var frontal_resist: float = 0.0
+## Faixa de distância (px de chão) que o arquétipo à distância tenta manter.
+@export var keep_min: float = 260.0
+@export var keep_max: float = 420.0
+## Caminho próprio por A* (AStarGrid2D) em vez do campo de fluxo da horda: para elites e chefes,
+## que podem ter alvo ou regras diferentes. Recalcula a cada `repath_interval` s.
+@export var individual_path: bool = false
+@export var repath_interval: float = 0.5
+
 @export_group("Ataque à distância")
 ## Arma de projétil (equipe ENEMY). Nula = só contato.
 @export var ranged_weapon: WeaponDef
@@ -28,6 +58,12 @@ func validate() -> PackedStringArray:
 		errs.append("%s: max_health deve ser > 0" % id)
 	if xp_value < 0:
 		errs.append("%s: xp_value negativo" % id)
+	if archetype == Archetype.RANGED and ranged_weapon == null:
+		errs.append("%s: arquétipo à distância sem ranged_weapon" % id)
+	if keep_min >= keep_max:
+		errs.append("%s: keep_min deve ser < keep_max" % id)
+	if windup_time < 0.0 or attack_time <= 0.0 or recover_time < 0.0:
+		errs.append("%s: tempos de ataque inválidos" % id)
 	if sprite_frames == null:
 		errs.append("%s: sem sprite_frames" % id)
 	if ranged_weapon != null:
