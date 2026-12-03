@@ -20,6 +20,7 @@ R = 0.36  # raio do corpo (unidades = tiles)
 ANIMS = {
     "idle": (10, True, 10),
     "move": (8, True, 12),
+    "windup": (6, False, 12),
     "attack": (9, False, 16),
     "hurt": (5, False, 16),
     "death": (10, False, 14),
@@ -122,6 +123,11 @@ def pose_frame(rig: Rig, anim: str, i: int, n: int) -> None:
         hop = math.sin(math.pi * ph)
         squash = 1.0 - 0.22 * (1 - hop) ** 3
         _pose(rig, z=0.16 * hop, sx=1.0 + 0.12 * (1 - hop) ** 3 - 0.05 * hop, sz=squash + 0.12 * hop, lean=10 * hop)
+    elif anim == "windup":  # preparação do bote (telegraph): achata, recua, olhos se estreitam
+        u = i / (n - 1)
+        k = 1 - (1 - u) ** 2
+        tremor = 0.02 * math.sin(math.pi * 3 * u) * k
+        _pose(rig, sx=1.0 + 0.2 * k + tremor, sz=1.0 - 0.3 * k, lean=-12 * k, eyes=1.0 - 0.5 * k)
     elif anim == "attack":  # antecipação longa (telegraph) e bote
         u = i / (n - 1)
         if u < 0.5:
