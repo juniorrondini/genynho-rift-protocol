@@ -114,3 +114,26 @@ func test_reused_slot_does_not_ghost_hit_previous_target() -> void:
 	t.eq(landed[0], 0, "nenhum disparo distante termina como acerto")
 	Engine.time_scale = 1.0
 	a.root.free()
+
+
+func test_hit_stop_cannot_chain_into_permanent_slow_motion() -> void:
+	# regressão (Issue #18): cercado pela horda, golpes seguidos renovavam o hit stop sem fim
+	var tree := Engine.get_main_loop() as SceneTree
+	var root := Node2D.new()
+	tree.root.add_child(root)
+	var fb := CombatFeedback.new()
+	root.add_child(fb)
+	var stopped := 0
+	var frames := 0
+	var start := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < 1500:
+		fb.hit_stop(0.06)   # um golpe a cada frame
+		await tree.process_frame
+		frames += 1
+		if fb.is_hit_stopped():
+			stopped += 1
+	var ratio := float(stopped) / float(frames)
+	t.check(ratio < 0.4, "golpes contínuos congelam só parte do tempo (%.0f%%)" % (ratio * 100.0))
+	t.check(stopped > 0, "hit stop ainda acontece")
+	Engine.time_scale = 1.0
+	root.free()

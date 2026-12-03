@@ -12,8 +12,14 @@ const COLOR_NORMAL := Color("#E8F4FF")
 const COLOR_CRIT := Color("#FFB066")
 const COLOR_PLAYER := Color("#FF5C6C")
 
+## Tempo real mínimo entre o fim de um hit stop e o próximo. Cercado pela horda, o jogador leva
+## dezenas de golpes por segundo: sem isso o congelamento se renovava e o jogo ficava preso em
+## câmera lenta (achado na vitrine da IA, Issue #18).
+const HIT_STOP_COOLDOWN: float = 0.35
+
 var _pool: Array[Label] = []
 var _hit_stop_left: float = 0.0
+var _hit_stop_cooldown: float = 0.0
 
 
 func _ready() -> void:
@@ -79,18 +85,28 @@ func _on_player_damaged(amount: float, _current: float, _maximum: float) -> void
 
 
 ## Congela o jogo por `duration` segundos reais (time_scale quase zero).
+## Ignorado se outro estiver em curso ou se o anterior acabou há menos de HIT_STOP_COOLDOWN.
 func hit_stop(duration: float) -> void:
-	_hit_stop_left = maxf(_hit_stop_left, duration)
+	if _hit_stop_left > 0.0 or _hit_stop_cooldown > 0.0:
+		return
+	_hit_stop_left = duration
 	Engine.time_scale = 0.05
 
 
+func is_hit_stopped() -> bool:
+	return _hit_stop_left > 0.0
+
+
 func _process(_delta: float) -> void:
-	if _hit_stop_left <= 0.0:
-		return
 	# delta em tempo real: o _process é escalado pelo time_scale
-	_hit_stop_left -= get_process_delta_time() / maxf(Engine.time_scale, 0.0001)
-	if _hit_stop_left <= 0.0:
-		Engine.time_scale = 1.0
+	var real := get_process_delta_time() / maxf(Engine.time_scale, 0.0001)
+	if _hit_stop_left > 0.0:
+		_hit_stop_left -= real
+		if _hit_stop_left <= 0.0:
+			Engine.time_scale = 1.0
+			_hit_stop_cooldown = HIT_STOP_COOLDOWN
+	elif _hit_stop_cooldown > 0.0:
+		_hit_stop_cooldown -= real
 
 
 func label_count() -> int:
