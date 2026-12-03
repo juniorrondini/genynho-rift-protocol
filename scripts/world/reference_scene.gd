@@ -270,6 +270,10 @@ func _setup_atmosphere() -> void:
 ## Grade navegável + Horde, depois os inimigos vivos. Espera um tick de física para que os corpos
 ## dos objetos já estejam no espaço consultado por `bake_obstacles`.
 func _start_horde(center: Vector2) -> void:
+	GameState.start_run(SEED)
+	var gems := XpGemField.new()
+	gems.name = "XpGems"
+	world.add_child(gems)
 	horde = Horde.new()
 	horde.name = "Horde"
 	world.add_child(horde)

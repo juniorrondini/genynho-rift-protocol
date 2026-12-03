@@ -20,6 +20,13 @@ const HIT_STOP_COOLDOWN: float = 0.35
 var _pool: Array[Label] = []
 var _hit_stop_left: float = 0.0
 var _hit_stop_cooldown: float = 0.0
+## Coletas seguidas sobem o tom do "tim" (recompensa sonora da sequência).
+const XP_COMBO_WINDOW: float = 0.6
+const XP_COMBO_STEP: float = 0.045
+const XP_COMBO_MAX: int = 12
+var _xp_combo: int = 0
+var _xp_last: float = -10.0
+var _ring_frames: SpriteFrames
 
 
 func _ready() -> void:
@@ -30,6 +37,8 @@ func _ready() -> void:
 	EventBus.weapon_fired.connect(_on_weapon_fired)
 	EventBus.player_dashed.connect(_on_player_dashed)
 	EventBus.enemy_killed.connect(_on_enemy_killed)
+	EventBus.xp_collected.connect(_on_xp_collected)
+	EventBus.level_up.connect(_on_level_up)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
@@ -123,3 +132,44 @@ func _on_player_dashed(pos: Vector2) -> void:
 
 func _on_enemy_killed(enemy: Node2D, _xp_value: int) -> void:
 	Sfx.play(&"enemy_death", enemy.global_position, -1.0, 0.12)
+
+
+func _on_xp_collected(pos: Vector2, _value: int) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	_xp_combo = mini(_xp_combo + 1, XP_COMBO_MAX) if now - _xp_last <= XP_COMBO_WINDOW else 0
+	_xp_last = now
+	Sfx.play(&"xp_pickup", pos, -6.0, 0.0, 1.0 + _xp_combo * XP_COMBO_STEP)
+
+
+## Som + anel de luz que se abre no chão sob o Genynho.
+func _on_level_up(_level: int) -> void:
+	var p := get_tree().get_first_node_in_group(&"player") as Node2D
+	if p == null:
+		return
+	Sfx.play(&"level_up", p.global_position, -2.0, 0.0)
+	var ring := AnimatedSprite2D.new()
+	ring.sprite_frames = _level_up_frames()
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	ring.material = mat
+	ring.z_as_relative = false
+	ring.z_index = -9
+	ring.visibility_layer |= GlowLight.LIGHT_LAYER   # brilha no LightField (o Genynho já tem luz)
+	p.add_child(ring)
+	ring.play(&"ring")
+	ring.animation_finished.connect(ring.queue_free)
+
+
+func _level_up_frames() -> SpriteFrames:
+	if _ring_frames == null:
+		var tex: Texture2D = load("res://assets/effects/level_up.png")
+		_ring_frames = SpriteFrames.new()
+		_ring_frames.add_animation(&"ring")
+		_ring_frames.set_animation_loop(&"ring", false)
+		_ring_frames.set_animation_speed(&"ring", 16.0)
+		for f in 8:
+			var at := AtlasTexture.new()
+			at.atlas = tex
+			at.region = Rect2(f * 256, 0, 256, 128)
+			_ring_frames.add_frame(&"ring", at)
+	return _ring_frames

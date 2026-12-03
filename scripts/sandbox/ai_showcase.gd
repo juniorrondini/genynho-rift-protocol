@@ -3,7 +3,8 @@ extends Node
 ## árvores enquanto a horda o segue pelo campo de fluxo, contornando os obstáculos. Slimes
 ## (perseguidores), Besouros de Silício (tanques) e Drones Infectados (atiradores) mostram os
 ## telegraphs no chão.
-##   godot --path . -- --screen=ai
+##   godot --path . -- --screen=ai [--ai-kills]
+## Com `--ai-kills` o Genynho atira sozinho e os inimigos morrem (fragmentos de XP, #21).
 ## Não é tela do jogo: serve para inspeção visual e para gravar a evidência (Movie Maker).
 
 const CHASERS: int = 34
@@ -21,6 +22,7 @@ var _horde: Horde
 var _leg: int = 0
 var _leg_t: float = 0.0
 var _crew: Array[Enemy] = []
+var _kills: bool = OS.get_cmdline_user_args().has("--ai-kills")
 
 
 func _ready() -> void:
@@ -31,6 +33,7 @@ func _ready() -> void:
 		await get_tree().physics_frame
 	_player = get_tree().get_first_node_in_group(&"player") as Player
 	_player.set_physics_process(true)
+	_player.autofire = _kills
 	_horde = _arena.get("horde") as Horde
 	var nav: NavGrid = _arena.get("nav")
 	var world: Node2D = _player.get_parent()
@@ -60,7 +63,8 @@ func _spawn(world: Node2D, pos: Vector2, kind: EnemyDef.Archetype, _orb: WeaponD
 	var id: String = {EnemyDef.Archetype.CHASER: "slime", EnemyDef.Archetype.TANK: "beetle",
 		EnemyDef.Archetype.RANGED: "drone"}[kind]
 	var def: EnemyDef = (load("res://data/enemies/%s.tres" % id) as EnemyDef).duplicate()
-	def.max_health = 99999.0
+	if not _kills:
+		def.max_health = 99999.0
 	def.contact_damage = 0.0
 	e.definition = def
 	e.position = pos
@@ -102,8 +106,9 @@ func _process(delta: float) -> void:
 	# vitrine: ninguém morre
 	_player.invulnerable = true
 	_player.health.heal(_player.health.max_health)
-	for e in _crew:
-		e.health.heal(e.health.max_health)
+	if not _kills:
+		for e in _crew:
+			e.health.heal(e.health.max_health)
 
 
 func _set_action(action: StringName, on: bool) -> void:
