@@ -87,11 +87,24 @@ legível em tamanho de jogo. Modelo: `tools/art/genynho_model.py`.
 | Fungos luminosos | `#7CFFB2` / `#D6FF7A` |
 | Névoa / CanvasModulate | `#8FA6C9` (multiplicativo) |
 
-### 4.3 Paletas futuras (planejadas, ainda não travadas)
+### 4.3 Bioma 2 — Ruínas Digitais (travada no #48, produzida no #49)
+
+| Papel | Cor |
+|---|---|
+| Chão (poeira de concreto) | `#3A4152` / `#4B5470` / realce `#6A7590` |
+| Placas técnicas | `#2F3646` / metal `#7A8399` |
+| Líquen frio | `#2E4B4A` / `#3F6A63` |
+| Circuitos (trilhas, anéis, nódulos) | `#3DFFB8` / `#A6FFE0` |
+| Anomalia (chão, monólitos rachados, glitch) | `#FF4FA3` / `#FF8AC8` |
+| Variantes de inimigos (rotação de matiz no shader `hit_flash`) | Slime de Dados verde-circuito; Besouro de Silício e Guardião do Núcleo Fraturado óxido de silício `#C8D65A`; Drone Anômalo ferrugem `#FF9A3D` com anomalia |
+
+Famílias de matiz que a auditoria aceita nas ruínas: circuito 140–200°, pedra azulada 200–250°,
+violeta 260–320°, anomalia 315–345°, ferrugem 15–45° e óxido de silício 60–100°.
+
+### 4.4 Paletas futuras (planejadas, ainda não travadas)
 
 | Bioma | Base | Acento |
 |---|---|---|
-| Ruínas Digitais | pedra cinza-azulada `#4B5470`, metal `#7A8399` | circuitos `#3DFFB8`, anomalia `#FF4FA3` |
 | Deserto de Silício | areia `#C9A46B`, ferrugem `#8C5A3C` | silício `#9EE7FF`, sol `#FFD36B` |
 | Cavernas de Energia | rocha `#2B2638`, minério `#5B4A73` | lava energética `#FF6A2B`, cristal `#6BF0FF` |
 | Núcleo da Corrupção | obsidiana `#140F1F`, plataformas `#3A2F52` | distorção `#FF2BD6`, rift `#8A2BFF` |
@@ -105,10 +118,18 @@ legível em tamanho de jogo. Modelo: `tools/art/genynho_model.py`.
 | Genynho (corpo inteiro) | ~0,8 tile de largura, ~1,6 tile de altura | ~75 × 130 |
 | Inimigo comum | 0,6 – 1,2 | 70 – 140 |
 | Elite | 1,3 – 1,6 | 150 – 200 |
-| Chefe | 3 – 4 | 350 – 500 |
-| Árvore antiga | 3 – 4,5 | 350 – 550 |
+| Chefe | 2,5 – 4 | 300 – 500 |
+| Árvore antiga / monólito | 2 – 4,5 | 220 – 550 |
 | Arbusto / fungo | 0,5 – 1 | 50 – 120 |
 | Rocha / ruína pequena | 0,5 – 1,5 | 60 – 180 |
+| Coluna (inteira ou quebrada) | 0,8 – 2,5 | 100 – 300 |
+| Estação do HUB (bancada a portal) | 1 – 3,5 | 120 – 420 |
+
+**Revisão da escala (#48, 2026-12-04).** A tabela original era uma estimativa anterior à
+produção. Árvores, monólitos, colunas quebradas, o Guardião e a bancada do Arsenal foram
+aprovados nas Issues #13, #29, #36 e #49 ao lado do Genynho, com alturas medidas de 221 a 328 px.
+A tabela agora registra essas medidas. Re-renderizar acima delas aumentaria a área de oclusão no
+1080p sem ganho de leitura. As faixas são as mesmas que `tools/art/audit_art.py` verifica.
 
 ### 5.1 Inimigos do bioma 1 (Issue #19)
 
@@ -177,3 +198,17 @@ Todo asset é reproduzível por script (`tools/art/`), com seed fixa por conjunt
 - [ ] Sem fundo visível; bordas limpas em fundo claro e escuro
 - [ ] Contorno tingido, não preto puro
 - [ ] Testado na cena de referência ao lado do Genynho
+- [ ] `python tools/art/audit_art.py` sem itens fora do padrão (relatório em `docs/ART_AUDIT.md`)
+
+A auditoria (#48) verifica por script, quadro a quadro, os seguintes itens:
+- fundo;
+- halo;
+- contorno;
+- âncora: centro-base, ou centro para decalques de chão;
+- escala da §5;
+- atlas em potência de 2;
+- tiles 128×64;
+- paleta, por famílias de matiz.
+
+"Projeção 2:1", "luz superior-esquerda" e "testado na cena de referência" seguem garantidos pelo
+pipeline: a câmera e a luz são as mesmas em `blender_common.py`. Eles são conferidos nas pranchas.

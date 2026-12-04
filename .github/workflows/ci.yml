@@ -36,3 +36,5 @@ jobs:
       - run: pip install pillow numpy
       - name: Validate asset manifest (sprites exist, anchors defined)
         run: python tools/validate_assets.py
+      - name: Art audit (ART_DIRECTION checklist, 0 assets out of standard)
+        run: python tools/art/audit_art.py --no-md

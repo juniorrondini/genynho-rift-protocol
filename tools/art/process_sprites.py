@@ -21,11 +21,13 @@ import shutil
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILLS = ROOT / ".claude" / "skills"
 OUTLINE_RGB = (0x14, 0x13, 0x1F)
+MARGIN = 1   # px transparentes em volta de cada quadro recortado (2 estourava o atlas do Genynho para 4096²)
 
 
 def _load(name: str, rel: str):
@@ -54,12 +56,36 @@ def downscale(im: Image.Image, factor: int) -> Image.Image:
     return pm.convert("RGBA")
 
 
+def tint_blacks(im: Image.Image) -> Image.Image:
+    """ART_DIRECTION §3: contorno tingido, nunca preto puro. O Lanczos do downscale pode afundar
+    pixels escuros em (0,0,0); eles viram a cor do contorno (auditoria #48)."""
+    a = np.asarray(im).copy()
+    black = (a[..., 3] > 0) & (a[..., :3].max(axis=-1) < 6)
+    a[black, :3] = OUTLINE_RGB
+    return Image.fromarray(a, "RGBA")
+
+
+def margin_bbox(im: Image.Image, m: int = MARGIN) -> tuple[int, int, int, int] | None:
+    """bbox do conteúdo; ganha `m` px transparentes em volta só quando o recorte justo deixaria
+    um canto com alfa ou conteúdo opaco na borda do quadro (#48). Quadros limpos ficam justos,
+    para não inflar o atlas."""
+    bb = im.getbbox()
+    if bb is None:
+        return None
+    l, t, r, b = bb
+    a = np.asarray(im.getchannel("A"))[t:b, l:r]
+    border = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
+    if max(a[0, 0], a[0, -1], a[-1, 0], a[-1, -1]) == 0 and int((border > 200).sum()) == 0:
+        return bb
+    return (max(0, l - m), max(0, t - m), min(im.width, r + m), min(im.height, b + m))
+
+
 def process_frame(path: Path, supersample: int) -> Image.Image:
     with Image.open(path) as im:
         im = im.convert("RGBA")
     im = outline(im, 2 * supersample // 2 + 1)
     im = downscale(im, supersample)
-    return cleanup.clean_image(im, erode=0, alpha_cutoff=8)
+    return tint_blacks(cleanup.clean_image(im, erode=0, alpha_cutoff=8))
 
 
 def main() -> int:
@@ -81,7 +107,7 @@ def main() -> int:
             for i in range(info["frames"]):
                 key = f"{anim}_{ddir.name}_{i:02d}"
                 im = process_frame(ddir / f"{i:02d}.png", supersample)
-                bbox = im.getbbox() or (ax, ay, ax + 1, ay + 1)
+                bbox = margin_bbox(im) or (ax, ay, ax + 1, ay + 1)
                 l, t, r, b = bbox
                 im.crop(bbox).save(stage / f"{key}.png")
                 anchors[key] = {"anchorX": ax - l, "anchorY": ay - t}

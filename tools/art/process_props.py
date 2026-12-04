@@ -40,7 +40,7 @@ def contact_shadow(size: tuple[int, int], anchor: tuple[int, int], radius_tiles:
     ramp = Image.new("L", (w, h), 0)
     rd = ImageDraw.Draw(ramp)
     for i in range(feather):
-        rd.rectangle((i, i, w - 1 - i, h - 1 - i), outline=int(255 * (i + 1) / feather))
+        rd.rectangle((i, i, w - 1 - i, h - 1 - i), outline=int(255 * i / feather))   # borda externa em 0 (#48)
     rd.rectangle((feather, feather, w - 1 - feather, h - 1 - feather), fill=255)
     layer = ImageChops.multiply(layer, ramp)
     sh = Image.new("RGBA", (w, h), (8, 16, 20, 0))
@@ -63,14 +63,14 @@ def main() -> int:
             im = im.convert("RGBA")
         im = ps.outline(im, 3)
         im = ps.downscale(im, 2)
-        im = ps.cleanup.clean_image(im, erode=0, alpha_cutoff=8)
+        im = ps.tint_blacks(ps.cleanup.clean_image(im, erode=0, alpha_cutoff=8))
         ax, ay = m["anchor"]
         if name.startswith("floor_"):
             canvas = im
         else:
             canvas = contact_shadow(im.size, (ax, ay), m["footprint"], tall=name.startswith("tree"))
             canvas.alpha_composite(im)
-        bbox = canvas.getbbox()
+        bbox = ps.margin_bbox(canvas, 2)
         l, t, _r, _b = bbox
         canvas.crop(bbox).save(stage / f"{name}.png")
         anchors[name] = {"anchorX": ax - l, "anchorY": ay - t}

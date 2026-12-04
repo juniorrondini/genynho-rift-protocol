@@ -110,6 +110,7 @@ def step_terrain(_render: bool) -> None:
 
 def step_ui(_render: bool) -> None:
     run([PY, str(ART / "effects_ui.py")])
+    run([PY, str(ART / "talent_icons.py")])
 
 
 def step_vfx(_render: bool) -> None:
