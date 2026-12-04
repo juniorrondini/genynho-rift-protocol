@@ -5,7 +5,8 @@ extends Node2D
 ## NavGrid da horda, SpawnDirector (#20), XP (#21), câmera e pausa com a seed.
 ##
 ## Argumentos (debug/evidência): `--seed=N` (padrão: aleatória), `--overview` (mapa inteiro,
-## sem inimigos nem HUD), `--director-time=S` (diretor começa no segundo S), `--show-pause`.
+## sem inimigos nem HUD), `--director-time=S` (diretor começa no segundo S), `--show-pause`,
+## `--biome=forest|ruins` (#49; padrão: o escolhido no portal, senão a floresta).
 
 ## Faixa extra de chão (células) além da grade do mapa: a câmera nunca mostra vazio.
 const EXTRA: int = 12
@@ -21,9 +22,12 @@ const CAMERA_MARGIN: float = 360.0
 ## Seed da próxima run, definida pela tela de fim (#39): > 0 repete a seed; -1 sorteia uma nova
 ## (ignora `--seed`); 0 = regra normal. Consumida no `_ready`.
 static var next_seed: int = 0
+## Bioma da próxima run (#49), escolhido no portal do HUB; consumido no `_ready`.
+static var next_biome: StringName = &""
 
 var map: MapData
 var map_seed: int = 0
+var biome: BiomeDef
 var nav: NavGrid
 var horde: Horde
 var director: SpawnDirector
@@ -51,12 +55,17 @@ func _ready() -> void:
 	else:
 		map_seed = seed_from_args()
 	next_seed = 0
+	biome = BiomeDef.get_def(biome_from_args(next_biome))
+	if biome == null:
+		biome = BiomeDef.get_def(&"forest")
+	next_biome = &""
+	_apply_biome()
 	overview = OS.get_cmdline_user_args().has("--overview")
 	var t0 := Time.get_ticks_usec()
 	map = MapGenerator.new(gen_params).generate(map_seed)
 	gen_ms = (Time.get_ticks_usec() - t0) / 1000.0
-	print("RUN seed=%d gen=%.0fms floor=%d objects=%d" % [map_seed, gen_ms, map.floor_count(), map.objects.size()])
-	GameState.start_run(map_seed)
+	print("RUN seed=%d biome=%s gen=%.0fms floor=%d objects=%d" % [map_seed, biome.id, gen_ms, map.floor_count(), map.objects.size()])
+	GameState.start_run(map_seed, biome.id)
 	GameState.run_clock = true
 	build_ground()
 	_build_walls()
@@ -66,7 +75,7 @@ func _ready() -> void:
 		_setup_overview()
 	else:
 		_setup_camera()
-	Atmosphere.setup(self, player, lights_enabled)
+	Atmosphere.setup(self, player, lights_enabled, biome.id)
 	pause_menu = PauseMenu.new()
 	pause_menu.name = "PauseMenu"
 	pause_menu.map_seed = map_seed
@@ -77,11 +86,33 @@ func _ready() -> void:
 		EliteHud.attach(self)
 		loot = RunLoot.attach(self, world, map_seed)
 	events = RunEvents.attach(self, world, map, map_seed, cell_position)   # também na visão geral
+	if biome.anomaly_damage > 0.0 and not overview:
+		AnomalyField.attach(self, biome, map, ground, player)
 	if not overview and OS.get_cmdline_user_args().has("--events-showcase"):
 		_events_showcase()
 	if OS.get_cmdline_user_args().has("--show-pause"):   # evidência: abre a pausa logo após entrar
 		get_tree().create_timer(0.6).timeout.connect(pause_menu.open)
 	_setup_combat()
+
+
+## `--biome=id` vence; senão `fallback` (escolha do portal); senão a floresta.
+static func biome_from_args(fallback: StringName = &"") -> StringName:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--biome="):
+			return StringName(a.get_slice("=", 1))
+	return fallback if fallback != &"" else &"forest"
+
+
+## O bioma troca o chão (mesmo layout de fontes), as ondas, o mapa e o chefe; o que a cena
+## exportou explicitamente (testes, cena de referência) continua valendo.
+func _apply_biome() -> void:
+	if biome.tileset != null:
+		for layer: TileMapLayer in [ground, stone, moss, corrupt]:
+			layer.tile_set = biome.tileset
+	if gen_params == null:
+		gen_params = biome.gen_params
+	if wave_table == null:
+		wave_table = biome.wave_table
 
 
 ## `--seed=N`; sem argumento, uma seed nova a cada run.
@@ -156,7 +187,9 @@ func _is_edge_wall(c: Vector2i) -> bool:
 
 
 func _place_objects() -> void:
-	var lib := PropLibrary.new()
+	var lib := PropLibrary.new() if biome.props_json == "" else PropLibrary.new(biome.props_json, biome.props_png)
+	if not biome.prop_lights.is_empty():
+		lib.lights = biome.prop_lights
 	for o in map.objects:
 		var n := lib.make(o["name"], lights_enabled, o["solid"])
 		n.position = cell_position(Vector2i(int(o["cell"][0]), int(o["cell"][1]))) + Vector2(o["offset"][0], o["offset"][1])
@@ -227,7 +260,7 @@ func _setup_combat() -> void:
 	if use_director and not overview:
 		director = SpawnDirector.new()
 		director.name = "SpawnDirector"
-		director.setup(wave_table if wave_table != null else load("res://data/spawning/forest_waves.tres"), map_seed)
+		director.setup(wave_table if wave_table != null else biome.wave_table, map_seed)
 		director.nav = nav
 		director.world = world
 		director.player = player
@@ -303,6 +336,7 @@ func _setup_boss_arena() -> void:
 	var cell_ground := Vector2(edge.x, edge.y * 2.0).length()
 	arena = BossArena.new()
 	arena.name = "BossArena"
+	arena.boss_def = biome.boss
 	add_child(arena)
 	arena.setup(cell_position(map.boss), 0.42 * minf(float(rect[2]), float(rect[3])) * cell_ground, world, player, director)
 	if OS.get_cmdline_user_args().has("--boss"):   # debug/evidência: começa na arena, luta já

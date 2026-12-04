@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDef" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/enemy_def.gd" id="1_s"]
+[ext_resource type="SpriteFrames" path="res://assets/enemies/drone/drone_frames.tres" id="2_f"]
+[ext_resource type="Resource" path="res://data/weapons/infected_orb.tres" id="3_w"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"drone_ruins"
+name_key = "ENEMY_DRONE_RUINS"
+hue_shift_deg = -60.0
+saturation = 1.2
+max_health = 21.6
+move_speed = 110.2
+contact_damage = 4.6
+xp_value = 4
+threat = 3.0
+radius = 24.0
+sprite_frames = ExtResource("2_f")
+sprite_offset = Vector2(0, -60)
+light_color = Color(1, 0.31, 0.64, 0.55)
+hurt_radius = 30.0
+hurt_height = 56.0
+archetype = 2
+attack_cooldown = 2.2
+windup_time = 0.45
+attack_time = 0.3
+recover_time = 0.4
+keep_min = 280.0
+keep_max = 440.0
+ranged_weapon = ExtResource("3_w")
+ranged_range = 560.0

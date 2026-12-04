@@ -2,7 +2,8 @@ class_name HubWorld
 extends Node2D
 ## Núcleo Genesys — HUB entre runs (Issues #36/#39). Plataforma flutuante pré-renderizada no
 ## vazio do Rift; o Genynho anda livre (sem combate) e interage por proximidade com as estações:
-##   Portal do Rift  -> começa uma run (SceneRouter "run")
+##   Portal do Rift  -> começa uma run (SceneRouter "run"); com mais de um bioma liberado (#49),
+##                      abre a escolha do destino
 ##   Terminal        -> árvore de talentos (TalentScreen, #35)
 ##   Registro        -> estatísticas e histórico de runs do perfil
 ##   Arsenal         -> armas desbloqueadas
@@ -11,6 +12,8 @@ extends Node2D
 ##
 ## Debug/evidência: `--hub-open=talents|records|arsenal` abre a estação após 0,6 s;
 ## `--hub-walk=portal|talents|records|arsenal` leva o Genynho até a estação e interage;
+## `--portal-biome=ruins` escolhe o bioma na tela do portal (com `--hub-walk=portal`);
+## `--hub-clear=forest` marca biomas como vencidos (libera o próximo; só em perfil de teste);
 ## `--hub-buy=id,id,...` compra talentos ao entrar (use com `--profile=<nome>`, nunca no perfil real).
 
 ## Raio do topo da plataforma, em unidades (tools/art/hub_models.py PLATFORM_R).
@@ -112,6 +115,7 @@ func _ready() -> void:
 	info_panel = HubInfoPanel.new()
 	info_panel.name = "InfoPanel"
 	add_child(info_panel)
+	info_panel.biome_chosen.connect(enter_rift)
 	_debug_args()
 
 
@@ -166,7 +170,12 @@ func _panel_open() -> bool:
 func _on_station(s: HubStation) -> void:
 	match s.id:
 		&"portal":
-			enter_rift()
+			var biomes := BiomeDef.unlocked(SaveService.profile)
+			if biomes.size() > 1:
+				info_panel.open_portal(biomes)
+				_auto_pick_biome()
+			else:
+				enter_rift(&"forest")
 		&"talents":
 			talent_screen.open()
 		&"records":
@@ -175,11 +184,12 @@ func _on_station(s: HubStation) -> void:
 			info_panel.open_arsenal()
 
 
-## Portal: o Genynho é puxado para o Rift e a run começa.
-func enter_rift() -> void:
+## Portal: o Genynho é puxado para o Rift e a run começa no bioma escolhido.
+func enter_rift(biome: StringName = &"forest") -> void:
 	if _leaving:
 		return
 	_leaving = true
+	RunWorld.next_biome = biome
 	var p := station(&"portal")
 	Sfx.play(&"portal", p.global_position, 0.0, 0.0)
 	var tw := create_tween().set_parallel()
@@ -322,11 +332,25 @@ func _debug_args() -> void:
 				get_tree().create_timer(0.6).timeout.connect(_on_station.bind(s))
 		elif a.begins_with("--hub-walk="):
 			_walk_to = station(StringName(a.get_slice("=", 1)))
+		elif a.begins_with("--hub-clear=") and SaveService.path != SaveService.DEFAULT_PATH:
+			for id in a.get_slice("=", 1).split(","):   # evidência (#49): bioma vencido, libera o próximo
+				BiomeDef.register_clear(SaveService.profile, StringName(id))
+			SaveService.save_profile()
 		elif a.begins_with("--hub-buy=") and SaveService.path != SaveService.DEFAULT_PATH:
 			for id in a.get_slice("=", 1).split(","):
 				TalentTree.buy(SaveService.profile, StringName(id))
 			SaveService.save_profile()
 			hud.refresh()
+
+
+## Evidência: `--portal-biome=id` aperta o botão do bioma 0,8 s depois de a escolha abrir.
+func _auto_pick_biome() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--portal-biome="):
+			var btn := info_panel.biome_buttons.get(StringName(a.get_slice("=", 1))) as Button
+			if btn != null:
+				btn.grab_focus()
+				get_tree().create_timer(0.8, true, false, true).timeout.connect(btn.pressed.emit)
 
 
 ## Anda até a estação (contornando o Núcleo por um ponto de passagem lateral) e interage ao chegar.

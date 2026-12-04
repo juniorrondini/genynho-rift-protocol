@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/enemy_def.gd" id="1_s"]
+[ext_resource type="SpriteFrames" path="res://assets/enemies/slime/slime_frames.tres" id="2_f"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"slime_ruins"
+name_key = "ENEMY_SLIME_RUINS"
+hue_shift_deg = 118.0
+saturation = 1.1
+max_health = 27.0
+move_speed = 120.8
+contact_damage = 9.2
+xp_value = 1
+threat = 1.0
+radius = 26.0
+sprite_frames = ExtResource("2_f")
+sprite_offset = Vector2(0, -44)
+light_color = Color(0.24, 1, 0.72, 0.5)

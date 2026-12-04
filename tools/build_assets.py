@@ -96,8 +96,16 @@ def step_events(render: bool) -> None:
     run([PY, str(ART / "process_props.py"), str(raw), "assets/art/props/events", "event_props"])
 
 
+def step_ruins(render: bool) -> None:
+    raw = WORK / "ruins" / "raw"
+    if render:
+        bl("render_props.py", str(raw), "all", "ruins_models")
+    run([PY, str(ART / "process_props.py"), str(raw), "assets/art/props/ruins", "ruins_props"])
+
+
 def step_terrain(_render: bool) -> None:
     run([PY, str(ART / "terrain.py")])
+    run([PY, str(ART / "terrain.py"), "--biome", "ruins"])
 
 
 def step_ui(_render: bool) -> None:
@@ -127,7 +135,7 @@ def write_manifest() -> None:
     print(f"manifesto: {len(atlases)} atlas, {len(sprites)} sprites, {len(audio)} sons")
 
 
-STEPS = {"genynho": step_genynho, "slime": step_slime, "beetle": step_beetle, "drone": step_drone, "guardian": step_guardian, "portrait": step_portrait, "props": step_props, "hub": step_hub, "events": step_events,
+STEPS = {"genynho": step_genynho, "slime": step_slime, "beetle": step_beetle, "drone": step_drone, "guardian": step_guardian, "portrait": step_portrait, "props": step_props, "hub": step_hub, "events": step_events, "ruins": step_ruins,
          "terrain": step_terrain, "ui": step_ui, "vfx": step_vfx, "sfx": step_sfx}
 
 

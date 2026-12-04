@@ -149,6 +149,51 @@ func open_arsenal() -> void:
 	shown["weapons"] = count
 
 
+# ----------------------------------------------------------------- Portal: escolha do bioma (#49)
+## Emitido com o id do bioma escolhido (o HUB fecha o painel e entra no Rift).
+signal biome_chosen(id: StringName)
+
+## Botões dos biomas (para testes e evidência).
+var biome_buttons: Dictionary = {}
+
+
+func open_portal(biomes: Array[BiomeDef]) -> void:
+	_begin("PORTAL DO RIFT", "Escolha o destino. Vencer um bioma abre o próximo.", Color("#46E6FF"))
+	biome_buttons.clear()
+	var cleared: Array = (SaveService.profile.get("biomes", {}) as Dictionary).get("cleared", [])
+	var w := (SIZE.x - 96.0 - 24.0 * (biomes.size() - 1)) / maxf(1.0, biomes.size())
+	var x := 48.0
+	var first: Button
+	for b in biomes:
+		var slot := Hud._nine(load(UI + "slot.png"), 14)
+		slot.position = Vector2(x, 118)
+		slot.size = Vector2(w, 316)
+		slot.self_modulate = b.accent.lerp(Color.WHITE, 0.55)
+		_panel.add_child(slot)
+		_text(b.display_name.to_upper(), _font, 24, b.accent, Vector2(x + 20, 136))
+		var won := cleared.has(String(b.id))
+		_text("VENCIDO" if won else "NÃO VENCIDO", _font, 13, Color("#FFD27A") if won else Color("#8E9BB3"), Vector2(x + 20, 172))
+		var desc := _text(b.description, _font_body, 15, Color("#D5DCE8"), Vector2(x + 20, 202))
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc.custom_minimum_size = Vector2(w - 40, 0)
+		desc.size = Vector2(w - 40, 150)
+		var btn := PauseMenu.make_button(_font, "Entrar")
+		btn.custom_minimum_size = Vector2(w - 40, 50)
+		btn.position = Vector2(x + 20, 366)
+		var id := b.id
+		btn.pressed.connect(func() -> void:
+			close()
+			biome_chosen.emit(id))
+		_panel.add_child(btn)
+		biome_buttons[id] = btn
+		shown[String(id)] = b.display_name
+		if first == null:
+			first = btn
+		x += w + 24.0
+	if first != null:
+		first.grab_focus.call_deferred()
+
+
 func _text(t: String, font: Font, size: int, color: Color, pos: Vector2) -> Label:
 	var l := Hud._label(font, t, size, color)
 	l.position = pos

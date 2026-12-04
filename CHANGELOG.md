@@ -207,6 +207,23 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   200 inimigos (o jogo limita a horda a 140 vivos); 400 fica em ~22 FPS, documentado como fora do
   alcance do jogo. Duas otimizações testadas (LOD por distância e corte da separação) pioraram e
   foram descartadas, com os números registrados.
+- Bioma 2, Ruínas Digitais (#49): vencer a Floresta Corrompida libera as ruínas, e o Portal do Rift
+  passa a oferecer a escolha do destino.
+  - **Tileset:** `tools/art/terrain.py --biome ruins` gera poeira de concreto, placas técnicas
+    com trilhas de circuito, líquen frio e anomalia magenta com blocos de glitch. As transições
+    Wang são as mesmas, e o layout do TileSet também.
+  - **Objetos:** 17 renderizados no Blender (`tools/art/ruins_models.py`): monólitos de servidor,
+    monólitos rachados pela anomalia, colunas-antena, estilhaços de dados, cabos, nódulos e
+    escombros. Têm as mesmas chaves e footprints da floresta, então o gerador e as colisões não
+    mudam.
+  - **Inimigos e chefe:** Slime de Dados, Besouro de Silício, Drone Anômalo e Guardião do Núcleo
+    Fraturado. Usam a mesma arte com outra paleta (rotação de matiz no shader) e são mais fortes
+    (vida ×1,35; chefe ×1,3, que invoca drones das ruínas). Todos são gerados a partir da
+    floresta por `tools/data/biome_variants.py`.
+  - **Mapa:** parâmetros próprios, com mais laços e corredores mais retos.
+  - **Música:** "ruins" e ambiente sintetizados.
+  - **Mecânica:** pisar na anomalia rende +50 % de XP, mas corrói 3 de vida a cada 0,5 s.
+  - **Tela de fim:** avisa quando um bioma novo é liberado.
 
 - Distribuição pela seed: todo mapa tem ao menos um de cada evento, cópias afastadas entre si e do
   spawn, baús comuns e raros nas salas e um baú épico na sala secreta.

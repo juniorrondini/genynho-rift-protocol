@@ -152,6 +152,10 @@ func _build(s: Dictionary) -> void:
 	_text("Total: %d" % int(s["profile_fragments"]), _font_body, 16, Color("#AEB9CC"), Vector2(470, 462))
 	if s.get("boss_defeated", false):   # recompensa exclusiva do chefe (#29)
 		var unlock := "  ·  Núcleo de Estabilidade +1" if (s.get("unlocks", []) as Array).has(&"stability_core") else ""
+		var fresh := String(s.get("biome_unlocked", ""))
+		if fresh != "":   # bioma novo liberado no portal (#49)
+			var b := BiomeDef.get_def(StringName(fresh))
+			unlock += "  ·  %s liberadas no portal" % b.display_name if b != null else ""
 		_text("Guardião derrotado: +%d fragmentos%s" % [int(s["boss_bonus"]), unlock], _font, 15, Color("#FFD27A"),
 				Vector2(70, 474))
 

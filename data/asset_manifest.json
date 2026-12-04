@@ -32,6 +32,10 @@
     {
       "image": "assets/art/props/hub/hub_props.png",
       "map": "assets/art/props/hub/hub_props.json"
+    },
+    {
+      "image": "assets/art/props/ruins/ruins_props.png",
+      "map": "assets/art/props/ruins/ruins_props.json"
     }
   ],
   "sprites": [
@@ -338,6 +342,22 @@
     {
       "path": "assets/tilesets/forest/overlay_stone.png",
       "anchor": "tile"
+    },
+    {
+      "path": "assets/tilesets/ruins/base_dirt.png",
+      "anchor": "tile"
+    },
+    {
+      "path": "assets/tilesets/ruins/overlay_corrupt.png",
+      "anchor": "tile"
+    },
+    {
+      "path": "assets/tilesets/ruins/overlay_moss.png",
+      "anchor": "tile"
+    },
+    {
+      "path": "assets/tilesets/ruins/overlay_stone.png",
+      "anchor": "tile"
     }
   ],
   "audio": [
@@ -352,6 +372,12 @@
     },
     {
       "path": "assets/audio/music/hub.wav"
+    },
+    {
+      "path": "assets/audio/music/ruins.wav"
+    },
+    {
+      "path": "assets/audio/music/ruins_amb.wav"
     },
     {
       "path": "assets/audio/sfx/boss_laser.wav"

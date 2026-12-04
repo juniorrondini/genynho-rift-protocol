@@ -75,15 +75,17 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 - #45 Balanceamento por simulação (30 runs: novato 50 %, veterano 70 %, mestre 100 %; 11,6 min),
   telemetria local opcional
 - #46 Benchmarks de estresse (`docs/BENCHMARKS.md`): ≥ 60 FPS médios até 200 inimigos em Média/Alta
+- #49 Bioma 2 Ruínas Digitais jogável: tileset, 17 objetos, 3 inimigos e chefe variantes, música,
+  anomalia (XP ×1,5 com dano), escolha do destino no portal após vencer a floresta
 
 ## Em andamento
 
-- Próximas: #47–#50.
+- Próximas: #47, #48, #50 (biomas 3–5 ficam para depois da v1.0).
 
 ## Próximos passos
 
 1. Loop meta fechado: HUB → run → vitória/derrota → HUB, com talentos comprados no terminal.
-2. Issues #47–#50.
+2. Issues #47, #48, #50.
 
 ## Pendências do ambiente
 

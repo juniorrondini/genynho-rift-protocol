@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MapGenParams" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/procedural/map_gen_params.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+grid_size = 88
+pad = 20
+min_leaf = 10
+max_leaf = 20
+loop_chance = 0.4
+min_loops = 3
+poi_templates = PackedStringArray("ruin_hall", "crystal_grove", "corrupt_pool")
+secret_count = 1
+corridor_bias = 0.78
+ca_iterations = 1
+tree_spacing = 2.1
+tree_band = 14
+small_prop_density = 0.07
+spawn_safe_radius = 6
