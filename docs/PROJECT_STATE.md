@@ -74,15 +74,16 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 - #43 Iluminação por bioma, brilho e faíscas pela qualidade, dissolução dos inimigos
 - #45 Balanceamento por simulação (30 runs: novato 50 %, veterano 70 %, mestre 100 %; 11,6 min),
   telemetria local opcional
+- #46 Benchmarks de estresse (`docs/BENCHMARKS.md`): ≥ 60 FPS médios até 200 inimigos em Média/Alta
 
 ## Em andamento
 
-- Próximas: #46–#50.
+- Próximas: #47–#50.
 
 ## Próximos passos
 
 1. Loop meta fechado: HUB → run → vitória/derrota → HUB, com talentos comprados no terminal.
-2. Issues #46–#50.
+2. Issues #47–#50.
 
 ## Pendências do ambiente
 
