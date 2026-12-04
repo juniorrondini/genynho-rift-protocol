@@ -1,6 +1,6 @@
 # Estado do projeto
 
-_Última atualização: 2026-12-03_
+_Última atualização: 2026-12-04_
 
 ## Resumo
 
@@ -8,8 +8,8 @@ _Última atualização: 2026-12-03_
 |---|---|
 | Fase | **FASE 1 — Identidade visual** (Fase 0 concluída) |
 | Milestone ativo | v0.1 — Fundação técnica e artística |
-| Repositório | `juniorrondini/genynho-rift-protocol` (privado) |
-| CI | GitHub Actions `ci` — testes Godot headless + validação de assets |
+| Repositório | `juniorrondini/genynho-rift-protocol` (público desde 2026-12-04, autorizado pelo dono) |
+| CI | GitHub Actions `ci` — testes Godot headless + validação de assets; `main` protegida (checks `tests` e `assets` obrigatórios, também para admins) |
 
 ## Ambiente
 
@@ -70,7 +70,6 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 
 1. Loop jogável da v0.2 fechado: run → level up → vitória/derrota → nova run.
 2. HUB (#36) para fechar o loop meta; recompensa na sala secreta (#30).
-3. #44: bloqueio de merge exige proteção de branch (GitHub Pro ou repo público) — decisão do dono.
 
 ## Pendências do ambiente
 
