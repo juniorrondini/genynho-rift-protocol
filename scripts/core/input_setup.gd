@@ -46,14 +46,67 @@ const UI_AXES := {
 const WHEEL := {"zoom_in": MOUSE_BUTTON_WHEEL_UP, "zoom_out": MOUSE_BUTTON_WHEEL_DOWN}
 
 
+## Ações com tecla principal remapeável (#40), na ordem da tela de controles.
+const REBINDABLE := [["move_up", "Mover para cima"], ["move_down", "Mover para baixo"],
+	["move_left", "Mover para a esquerda"], ["move_right", "Mover para a direita"], ["dash", "Dash"],
+	["ability", "Sobrecarga"], ["interact", "Interagir"], ["pause", "Pausa"]]
+## Rótulos curtos em pt_BR para teclas com nome em inglês.
+const KEY_NAMES := {KEY_SPACE: "ESPAÇO", KEY_ESCAPE: "ESC", KEY_ENTER: "ENTER", KEY_SHIFT: "SHIFT",
+	KEY_CTRL: "CTRL", KEY_ALT: "ALT", KEY_TAB: "TAB", KEY_BACKSPACE: "APAGAR", KEY_UP: "↑", KEY_DOWN: "↓",
+	KEY_LEFT: "←", KEY_RIGHT: "→", KEY_CAPSLOCK: "CAPS"}
+
+## Tecla principal atual de cada ação remapeável (physical keycode).
+static var _primary: Dictionary = {}
+
+
 func _enter_tree() -> void:
 	register_defaults()
+
+
+## Troca a tecla principal de `action` por `keycode` (mantém as secundárias, ex.: setas). Tira a
+## tecla de outras ações remapeáveis que a usem como secundária, para não disparar as duas.
+static func rebind(action: String, keycode: int) -> void:
+	if not InputMap.has_action(action):
+		return
+	var old := int(_primary.get(action, KEYS[action][0] if KEYS.has(action) else 0))
+	for ev in InputMap.action_get_events(action):
+		if ev is InputEventKey and (ev as InputEventKey).physical_keycode == old:
+			InputMap.action_erase_event(action, ev)
+	for pair: Array in REBINDABLE:
+		var other: String = pair[0]
+		if other == action or int(_primary.get(other, -1)) == keycode:
+			continue
+		for ev in InputMap.action_get_events(other):
+			if ev is InputEventKey and (ev as InputEventKey).physical_keycode == keycode:
+				InputMap.action_erase_event(other, ev)
+	var add := InputEventKey.new()
+	add.physical_keycode = keycode as Key
+	InputMap.action_add_event(action, add)
+	_primary[action] = keycode
+
+
+static func primary(action: String) -> int:
+	return int(_primary.get(action, KEYS[action][0] if KEYS.has(action) else 0))
+
+
+## Nome curto de uma tecla para a interface (HUD, avisos, tela de controles).
+static func key_label(keycode: int) -> String:
+	if KEY_NAMES.has(keycode):
+		return KEY_NAMES[keycode]
+	var s := OS.get_keycode_string(keycode as Key)
+	return s.to_upper() if s != "" else "?"
+
+
+## Rótulo da tecla principal de uma ação.
+static func action_label(action: String) -> String:
+	return key_label(primary(action))
 
 
 static func register_defaults() -> void:
 	for action: String in KEYS:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action, 0.2)
+		_primary[action] = KEYS[action][0]
 		for key: int in KEYS[action]:
 			var ev := InputEventKey.new()
 			ev.physical_keycode = key

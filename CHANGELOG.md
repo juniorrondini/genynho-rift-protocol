@@ -172,6 +172,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   Coroa Solar (Orbes + Núcleo Térmico: cinco sóis que incendeiam), Rede Neural (Pulso +
   Fragmentação: teleguiado, ricochete e divisão) e Singularidade (Pulso + Eco do Dash: vórtice do
   Rift que puxa e implode). Ícones dourados e sprite do sol no pipeline; faixa "EVOLUÇÃO" no HUD.
+- Configurações completas (#40) em abas: Áudio (volumes por barramento), Vídeo (qualidade
+  baixa/média/alta, resolução da janela, tela cheia, VSync), Jogo (tremor de tela, números de dano,
+  auto-mira) e Controles (remapear a tecla principal de cada ação; conflito troca as teclas;
+  restaurar padrão). Tudo aplicado na hora e gravado; também na pausa. HUD e avisos de interação
+  mostram a tecla atual.
 
 - Distribuição pela seed: todo mapa tem ao menos um de cada evento, cópias afastadas entre si e do
   spawn, baús comuns e raros nas salas e um baú épico na sala secreta.

@@ -12,7 +12,9 @@ static func setup(parent: Node, player: Node2D, lights: bool) -> void:
 		parent.add_child(lf)
 	var spores := CPUParticles2D.new()
 	spores.texture = load("res://assets/effects/spore.png")
-	spores.amount = 70
+	spores.set_meta(&"base_amount", 70)
+	spores.amount = maxi(1, roundi(70 * float(Settings.quality()["particles"])))
+	spores.add_to_group(Settings.PARTICLES_GROUP)
 	spores.lifetime = 7.0
 	spores.preprocess = 7.0
 	spores.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE

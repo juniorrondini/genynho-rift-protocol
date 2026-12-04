@@ -55,10 +55,10 @@ func _ready() -> void:
 	settings_panel.anchor_right = 0.5
 	settings_panel.anchor_top = 0.5
 	settings_panel.anchor_bottom = 0.5
-	settings_panel.offset_left = -340
-	settings_panel.offset_right = 340
-	settings_panel.offset_top = -250
-	settings_panel.offset_bottom = 250
+	settings_panel.offset_left = -470
+	settings_panel.offset_right = 470
+	settings_panel.offset_top = -395
+	settings_panel.offset_bottom = 395
 	var holder := Control.new()
 	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -488,6 +488,10 @@ func _debug_args() -> void:
 			show_select()
 		elif a == "--menu-open=settings":
 			show_settings()
+		elif a.begins_with("--settings-tab="):   # aba N das configurações (#40)
+			settings_panel.show_tab.call_deferred(int(a.get_slice("=", 1)))
+		elif a.begins_with("--settings-listen="):   # botão de tecla esperando (#40)
+			settings_panel.listen.call_deferred(a.get_slice("=", 1))
 		elif a.begins_with("--menu-focus="):   # foca o cartão N da seleção
 			var k := int(a.get_slice("=", 1))
 			if screen == Screen.SELECT and k < cards.size():

@@ -21,6 +21,8 @@ const SHADER := preload("res://shaders/light_field.gdshader")
 ## LightFields vivos: numa troca de tela o mundo novo entra antes de o antigo sair, então só o
 ## último a sair devolve a camada de luz à tela (senão as luzes vazavam por cima de tudo).
 static var _active: int = 0
+## Grupo para a qualidade gráfica (#40) trocar a resolução do buffer em tempo real.
+const GROUP: StringName = &"light_fields"
 
 var _vp: SubViewport
 var _rect: TextureRect
@@ -29,6 +31,8 @@ var _mat: ShaderMaterial
 
 func _ready() -> void:
 	layer = 1
+	add_to_group(GROUP)
+	resolution_scale = float(Settings.quality()["light_scale"])
 	var main_vp := get_viewport()
 	_active += 1
 	main_vp.canvas_cull_mask &= ~GlowLight.LIGHT_LAYER
@@ -64,6 +68,12 @@ func _exit_tree() -> void:
 	var main_vp := get_viewport()
 	if main_vp != null and _active == 0:
 		main_vp.canvas_cull_mask |= GlowLight.LIGHT_LAYER
+
+
+func set_resolution_scale(s: float) -> void:
+	resolution_scale = s
+	if _vp != null:
+		_resize()
 
 
 func _resize() -> void:

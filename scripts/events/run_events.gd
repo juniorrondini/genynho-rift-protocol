@@ -84,7 +84,7 @@ func _ready() -> void:
 	key.position = Vector2(-148, -22)
 	key.size = Vector2(46, 46)
 	_prompt.add_child(key)
-	var key_l := Hud._label(_font, "E", 20, Color("#1A2233"))
+	var key_l := Hud._label(_font, InputSetup.action_label("interact"), 20, Color("#1A2233"))
 	key_l.add_theme_constant_override("outline_size", 0)
 	key_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	key_l.position = Vector2(-148, -19)

@@ -1,7 +1,8 @@
 class_name PauseMenu
 extends CanvasLayer
-## Pausa (Issue #14): mostra a seed da run (reproduzível) e permite copiá-la ou continuar.
-## Ação "pause" (Esc / Start) alterna. Funciona com a árvore pausada (PROCESS_MODE_ALWAYS).
+## Pausa (Issue #14): mostra a seed da run (reproduzível) e permite copiá-la, abrir as
+## configurações (#40) ou continuar. Ação "pause" (Esc / Start) alterna. Funciona com a árvore
+## pausada (PROCESS_MODE_ALWAYS).
 
 const UI := "res://assets/ui/"
 
@@ -15,6 +16,9 @@ var _root: Control
 var _seed_label: Label
 var _copy_button: Button
 var _resume_button: Button
+var _settings_button: Button
+var _panel: Control
+var settings_panel: SettingsPanel
 
 
 func _ready() -> void:
@@ -30,9 +34,10 @@ func _ready() -> void:
 	_root.add_child(dim)
 	var panel := Hud._nine(load(UI + "panel.png"), 24)
 	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.size = Vector2(440, 300)
+	panel.size = Vector2(440, 370)
 	panel.position = -panel.size * 0.5
 	_root.add_child(panel)
+	_panel = panel
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	box.offset_left = 40
@@ -53,6 +58,21 @@ func _ready() -> void:
 	_copy_button = make_button(font, "Copiar seed")
 	_copy_button.pressed.connect(copy_seed)
 	box.add_child(_copy_button)
+	_settings_button = make_button(font, "Configurações")
+	_settings_button.pressed.connect(open_settings)
+	box.add_child(_settings_button)
+	settings_panel = SettingsPanel.new()
+	settings_panel.name = "Settings"
+	settings_panel.visible = false
+	settings_panel.set_anchors_preset(Control.PRESET_CENTER)
+	settings_panel.offset_left = -470
+	settings_panel.offset_right = 470
+	settings_panel.offset_top = -395
+	settings_panel.offset_bottom = 395
+	_root.add_child(settings_panel)
+	settings_panel.closed.connect(func() -> void:
+		_panel.visible = true
+		_settings_button.grab_focus.call_deferred())
 	visible = false
 
 
@@ -60,7 +80,14 @@ func seed_text() -> String:
 	return "Seed  %d" % map_seed
 
 
+func open_settings() -> void:
+	_panel.visible = false
+	settings_panel.visible = true
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if settings_panel != null and settings_panel.visible:
+		return   # o painel trata Esc/B (volta para a pausa)
 	if event.is_action_pressed(&"pause"):
 		toggle()
 		get_viewport().set_input_as_handled()
@@ -81,6 +108,8 @@ func open() -> void:
 
 
 func close() -> void:
+	settings_panel.visible = false
+	_panel.visible = true
 	visible = false
 	get_tree().paused = false
 
