@@ -62,6 +62,26 @@ Debug: `godot --path . -- --screen=occlusion`. A tela inicial é o HUB (`hub`).
   `--auto-hub=S` (tela de fim), `--profile=<nome>` (perfil à parte), `--profile-reset`,
   `--grant-fragments=N` (só no perfil à parte).
 
+### Elites com afixos e baús (#27)
+
+- `AffixDef` (`data/affixes/*.tres`): multiplicadores de vida/velocidade/recarga (aplicados na cópia
+  por `WaveTable.make_elite(base, affixes)`), resistência, recuo, roubo de vida, regeneração,
+  explosão (raio/dano/atraso) e salto do Rift (intervalo/distância).
+- `WaveTable.elite_affix_pool` + `affix_count(t)` (1 afixo; 2 a partir de `elite_double_affix_time`)
+  + `roll_affixes(n, rng)` (distintos). O `SpawnDirector` sorteia com um RNG próprio
+  (`hash([seed, "affixes"])`): mesma seed, mesmos elites.
+- `EliteAffixes` (filho do `Enemy`): resistências no `HurtboxComponent`, `knock_scale`, cura pelo
+  sinal `contact.hit`, regeneração, `DelayedBlast` ao morrer (círculo marcado; dano medido no chão,
+  y × 2), `try_blink()` em direção ao alvo só se o destino for caminhável; partículas por afixo,
+  rastro do Veloz, luz e aura na cor do 1º afixo. `title_of(def)` = nome traduzido + adjetivos.
+- `EliteHud` (CanvasLayer 9, acima do LightField): placa por elite (`EventBus.elite_spawned`) com
+  nome, ícones dos afixos e barra de vida, posicionada pela transformação do canvas.
+- `RunLoot`: em `EventBus.enemy_killed` de elite, `Chest.make(SEALED, hash([seed,"chest",n]))` onde
+  ele caiu. `Chest` abre a 70 px de chão do Genynho; recompensas na tabela `REWARDS` (XP em
+  fragmentos, cura, `LevelUpScreen.grant_bonus(título, sorte)`, `RunState.chest_fragments`).
+  Sprites `chest_<raridade>_<closed|open>` em `tools/art/event_models.py` → `build_assets.py --only events`.
+- Debug/evidência: `--elite-showcase` (três elites com afixos fixos e baús de cada raridade).
+
 ## Combate (componentes)
 
 | Componente | Papel |

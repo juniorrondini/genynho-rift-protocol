@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WaveTable" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="WaveTable" load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/defs/wave_table.gd" id="1_wt"]
 [ext_resource type="Script" path="res://scripts/defs/spawn_group.gd" id="2_sg"]
@@ -6,6 +6,12 @@
 [ext_resource type="Resource" path="res://data/enemies/slime.tres" id="4_slime"]
 [ext_resource type="Resource" path="res://data/enemies/beetle.tres" id="5_beetle"]
 [ext_resource type="Resource" path="res://data/enemies/drone.tres" id="6_drone"]
+[ext_resource type="Resource" path="res://data/affixes/armored.tres" id="20_af"]
+[ext_resource type="Resource" path="res://data/affixes/swift.tres" id="21_af"]
+[ext_resource type="Resource" path="res://data/affixes/vampiric.tres" id="22_af"]
+[ext_resource type="Resource" path="res://data/affixes/explosive.tres" id="23_af"]
+[ext_resource type="Resource" path="res://data/affixes/rift_touched.tres" id="24_af"]
+[ext_resource type="Script" path="res://scripts/defs/affix_def.gd" id="19_ad"]
 
 [sub_resource type="Resource" id="g_slime_pack"]
 script = ExtResource("2_sg")
@@ -74,6 +80,7 @@ max_alive = 140
 groups = Array[ExtResource("2_sg")]([SubResource("g_slime_pack"), SubResource("g_drone_pair"), SubResource("g_slime_swarm"), SubResource("g_beetle_escort"), SubResource("g_drone_screen"), SubResource("g_rift_column")])
 elite_start = 240.0
 elite_interval = 75.0
+elite_affix_pool = Array[ExtResource("19_ad")]([ExtResource("20_af"), ExtResource("21_af"), ExtResource("22_af"), ExtResource("23_af"), ExtResource("24_af")])
 elite_pool = Array[ExtResource("3_ed")]([ExtResource("5_beetle"), ExtResource("6_drone"), ExtResource("4_slime")])
 elite_health_mult = 6.0
 elite_damage_mult = 1.5

@@ -40,6 +40,8 @@ signal weapons_changed(slots: Array)
 # --- Spawn (Issue #20)
 @warning_ignore("unused_signal")
 signal elite_spawned(enemy: Node2D)
+@warning_ignore("unused_signal")
+signal chest_opened(chest: Node2D)
 
 # --- chefes (Issues #28/#29)
 @warning_ignore("unused_signal")

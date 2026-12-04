@@ -62,15 +62,17 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
   · #32 Economia: carteira com ledger auditável, sem duplicação
 - #23 Atributos (StatBlock) · #34 Árvore de talentos (sistema)
 - #36 HUB Núcleo Genesys · #39 retorno ao HUB · #35 Terminal de Talentos (árvore radial com pan/zoom)
+- #27 Elites com 5 afixos, placa com nome/ícones/vida e baú selado garantido (baús de 4 raridades)
 
 ## Em andamento
 
-- Próximas: #30 eventos e recompensas, #27 elites, #37 menu e seleção de personagem, #38 HUD e minimapa.
+- Próximas: #30 eventos e recompensas (baús já prontos), #37 menu e seleção de personagem, #38 HUD e minimapa.
 
 ## Próximos passos
 
 1. Loop meta fechado: HUB → run → vitória/derrota → HUB, com talentos comprados no terminal.
-2. Recompensa na sala secreta e eventos (#30); elites com modificadores (#27).
+2. Eventos no mapa (#30): santuário, fenda instável, terminal antigo, baús nas salas e baú épico
+   na zona secreta, com posicionamento balanceado pela seed.
 
 ## Pendências do ambiente
 

@@ -29,6 +29,10 @@ var dead: bool = false
 var state: State = State.IDLE
 ## Índice nos arrays da Horde (atualizado por ela a cada tick).
 var horde_slot: int = -1
+## Fração do recuo recebido (afixo Blindado reduz, #27).
+var knock_scale: float = 1.0
+## Afixos ativos do elite (null se não houver).
+var elite_affixes: EliteAffixes
 var _state_time: float = 0.0
 var _attack_cd: float = 0.6
 var _lock_dir: Vector2 = Vector2.RIGHT   # direção de tela travada na preparação
@@ -91,6 +95,8 @@ func _apply_definition() -> void:
 	sprite.scale = Vector2.ONE * definition.visual_scale
 	if definition.elite:
 		_add_elite_aura()
+		if not definition.affixes.is_empty():
+			elite_affixes = EliteAffixes.attach(self, definition.affixes)
 	if definition.light_color.a > 0.0:
 		var l := GlowLight.make(Color(definition.light_color, 1.0), definition.light_color.a, 0.8)
 		l.position = Vector2(0, -30)
@@ -338,7 +344,7 @@ func _update_animation() -> void:
 # ------------------------------------------------------------------ dano e morte
 func _on_hurt(info: Damage, _hb: HitboxComponent) -> void:
 	var armored := definition.super_armor and (state == State.WINDUP or state == State.ATTACK)
-	_knock += Vector2(info.knockback.x, info.knockback.y * 0.5) * (0.3 if armored else 1.0)
+	_knock += Vector2(info.knockback.x, info.knockback.y * 0.5) * (0.3 if armored else 1.0) * knock_scale
 	_flash()
 	EventBus.damage_dealt.emit(global_position + Vector2(0, -60), info.amount, info.critical, false)
 	if info.critical:

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AffixDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/affix_def.gd" id="1_a"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_thrusters.png" id="2_i"]
+
+[resource]
+script = ExtResource("1_a")
+id = &"swift"
+display_name = "Veloz"
+description = "Muito mais rápido e ataca com mais frequência."
+color = Color(0.2745, 0.9020, 0.6275, 1)
+icon = ExtResource("2_i")
+speed_mult = 1.45
+cooldown_mult = 0.65
+health_mult = 0.85

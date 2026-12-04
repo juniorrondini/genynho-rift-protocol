@@ -22,6 +22,8 @@ extends Resource
 @export var visual_scale: float = 1.0
 ## Variante elite: aura no chão, caminho próprio por A*, atributos multiplicados.
 @export var elite: bool = false
+## Afixos do elite (#27): multiplicadores já aplicados nesta cópia; comportamentos no EliteAffixes.
+@export var affixes: Array[AffixDef] = []
 
 enum Archetype { CHASER, TANK, RANGED }
 

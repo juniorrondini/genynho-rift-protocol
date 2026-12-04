@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AffixDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/affix_def.gd" id="1_a"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_vampiric.png" id="2_i"]
+
+[resource]
+script = ExtResource("1_a")
+id = &"vampiric"
+display_name = "Vampírico"
+description = "Cura-se a cada golpe no Genynho e regenera aos poucos."
+color = Color(1.0000, 0.3608, 0.4314, 1)
+icon = ExtResource("2_i")
+lifesteal = 0.12
+regen = 0.01

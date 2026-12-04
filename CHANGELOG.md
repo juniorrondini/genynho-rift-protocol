@@ -133,6 +133,15 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 - 9 ícones novos de talento, moldura de nó, tecla de interação e fundo do vazio do Rift
   (`tools/art/talent_icons.py`); `--profile=<nome>` para capturas sem tocar no perfil do jogador.
 
+- Elites com afixos (#27): Blindado, Veloz, Vampírico, Explosivo e Rift-tocado (um afixo; dois a
+  partir de 8 min), sorteados pela seed. Cada afixo muda atributos e comportamento (resistência,
+  rastro, roubo de vida, explosão marcada no chão ao morrer, saltos pelo Rift) e tem partículas e
+  ícone próprios; placa sobre o elite com nome ("Besouro Blindado Vampírico"), ícones e vida.
+- Baús (#27, base do #30): comum, raro, épico e selado, pré-renderizados no Blender (fechado e
+  aberto). Todo elite deixa um baú selado (raro ou épico). Recompensas: XP, cura, escolha extra
+  de carta com sorte maior e Fragmentos de Núcleo.
+- Nomes traduzidos dos inimigos (Besouro, Slime, Drone).
+
 ### Corrigido
 - A iluminação estourava ao trocar de tela (voltar ao HUB, "Nova run"): o mundo novo entra antes de
   o antigo sair, e o LightField que saía devolvia a camada de luz à tela. Agora só o último a sair

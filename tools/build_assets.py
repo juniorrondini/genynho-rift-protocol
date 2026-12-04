@@ -89,6 +89,13 @@ def step_hub(render: bool) -> None:
     run([PY, str(ART / "process_props.py"), str(raw), "assets/art/props/hub", "hub_props"])
 
 
+def step_events(render: bool) -> None:
+    raw = WORK / "events" / "raw"
+    if render:
+        bl("render_props.py", str(raw), "all", "event_models")
+    run([PY, str(ART / "process_props.py"), str(raw), "assets/art/props/events", "event_props"])
+
+
 def step_terrain(_render: bool) -> None:
     run([PY, str(ART / "terrain.py")])
 
@@ -119,7 +126,7 @@ def write_manifest() -> None:
     print(f"manifesto: {len(atlases)} atlas, {len(sprites)} sprites, {len(audio)} sons")
 
 
-STEPS = {"genynho": step_genynho, "slime": step_slime, "beetle": step_beetle, "drone": step_drone, "guardian": step_guardian, "portrait": step_portrait, "props": step_props, "hub": step_hub,
+STEPS = {"genynho": step_genynho, "slime": step_slime, "beetle": step_beetle, "drone": step_drone, "guardian": step_guardian, "portrait": step_portrait, "props": step_props, "hub": step_hub, "events": step_events,
          "terrain": step_terrain, "ui": step_ui, "vfx": step_vfx, "sfx": step_sfx}
 
 
