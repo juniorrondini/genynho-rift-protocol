@@ -151,6 +151,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   personagens futuros bloqueados, com a condição e o progresso do desbloqueio.
 - Configurações: volumes, tremor de tela, tela cheia, VSync e números de dano, gravados na hora.
 - Controle: A confirma, B volta, D-pad e analógico navegam em todos os menus.
+- HUD de combate (#38): barra de escudo sob a vida, XP em número, tempo e abates alinhados à
+  direita, ataque e dash com recarga radial e segundos restantes, recursos da run (fragmentos e
+  baús) e objetivo atual pela fase da arena do chefe ("O Rift abre em mm:ss", "Entre na arena",
+  "Derrote o Guardião").
+- Minimapa: chão do mapa na mesma projeção 2:1, névoa que se revela em volta do Genynho e
+  marcadores de eventos (cinza quando gastos), baús, elites e arena do chefe.
+- Legibilidade: textos do HUD com corpo mínimo 18 (12 px em 1280×720); testado em 1280×720,
+  1920×1080 e 2560×1440. O slot da habilidade ainda sem efeito saiu da barra (volta com o #25).
 - Distribuição pela seed: todo mapa tem ao menos um de cada evento, cópias afastadas entre si e do
   spawn, baús comuns e raros nas salas e um baú épico na sala secreta.
 

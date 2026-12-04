@@ -280,6 +280,19 @@ func _on_died(_source: Node) -> void:
 	EventBus.player_died.emit()
 
 
+## Recargas para o HUD (#38): 0 = pronto, 1 = acabou de usar.
+func attack_cooldown_ratio() -> float:
+	return clampf(_fire_cooldown / weapon.cooldown, 0.0, 1.0) if weapon != null and weapon.cooldown > 0.0 else 0.0
+
+
+func dash_cooldown_ratio() -> float:
+	return clampf(_dash_cooldown_left / dash_cooldown, 0.0, 1.0) if dash_cooldown > 0.0 else 0.0
+
+
+func dash_cooldown_left() -> float:
+	return _dash_cooldown_left
+
+
 ## Pede um ataque na direção de tela `dir` (zero = mira atual). Usado por testes, IA e replay.
 func request_attack(dir: Vector2 = Vector2.ZERO) -> void:
 	_attack_requested = true

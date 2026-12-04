@@ -1,9 +1,12 @@
 class_name Hud
 extends CanvasLayer
-## HUD de combate (versão da cena de referência; expandido na Issue #38).
-## Retrato + vida/escudo + nível/XP + slots de habilidade + tempo e abates.
+## HUD de combate (Issue #38): retrato, vida e escudo, nível e XP, ataque e dash com recarga,
+## armas, tempo, abates, recursos da run (fragmentos, baús), minimapa e objetivo atual.
+## Base 1920×1080 (stretch canvas_items): textos >= MIN_FONT para ler em 1280×720.
 
 const UI := "res://assets/ui/"
+## Menor corpo de texto do HUD (vira 12 px em 1280×720).
+const MIN_FONT: int = 18
 
 var _hp: TextureProgressBar
 var _xp: TextureProgressBar
@@ -47,9 +50,18 @@ func _ready() -> void:
 	_hp = _bar("bar_hp", Vector2(172, 60), Vector2(320, 26))
 	_hp.value = 100
 	root.add_child(_hp)
-	_hp_text = _label(font, "100 / 100", 16, Color("#FFE3E8"))
-	_hp_text.position = Vector2(186, 61)
+	_hp_text = _label(font, "100 / 100", 18, Color("#FFE3E8"))
+	_hp_text.position = Vector2(186, 59)
 	root.add_child(_hp_text)
+	_shield_bar = TextureProgressBar.new()
+	_shield_bar.texture_under = load(UI + "bar_xp_frame.png")
+	_shield_bar.texture_progress = load(UI + "bar_shield_fill.png")
+	_shield_bar.nine_patch_stretch = true
+	_shield_bar.position = Vector2(172, 92)
+	_shield_bar.size = Vector2(320, 12)
+	_shield_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shield_bar.visible = false
+	root.add_child(_shield_bar)
 
 	# --- barra de XP (topo central)
 	_xp = _bar("bar_xp", Vector2(0, 0), Vector2(520, 12))
@@ -57,25 +69,70 @@ func _ready() -> void:
 	_xp.position = Vector2(-260, 18)
 	_xp.value = 0
 	root.add_child(_xp)
+	_xp_text = _label(font, "", 18, Color("#A8F7FF"))
+	_xp_text.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_xp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_xp_text.position = Vector2(-260, 34)
+	_xp_text.size = Vector2(520, 24)
+	root.add_child(_xp_text)
 
 	# --- tempo e abates (canto superior direito)
-	_time_label = _label(font, "00:00", 30, Color("#F4F6FA"))
+	_time_label = _label(font, "00:00", 34, Color("#F4F6FA"))
 	_time_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_time_label.position = Vector2(-150, 22)
+	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_time_label.position = Vector2(-344, 20)
+	_time_label.size = Vector2(320, 40)
 	root.add_child(_time_label)
 	_kills_label = _label(font, "0 abates", 20, Color("#A8F7FF"))
 	_kills_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_kills_label.position = Vector2(-150, 60)
+	_kills_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_kills_label.position = Vector2(-344, 60)
+	_kills_label.size = Vector2(320, 26)
 	root.add_child(_kills_label)
+	# --- minimapa, objetivo e recursos (direita)
+	_side = Control.new()
+	_side.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_side.position = Vector2(-324, 96)
+	_side.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_side)
+	minimap = Minimap.new()
+	minimap.name = "Minimap"
+	minimap.visible = false
+	_side.add_child(minimap)
+	_info_bg = _nine(load(UI + "panel.png"), 18)
+	_info_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_side.add_child(_info_bg)
+	_objective = _label(font, "", 18, Color("#F4F6FA"))
+	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_objective.position = Vector2(16, 0)
+	_objective.size = Vector2(268, 0)
+	_side.add_child(_objective)
+	_resources = HBoxContainer.new()
+	_resources.add_theme_constant_override(&"separation", 8)
+	_side.add_child(_resources)
+	var frag_icon := TextureRect.new()
+	frag_icon.texture = load(UI + "icon_fragment.png")
+	frag_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	frag_icon.custom_minimum_size = Vector2(28, 28)
+	_resources.add_child(frag_icon)
+	_fragments_label = _label(font, "0", 20, Color("#FFB066"))
+	_resources.add_child(_fragments_label)
+	_chests_label = _label(font, "", 18, Color("#FFD27A"))
+	_resources.add_child(_chests_label)
+	_layout_side()
 
 	# --- habilidades (inferior central)
 	var bar := HBoxContainer.new()
 	bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	bar.position = Vector2(-130, -110)
+	bar.position = Vector2(-83, -116)
 	bar.add_theme_constant_override("separation", 22)
 	root.add_child(bar)
-	for spec in [["pulse", "LMB"], ["overload", "E"], ["dash", "ESPAÇO"]]:
-		bar.add_child(_slot(font, spec[0], spec[1]))
+	# ataque e dash, com a recarga real do jogador (a habilidade ativa entra com a Issue #25)
+	for spec in [["pulse", "LMB", &"attack"], ["dash", "ESPAÇO", &"dash"]]:
+		var s := _slot(font, spec[0], spec[1])
+		s.name = "Slot_%s" % spec[2]
+		bar.add_child(s)
+		cooldowns[spec[2]] = s.get_node(^"Cooldown")
 
 	# --- armas e níveis (inferior esquerdo, Issue #24)
 	_weapons_box = HBoxContainer.new()
@@ -153,8 +210,8 @@ func _on_weapons_changed(slots: Array) -> void:
 		icon.position = Vector2(8, 8)
 		icon.size = Vector2(48, 48)
 		cell.add_child(icon)
-		var lv := _label(_font, "Nv %d" % int(s["level"]), 15, Color("#FFB066"))
-		lv.position = Vector2(14, 56)
+		var lv := _label(_font, "Nv %d" % int(s["level"]), 18, Color("#FFB066"))
+		lv.position = Vector2(12, 54)
 		cell.add_child(lv)
 		_weapons_box.add_child(cell)
 
@@ -261,6 +318,7 @@ func _on_player_spawned(p: Node2D) -> void:
 		if not pl.health.shield_changed.is_connected(_on_shield_changed.bind(pl)):
 			pl.health.shield_changed.connect(_on_shield_changed.bind(pl))
 		_shield = pl.health.shield
+		_shield_max = pl.health.max_shield
 		_set_hp(pl.health.health, pl.health.max_health)
 
 
@@ -292,8 +350,9 @@ func _on_healed(_amount: float, pl: Player) -> void:
 var _shield: float = 0.0
 
 
-func _on_shield_changed(current: float, _maximum: float, pl: Player) -> void:
+func _on_shield_changed(current: float, maximum: float, pl: Player) -> void:
 	_shield = current
+	_shield_max = maximum
 	_set_hp(pl.health.health, pl.health.max_health)
 
 
@@ -303,6 +362,86 @@ func _set_hp(current: float, maximum: float) -> void:
 	_hp_text.text = "%d / %d" % [ceili(minf(current, maximum)), ceili(maximum)]
 	if _shield >= 1.0:
 		_hp_text.text += "  ·  escudo %d" % floori(_shield)
+	_shield_bar.visible = _shield_max > 0.0
+	_shield_bar.max_value = maxf(_shield_max, 1.0)
+	_shield_bar.value = _shield
+
+
+var minimap: Minimap
+var cooldowns: Dictionary = {}   # &"attack"/&"dash" -> TextureProgressBar (radial)
+var _shield_bar: TextureProgressBar
+var _shield_max: float = 0.0
+var _xp_text: Label
+var _side: Control
+var _info_bg: NinePatchRect
+var _objective: Label
+var _resources: HBoxContainer
+var _fragments_label: Label
+var _chests_label: Label
+var _player: Player
+var _arena: BossArena
+
+
+## Liga o minimapa à run (RunWorld chama depois de gerar o mapa e os eventos).
+func setup_minimap(m: MapData, to_world: Callable, p: Node2D, ev: RunEvents, arena: BossArena) -> void:
+	_arena = arena
+	minimap.setup(m, to_world, p, ev, arena.center if arena != null else Vector2.INF)
+	minimap.visible = true
+	_layout_side()
+
+
+func _layout_side() -> void:
+	var y := 0.0
+	if minimap.visible:
+		y = Minimap.SIZE.y + 10.0
+	var obj_h := maxf(_objective.get_combined_minimum_size().y, 24.0)
+	_objective.position = Vector2(16, y + 12.0)
+	_objective.size.y = obj_h
+	_resources.position = Vector2(16, y + 12.0 + obj_h + 6.0)
+	_info_bg.position = Vector2(0, y)
+	_info_bg.size = Vector2(Minimap.SIZE.x, obj_h + 6.0 + 28.0 + 24.0)
+
+
+## Objetivo atual, pelo estado da arena do chefe (#29) e do relógio da run.
+func objective_text() -> String:
+	if _arena != null and is_instance_valid(_arena):
+		match _arena.phase:
+			BossArena.Phase.DORMANT:
+				var left := maxf(0.0, _arena.open_time - (GameState.run.time if GameState.run != null else 0.0))
+				return "O Rift abre em %02d:%02d" % [int(left) / 60, int(left) % 60]
+			BossArena.Phase.OPEN:
+				return "Entre na arena do Guardião"
+			BossArena.Phase.FIGHT:
+				return "Derrote o Guardião do Núcleo"
+			_:
+				return "Núcleo estabilizado"
+	return "Sobreviva à horda"
+
+
+func _update_widgets() -> void:
+	if _player == null or not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group(&"player") as Player
+	if _player != null:
+		_set_cooldown(&"attack", _player.attack_cooldown_ratio(), 0.0)
+		_set_cooldown(&"dash", _player.dash_cooldown_ratio(), _player.dash_cooldown_left())
+	if GameState.run != null:
+		_xp_text.text = "%d / %d XP" % [GameState.run.xp, GameState.xp_to_next()]
+		_fragments_label.text = str(GameState.fragments_earned())
+		_chests_label.text = "  ·  %d baús" % GameState.run.chests if GameState.run.chests > 0 else ""
+	_xp_text.visible = not _boss_box.visible   # o nome do chefe ocupa essa faixa
+	var obj := objective_text()
+	if _objective.text != obj:
+		_objective.text = obj
+		_layout_side()
+
+
+func _set_cooldown(id: StringName, ratio: float, seconds: float) -> void:
+	var cd := cooldowns.get(id) as TextureProgressBar
+	if cd == null:
+		return
+	cd.value = ratio * 100.0
+	var secs := cd.get_node(^"Seconds") as Label
+	secs.text = "%.1f" % seconds if seconds >= 0.1 else ""
 
 
 func _process(delta: float) -> void:
@@ -314,6 +453,7 @@ func _process(delta: float) -> void:
 	_time_label.text = "%02d:%02d" % [int(t) / 60, int(t) % 60]
 	_update_arrow()
 	_kills_label.text = "%d abates" % kills
+	_update_widgets()
 
 
 func _bar(prefix: String, pos: Vector2, sz: Vector2) -> TextureProgressBar:
@@ -337,9 +477,25 @@ func _slot(font: Font, icon: String, key: String) -> Control:
 	ic.texture = load(UI + "icon_%s.png" % icon)
 	ic.position = Vector2(4, 4)
 	c.add_child(ic)
-	var k := _label(font, key, 13, Color("#FFB066"))
-	k.position = Vector2(0, 72)
-	k.size = Vector2(72, 18)
+	# recarga: setor escuro que esvazia + segundos restantes
+	var cd := TextureProgressBar.new()
+	cd.name = "Cooldown"
+	cd.texture_progress = load(UI + "slot.png")
+	cd.fill_mode = TextureProgressBar.FILL_COUNTER_CLOCKWISE
+	cd.tint_progress = Color(0.02, 0.03, 0.08, 0.72)
+	cd.max_value = 100.0
+	cd.value = 0.0
+	cd.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(cd)
+	var secs := _label(font, "", 20, Color("#F4F6FA"))
+	secs.name = "Seconds"
+	secs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	secs.position = Vector2(0, 22)
+	secs.size = Vector2(72, 26)
+	cd.add_child(secs)
+	var k := _label(font, key, 18, Color("#FFB066"))
+	k.position = Vector2(-14, 72)
+	k.size = Vector2(100, 24)
 	k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	c.add_child(k)
 	return c
