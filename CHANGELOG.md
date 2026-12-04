@@ -4,7 +4,16 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+## [1.0.0] - 2026-12-04
+
+Primeira release jogável. Notas: `docs/releases/v1.0.0.md`. QA: `docs/QA_v1.0.0.md`.
+Builds Windows e Linux na página de Releases do GitHub.
+
 ### Adicionado
+- Release v1.0.0 (#50):
+  - checklist de QA executado (`docs/QA_v1.0.0.md`);
+  - notas da release;
+  - screenshots de marketing (`docs/marketing/`).
 - Pipeline de builds (#47):
   - presets de export para Windows e Linux, com o `.pck` embutido;
   - workflow `release`: testes, exports, smoke test dos dois executáveis em runners limpos, zips
@@ -249,6 +258,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   spawn, baús comuns e raros nas salas e um baú épico na sala secreta.
 
 ### Corrigido
+- Menu principal: o rodapé mostrava "v0.4" fixo; agora mostra a versão do projeto.
 - Árvore de talentos no controle: o D-pad para cima/baixo dava zoom em vez de mover a seleção
   (o zoom fica no LB/RB); o pan pelo analógico direito lia só o controle 0.
 - Projétil teleguiado que atravessa largava o alvo já atingido só quando ele morria, e ficava

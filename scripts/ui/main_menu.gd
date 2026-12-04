@@ -333,7 +333,8 @@ func _build_main() -> void:
 		b.pressed.connect(spec[2])
 		col.add_child(b)
 		buttons[spec[0]] = b
-	var foot := Hud._label(_font_body, "Enter / A confirmar   ·   Esc / B voltar   ·   v0.4", 15, Color("#8E9BB3"))
+	var ver := String(ProjectSettings.get_setting("application/config/version", ""))
+	var foot := Hud._label(_font_body, "Enter / A confirmar   ·   Esc / B voltar   ·   v%s" % ver, 15, Color("#8E9BB3"))
 	foot.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	foot.position = Vector2(110, -56)
 	_main.add_child(foot)
