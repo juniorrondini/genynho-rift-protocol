@@ -7,7 +7,7 @@ _Última atualização: 2026-12-04_
 | Item | Estado |
 |---|---|
 | Fase | **v1.0 lançada**: backlog #1–#50 concluído |
-| Versão | **v1.0.0** lançada em 2026-12-04 |
+| Versão | **v1.1.0** lançada em 2026-12-04 (abertura cinemática); v1.0.0 no mesmo dia |
 | Repositório | `juniorrondini/genynho-rift-protocol` (público desde 2026-12-04, autorizado pelo dono) |
 | CI | GitHub Actions `ci` — testes Godot headless + validação de assets; `main` protegida (checks `tests` e `assets` obrigatórios, também para admins) |
 
@@ -82,12 +82,13 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 
 ## Em andamento
 
+- #87 Cinemática de abertura (Blender, modelos do jogo) e menu com céu animado — release v1.1.0
 - #50 Release v1.0.0 publicada (builds Windows/Linux, notas, QA). Próximo ciclo: biomas 3–5, personagens.
 
 ## Próximos passos
 
 1. Loop meta fechado: HUB → run → vitória/derrota → HUB, com talentos comprados no terminal.
-2. Planejar a v1.1 (biomas 3–5, novos personagens, cinemática de abertura).
+2. Planejar a v1.2 (biomas 3–5, novos personagens).
 
 ## Pendências do ambiente
 
