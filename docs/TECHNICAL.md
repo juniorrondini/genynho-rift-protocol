@@ -171,6 +171,21 @@ Debug: `godot --path . -- --screen=occlusion`. A tela inicial é o HUB (`hub`).
   teleguiado do `ProjectilePool`.
 - Debug/evidência: `--evolutions=ion_storm,solar_crown,...` cumpre a receita e evolui.
 
+### Configurações (#40)
+
+- `Settings` ganhou `video/quality` (0–2; padrão 1 = luz como antes), `video/resolution` (modo
+  janela; `--resolution` na linha de comando tem precedência) e `controls/<ação>` (physical
+  keycode da tecla principal). `Settings.quality()` devolve o perfil: escala do buffer do
+  `LightField` (grupo `light_fields`, troca na hora por `set_resolution_scale`), fração das
+  partículas de ambiente (grupo `quality_particles`, meta `base_amount`) e MSAA 2D do viewport.
+- Remapeamento: `Settings.bind_key(ação, tecla)` troca com a ação que já usava a tecla;
+  `InputSetup.rebind` troca só a tecla principal (setas e outras secundárias ficam) e tira a tecla
+  das secundárias de outras ações; `reset_controls()` volta o padrão. `InputSetup.action_label`
+  dá o rótulo (ESPAÇO, ESC…) para HUD e avisos.
+- `SettingsPanel` em abas (Áudio, Vídeo, Jogo, Controles); LB/RB trocam de aba; captura de tecla
+  em `_input` (Esc cancela). Aberto pelo menu e pela pausa (`PauseMenu.open_settings`).
+- Debug/evidência: `--menu-open=settings --settings-tab=N [--settings-listen=ação]`.
+
 ## Combate (componentes)
 
 | Componente | Papel |

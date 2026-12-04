@@ -128,11 +128,15 @@ func _ready() -> void:
 	bar.add_theme_constant_override("separation", 22)
 	root.add_child(bar)
 	# ataque e dash, com a recarga real do jogador (a habilidade ativa entra com a Issue #25)
-	for spec in [["pulse", "LMB", &"attack"], ["overload", "Q", &"ability"], ["dash", "ESPAÇO", &"dash"]]:
+	for spec in [["pulse", "LMB", &"attack"], ["overload", "", &"ability"], ["dash", "", &"dash"]]:
 		var s := _slot(font, spec[0], spec[1])
 		s.name = "Slot_%s" % spec[2]
 		bar.add_child(s)
 		cooldowns[spec[2]] = s.get_node(^"Cooldown")
+		if spec[1] == "":
+			key_labels[spec[2]] = s.get_node(^"Key")
+	_refresh_keys()
+	Settings.changed.connect(_on_setting_changed)
 
 	# --- armas e níveis (inferior esquerdo, Issue #24)
 	_weapons_box = HBoxContainer.new()
@@ -370,6 +374,8 @@ func _set_hp(current: float, maximum: float) -> void:
 
 
 var minimap: Minimap
+## Rótulos de tecla dos slots remapeáveis (#40): &"ability"/&"dash" -> Label.
+var key_labels: Dictionary = {}
 var cooldowns: Dictionary = {}   # &"attack"/&"dash" -> TextureProgressBar (radial)
 var _shield_bar: TextureProgressBar
 var _shield_max: float = 0.0
@@ -382,6 +388,21 @@ var _fragments_label: Label
 var _chests_label: Label
 var _player: Player
 var _arena: BossArena
+
+
+func _refresh_keys() -> void:
+	for id: StringName in key_labels:
+		(key_labels[id] as Label).text = InputSetup.action_label(String(id))
+
+
+func _on_setting_changed(key: String, _value: Variant) -> void:
+	if key.begins_with("controls/"):
+		_refresh_keys()
+
+
+func _exit_tree() -> void:
+	if Settings.changed.is_connected(_on_setting_changed):
+		Settings.changed.disconnect(_on_setting_changed)
 
 
 ## Liga o minimapa à run (RunWorld chama depois de gerar o mapa e os eventos).
@@ -498,6 +519,7 @@ func _slot(font: Font, icon: String, key: String) -> Control:
 	secs.size = Vector2(72, 26)
 	cd.add_child(secs)
 	var k := _label(font, key, 18, Color("#FFB066"))
+	k.name = "Key"
 	k.position = Vector2(-14, 72)
 	k.size = Vector2(100, 24)
 	k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
