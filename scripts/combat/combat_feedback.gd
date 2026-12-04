@@ -28,6 +28,10 @@ const XP_COMBO_MAX: int = 12
 var _xp_combo: int = 0
 var _xp_last: float = -10.0
 var _ring_frames: SpriteFrames
+## Faíscas de corrupção ao derrotar inimigos (#43): pool fixo, quantidade pela qualidade.
+const BURST_POOL: int = 12
+var bursts: Array[CPUParticles2D] = []
+var _burst_next: int = 0
 
 
 func _ready() -> void:
@@ -139,6 +143,58 @@ func _on_player_dashed(pos: Vector2) -> void:
 
 func _on_enemy_killed(enemy: Node2D, _xp_value: int) -> void:
 	Sfx.play(&"enemy_death", enemy.global_position, -1.0, 0.12)
+	var def := enemy.get(&"definition") as EnemyDef
+	burst(enemy.global_position + Vector2(0, -18), def != null and def.elite)
+
+
+## Faíscas magenta que se espalham e apagam; com brilho, contam como luz (halo no LightField).
+## Retorna o emissor usado (null na qualidade baixa).
+func burst(at: Vector2, big: bool = false) -> CPUParticles2D:
+	var amount := int(Settings.quality().get("burst", 0)) * (2 if big else 1)
+	if amount <= 0:
+		return null
+	if bursts.is_empty():
+		for i in BURST_POOL:
+			bursts.append(_make_burst())
+	var p := bursts[_burst_next]
+	_burst_next = (_burst_next + 1) % bursts.size()
+	if p.amount != amount:
+		p.amount = amount
+	p.global_position = at
+	p.restart()
+	return p
+
+
+func _make_burst() -> CPUParticles2D:
+	var p := CPUParticles2D.new()
+	p.texture = load("res://assets/effects/spark_magenta.png")
+	p.one_shot = true
+	p.emitting = false
+	p.explosiveness = 0.9
+	p.lifetime = 0.55
+	p.amount = 8
+	p.direction = Vector2(0, -1)
+	p.spread = 180.0
+	p.gravity = Vector2(0, 260)
+	p.initial_velocity_min = 70.0
+	p.initial_velocity_max = 190.0
+	p.damping_min = 60.0
+	p.damping_max = 120.0
+	p.scale_amount_min = 0.35
+	p.scale_amount_max = 0.8
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1, 1, 1, 1))
+	ramp.set_color(ramp.get_point_count() - 1, Color(1, 0.6, 1, 0))
+	p.color_ramp = ramp
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	p.material = mat
+	p.z_as_relative = false
+	p.z_index = 40
+	p.visibility_layer |= GlowLight.LIGHT_LAYER
+	p.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(p)
+	return p
 
 
 func _on_xp_collected(pos: Vector2, _value: int) -> void:

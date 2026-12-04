@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BiomeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/biome_def.gd" id="1_bd"]
+
+[resource]
+script = ExtResource("1_bd")
+id = &"forest"
+display_name = "Floresta Corrompida"
+ambient = Color(0.5607843, 0.6509804, 0.7882353, 1)
+glow_threshold = 0.5
+glow_tint = Color(0.92, 0.88, 1, 1)
+music = &"forest"
+ambience = &"forest"

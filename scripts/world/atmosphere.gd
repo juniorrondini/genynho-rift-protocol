@@ -4,11 +4,11 @@ extends RefCounted
 ## jogador. Compartilhada pela cena de referência e pela run procedural (#14).
 
 
-static func setup(parent: Node, player: Node2D, lights: bool) -> void:
+static func setup(parent: Node, player: Node2D, lights: bool, biome: StringName = &"forest") -> void:
 	if lights:
 		var lf := LightField.new()
 		lf.name = "LightField"
-		lf.ambient = Color("#8FA6C9")
+		lf.apply_biome(BiomeDef.get_def(biome))   # luz ambiente e brilho do bioma (#43)
 		parent.add_child(lf)
 	var spores := CPUParticles2D.new()
 	spores.texture = load("res://assets/effects/spore.png")

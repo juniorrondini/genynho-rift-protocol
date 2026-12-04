@@ -71,7 +71,7 @@ func test_quality_applies_live() -> void:
 	t.eq(lf.get_viewport().msaa_2d, Viewport.MSAA_DISABLED, "sem MSAA na baixa")
 	Settings.set_value("video/quality", 2)
 	t.eq(lf.get_viewport().msaa_2d, Viewport.MSAA_2X, "MSAA 2x na alta")
-	t.eq(cp.amount, 70, "partículas de volta")
+	t.eq(cp.amount, 98, "alta: mais partículas de ambiente (#43)")
 
 
 func test_values_persist() -> void:

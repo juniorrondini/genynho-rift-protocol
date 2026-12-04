@@ -32,11 +32,12 @@ const DEFAULTS := {
 ## Volume -> barramento (#42). O UI não tem volume próprio: envia para o SFX.
 const BUSES := {"audio/master": "Master", "audio/music": "Music", "audio/sfx": "SFX", "audio/ambience": "Ambience"}
 const QUALITY_NAMES: PackedStringArray = ["Baixa", "Média", "Alta"]
-## Por nível de qualidade: resolução do buffer de luz, fração das partículas de ambiente, MSAA 2D.
+## Por nível de qualidade: resolução do buffer de luz, fração das partículas de ambiente, MSAA 2D,
+## brilho das luzes (força e anéis de amostras, #43) e faíscas por inimigo derrotado (#43).
 const QUALITY := [
-	{"light_scale": 0.25, "particles": 0.4, "msaa": Viewport.MSAA_DISABLED},
-	{"light_scale": 0.5, "particles": 1.0, "msaa": Viewport.MSAA_DISABLED},
-	{"light_scale": 0.75, "particles": 1.0, "msaa": Viewport.MSAA_2X},
+	{"light_scale": 0.25, "particles": 0.4, "msaa": Viewport.MSAA_DISABLED, "glow": 0.0, "glow_rings": 0, "burst": 0},
+	{"light_scale": 0.5, "particles": 1.0, "msaa": Viewport.MSAA_DISABLED, "glow": 0.3, "glow_rings": 1, "burst": 8},
+	{"light_scale": 0.75, "particles": 1.4, "msaa": Viewport.MSAA_2X, "glow": 0.45, "glow_rings": 2, "burst": 16},
 ]
 const RESOLUTIONS: PackedStringArray = ["1280x720", "1600x900", "1920x1080", "2560x1440"]
 ## Grupo dos emissores de ambiente que seguem a qualidade (meta `base_amount`).
@@ -48,6 +49,9 @@ var _values: Dictionary = {}
 
 func _ready() -> void:
 	load_settings()
+	for a in OS.get_cmdline_user_args():   # comparativos de qualidade (#43): não grava
+		if a.begins_with("--quality="):
+			_values["video/quality"] = clampi(int(a.get_slice("=", 1)), 0, QUALITY.size() - 1)
 	apply_all()
 
 
@@ -147,7 +151,7 @@ func _apply(key: String, value: Variant) -> void:
 			if tree != null:
 				tree.root.msaa_2d = q["msaa"]
 				for lf in tree.get_nodes_in_group(LightField.GROUP):
-					(lf as LightField).set_resolution_scale(q["light_scale"])
+					(lf as LightField).apply_quality(q)
 				for n in tree.get_nodes_in_group(PARTICLES_GROUP):
 					var cp := n as CPUParticles2D
 					if cp != null:

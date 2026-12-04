@@ -188,6 +188,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   Genesys (menu/HUB), Floresta Corrompida (bioma 1) e Guardião (chefe), mais o ambiente da
   floresta; transição cruzada pelo autoload `Music`. Botões, foco e cancelar tocam sozinhos.
   Licenças registradas por arquivo em `docs/ASSET_LICENSES.md`.
+- Iluminação e VFX (#43): luz por bioma (`BiomeDef` em `data/biomes/`: ambiente — o papel do
+  CanvasModulate —, limiar e tom do brilho, música); brilho (halo em volta das fontes de luz) na
+  média e na alta; inimigos derrotados dissolvem com borda do Rift e soltam faíscas que brilham
+  (quantidade pela qualidade); alta com mais partículas de ambiente. Comparativo baixa/alta em
+  `docs/screenshots/lighting_low_vs_high_v0.4.webp`; flag `--quality=N` para capturas.
 
 - Distribuição pela seed: todo mapa tem ao menos um de cada evento, cópias afastadas entre si e do
   spawn, baús comuns e raros nas salas e um baú épico na sala secreta.

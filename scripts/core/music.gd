@@ -12,10 +12,6 @@ const TRACKS := {
 const AMBIENCES := {
 	&"forest": "res://assets/audio/music/forest_amb.wav",
 }
-## Bioma -> faixa e ambiente. Novos biomas entram aqui com as faixas geradas no pipeline.
-const BIOMES := {
-	&"forest": {"music": &"forest", "ambience": &"forest"},
-}
 const FADE: float = 1.2
 const TRACK_DB: float = -4.0       ## música abaixo dos efeitos
 const AMBIENCE_DB: float = -2.0
@@ -91,12 +87,14 @@ func stop_ambience(fade: float = FADE) -> void:
 	play_ambience(&"", fade)
 
 
-## Música e ambiente do bioma da run.
+## Música e ambiente do bioma da run (`BiomeDef`, #43).
 func enter_biome(id: StringName) -> void:
-	var b: Dictionary = BIOMES.get(id, BIOMES[&"forest"])
-	biome = id
-	play(b["music"])
-	play_ambience(b["ambience"])
+	var b := BiomeDef.get_def(id)
+	if b == null:
+		b = BiomeDef.get_def(&"forest")
+	biome = b.id
+	play(b.music)
+	play_ambience(b.ambience)
 
 
 ## Telas fora da run (menu, HUB): faixa do Núcleo, sem ambiente de bioma.
