@@ -3,4 +3,4 @@ extends TestCase
 
 
 func test_gate_must_fail() -> void:
-	assert_eq(1, 2, "falha proposital")
+	t.eq(1, 2, "falha proposital")
