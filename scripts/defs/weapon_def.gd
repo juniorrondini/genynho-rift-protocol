@@ -15,7 +15,7 @@ extends Resource
 @export var description: String = ""
 
 ## Padrão de ataque (Issue #24): projétil disparado, orbes em volta do jogador, raio que salta.
-enum Pattern { PROJECTILE, ORBIT, CHAIN }
+enum Pattern { PROJECTILE, ORBIT, CHAIN, VORTEX }
 @export var pattern: Pattern = Pattern.PROJECTILE
 ## Projéteis por disparo (em leque de `spread_deg`), orbes em volta ou alvos do raio.
 @export var count: int = 1
@@ -54,6 +54,21 @@ enum Pattern { PROJECTILE, ORBIT, CHAIN }
 @export var homing_turn_deg: float = 0.0
 @export var homing_range: float = 320.0
 
+@export_group("Evolução (#26)")
+## Tempestade de Íons: descarga em área em cada alvo do raio (`storm_damage_scale` do dano).
+@export var storm_radius: float = 0.0
+@export var storm_damage_scale: float = 0.5
+## Coroa Solar: acertos dos orbes incendeiam (dano por segundo por `ignite_time` s).
+@export var ignite_dps: float = 0.0
+@export var ignite_time: float = 0.0
+## Singularidade (padrão VORTEX): raio de atração no chão, força, duração e dano periódico;
+## `damage` é o da implosão no fim.
+@export var vortex_radius: float = 0.0
+@export var vortex_pull: float = 0.0
+@export var vortex_duration: float = 0.0
+@export var vortex_tick: float = 0.25
+@export var vortex_tick_damage: float = 0.0
+
 
 func validate() -> PackedStringArray:
 	var errs := PackedStringArray()
@@ -76,6 +91,10 @@ func validate() -> PackedStringArray:
 		errs.append("%s: pierce/bounces/split_count devem ser >= 0" % id)
 	if projectile_radius <= 0.0:
 		errs.append("%s: projectile_radius deve ser > 0" % id)
+	if pattern == Pattern.VORTEX and (vortex_radius <= 0.0 or vortex_duration <= 0.0 or vortex_tick <= 0.0):
+		errs.append("%s: vórtice precisa de raio, duração e intervalo > 0" % id)
+	if ignite_dps < 0.0 or storm_radius < 0.0:
+		errs.append("%s: valores de evolução negativos" % id)
 	return errs
 
 

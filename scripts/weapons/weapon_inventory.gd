@@ -84,6 +84,8 @@ func leveled(base: WeaponDef, level: int) -> WeaponDef:
 	w.orbit_radius *= area
 	w.chain_range *= area
 	w.projectile_radius *= area
+	w.storm_radius *= area
+	w.vortex_radius *= area
 	return w
 
 
@@ -101,6 +103,20 @@ func _restat(i: int) -> void:
 	var ex: Node = s["executor"]
 	if ex != null and ex.has_method(&"set_stats"):
 		ex.call(&"set_stats", s["stats"])
+
+
+## Evolução (#26): troca a arma `from_id` por `result` (nível 1, mesmo slot), com executor novo.
+func evolve(from_id: StringName, result: WeaponDef) -> bool:
+	var i := _find(from_id)
+	if i < 0 or result == null:
+		return false
+	var ex: Variant = slots[i]["executor"]
+	if is_instance_valid(ex):
+		(ex as Node).queue_free()
+	slots[i] = {"base": result, "level": 1, "stats": leveled(result, 1), "executor": null}
+	_attach(i)
+	_emit()
+	return true
 
 
 ## Arma de projétil principal (a que o Player dispara por mira/auto).
@@ -143,9 +159,11 @@ func _attach(i: int) -> void:
 			ex = OrbitExecutor.new()
 		WeaponDef.Pattern.CHAIN:
 			ex = ChainExecutor.new()
+		WeaponDef.Pattern.VORTEX:
+			ex = VortexExecutor.new()
 	if ex == null:
 		return
-	ex.name = "%sExecutor" % String(stats.id).capitalize()
+	ex.name = "%sExecutor" % String(stats.id).to_pascal_case()
 	ex.set(&"player", player)
 	ex.call(&"set_stats", stats)
 	slots[i]["executor"] = ex

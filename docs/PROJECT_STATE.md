@@ -67,15 +67,16 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 - #37 Menu principal, seleção de personagem (futuros bloqueados) e configurações; navegação por controle
 - #38 HUD com escudo, recargas, recursos e objetivo; minimapa com névoa e marcadores; legível em 720p
 - #25 Sobrecarga (ativa, Q) com recarga no HUD; 6 passivas no level up com efeito medido nos testes
+- #26 Quatro evoluções (Tempestade de Íons, Coroa Solar, Rede Neural, Singularidade) por receita
 
 ## Em andamento
 
-- Próximas: #26 sinergias e evoluções, #40 configurações e controles, #41 controle.
+- Próximas: #40 configurações e controles, #41 controle, #42 áudio.
 
 ## Próximos passos
 
 1. Loop meta fechado: HUB → run → vitória/derrota → HUB, com talentos comprados no terminal.
-2. Sinergias entre passivas e armas (#26); configurações e remapeamento de controles (#40/#41).
+2. Configurações completas e remapeamento de controles (#40/#41); áudio e música (#42).
 
 ## Pendências do ambiente
 

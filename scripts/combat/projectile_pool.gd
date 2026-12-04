@@ -172,7 +172,8 @@ func _split(i: int, w: WeaponDef) -> void:
 
 func _home(i: int, delta: float, w: WeaponDef, team: int, frame: int) -> void:
 	var t: HurtboxComponent = _target[i]
-	if t == null or not is_instance_valid(t) or not t.can_be_hit():
+	# alvo já atingido (atravessou) também é largado: senão o projétil orbita quem já acertou
+	if t == null or not is_instance_valid(t) or not t.can_be_hit() or (_hits[i] as PackedInt64Array).has(t.get_instance_id()):
 		_target[i] = null
 		if (frame + i) % 6 != 0:   # readquirir alvo a cada 6 ticks, escalonado por projétil
 			return

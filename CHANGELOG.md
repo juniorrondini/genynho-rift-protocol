@@ -167,10 +167,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   do Dash (pulso no ponto de partida do dash). Ícones novos no pipeline de UI e som da Sobrecarga
   sintetizado.
 - Interagir fica só no E/F/Enter (a habilidade saiu do E).
+- Evoluções (#26): arma no nível máximo + passiva ⇒ carta de evolução garantida no level up.
+  Tempestade de Íons (Raios Encadeados + Sobrecarga Energética: 8 saltos com descarga em área),
+  Coroa Solar (Orbes + Núcleo Térmico: cinco sóis que incendeiam), Rede Neural (Pulso +
+  Fragmentação: teleguiado, ricochete e divisão) e Singularidade (Pulso + Eco do Dash: vórtice do
+  Rift que puxa e implode). Ícones dourados e sprite do sol no pipeline; faixa "EVOLUÇÃO" no HUD.
+
 - Distribuição pela seed: todo mapa tem ao menos um de cada evento, cópias afastadas entre si e do
   spawn, baús comuns e raros nas salas e um baú épico na sala secreta.
 
 ### Corrigido
+- Projétil teleguiado que atravessa largava o alvo já atingido só quando ele morria, e ficava
+  orbitando o inimigo sem ir para o próximo (apareceu com a Rede Neural).
 - Sombras de contato largas (Núcleo, estações) eram cortadas em linha reta na borda do recorte;
   agora somem antes da borda.
 - O runner de testes contava como aprovado um teste interrompido por erro de script (o erro aborta

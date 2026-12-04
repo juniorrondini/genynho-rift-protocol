@@ -155,6 +155,22 @@ Debug: `godot --path . -- --screen=occlusion`. A tela inicial é o HUB (`hub`).
 - Debug/evidência: `--passives=id:nível,...` e `--auto-ability` (usa a Sobrecarga com ≥ 3 inimigos
   no raio).
 
+### Evoluções (#26)
+
+- `EvolutionDef` (`data/evolutions/*.tres`): `weapon` no nível máximo + `passive` (nível ≥
+  `passive_level`) ⇒ `result` (arma sem níveis; `validate` exige DPS ≥ o da arma no máximo).
+  `UpgradePool.evolutions`; `UpgradeDrafter.ready_evolutions` e `Kind.EVOLUTION`, sempre a
+  primeira carta quando há receita pronta (a arma que vai evoluir não aparece também para subir).
+- `WeaponInventory.evolve(from_id, result)` troca a arma no mesmo slot e recria o executor;
+  `EventBus.weapon_evolved` ⇒ faixa no HUD. Nomes de executor em PascalCase (`IonStormExecutor`).
+- Mecânicas novas em `WeaponDef` (grupo "Evolução"): `storm_radius`/`storm_damage_scale`
+  (ChainExecutor descarrega em área em cada alvo), `ignite_dps`/`ignite_time` (OrbitExecutor
+  incendeia pelo `PassiveRunner.ignite`, sprite `solar_orb.png`), padrão `VORTEX` com
+  `VortexExecutor` (`vortex_radius`, `vortex_pull` pelo `Enemy.pull`, `vortex_duration`,
+  `vortex_tick`/`vortex_tick_damage`, implosão com `damage`). A Rede Neural usa ricochete, divisão e
+  teleguiado do `ProjectilePool`.
+- Debug/evidência: `--evolutions=ion_storm,solar_crown,...` cumpre a receita e evolui.
+
 ## Combate (componentes)
 
 | Componente | Papel |

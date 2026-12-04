@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EvolutionDef" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/evolution_def.gd" id="1_e"]
+[ext_resource type="Resource" path="res://data/weapons/orbit.tres" id="2_w"]
+[ext_resource type="Resource" path="res://data/passives/thermal_core.tres" id="3_p"]
+[ext_resource type="Resource" path="res://data/weapons/solar_crown.tres" id="4_r"]
+
+[resource]
+script = ExtResource("1_e")
+id = &"solar_crown"
+weapon = ExtResource("2_w")
+passive = ExtResource("3_p")
+passive_level = 1
+result = ExtResource("4_r")

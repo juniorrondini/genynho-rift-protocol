@@ -120,6 +120,16 @@ func _on_enemy_hit(enemy: Node2D, info: Damage) -> void:
 	burning[enemy] = b
 
 
+## Queimadura vinda de fora das passivas (Coroa Solar, #26): renova e fica com o maior dano.
+func ignite(enemy: Node2D, dps: float, duration: float) -> void:
+	if enemy == null or enemy.get(&"dead") == true or dps <= 0.0:
+		return
+	var b: Dictionary = burning.get(enemy, {"tick": BURN_TICK, "dps": 0.0, "left": 0.0})
+	b["dps"] = maxf(float(b["dps"]), dps)
+	b["left"] = maxf(float(b["left"]), duration)
+	burning[enemy] = b
+
+
 func _physics_process(delta: float) -> void:
 	if burning.is_empty():
 		return

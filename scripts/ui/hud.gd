@@ -181,6 +181,8 @@ func _ready() -> void:
 	EventBus.boss_health_changed.connect(_on_boss_health)
 	EventBus.boss_phase_changed.connect(_on_boss_phase)
 	EventBus.boss_defeated.connect(_on_boss_defeated)
+	EventBus.weapon_evolved.connect(func(ev: EvolutionDef) -> void:
+		show_banner("EVOLUÇÃO — %s" % tr(ev.result.name_key).to_upper(), ev.result.description))
 
 	EventBus.player_spawned.connect(_on_player_spawned)
 	EventBus.player_damaged.connect(_on_player_damaged)

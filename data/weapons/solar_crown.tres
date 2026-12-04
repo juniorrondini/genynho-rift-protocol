@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/weapon_def.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_solar_crown.png" id="2_i"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"solar_crown"
+name_key = "WEAPON_SOLAR_CROWN"
+description = "Cinco sóis em órbita que incendeiam."
+damage = 26.0
+cooldown = 1.0
+range_px = 150.0
+knockback = 200.0
+projectile_radius = 26.0
+pattern = 1
+count = 5
+orbit_radius = 150.0
+orbit_speed_deg = 200.0
+orbit_hit_interval = 0.4
+ignite_dps = 10.0
+ignite_time = 3.0
+icon = ExtResource("2_i")

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/weapon_def.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_neural_net.png" id="2_i"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"neural_net"
+name_key = "WEAPON_NEURAL_NET"
+description = "Pulsos que perseguem, ricocheteiam e se dividem."
+damage = 22.0
+cooldown = 0.4
+projectile_speed = 820.0
+range_px = 620.0
+pierce = 1
+knockback = 140.0
+pattern = 0
+count = 3
+spread_deg = 12.0
+bounces = 2
+bounce_range = 300.0
+split_count = 3
+split_damage_scale = 0.5
+homing_turn_deg = 240.0
+homing_range = 340.0
+icon = ExtResource("2_i")

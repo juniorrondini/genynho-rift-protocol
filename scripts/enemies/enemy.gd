@@ -342,6 +342,12 @@ func _update_animation() -> void:
 
 
 # ------------------------------------------------------------------ dano e morte
+## Puxão externo (Singularidade, #26): soma ao empurrão, que decai como o knockback.
+func pull(v: Vector2) -> void:
+	if not dead:
+		_knock += v * knock_scale
+
+
 func _on_hurt(info: Damage, _hb: HitboxComponent) -> void:
 	var armored := definition.super_armor and (state == State.WINDUP or state == State.ATTACK)
 	_knock += Vector2(info.knockback.x, info.knockback.y * 0.5) * (0.3 if armored else 1.0) * knock_scale

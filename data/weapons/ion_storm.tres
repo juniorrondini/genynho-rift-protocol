@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/weapon_def.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_ion_storm.png" id="2_i"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"ion_storm"
+name_key = "WEAPON_ION_STORM"
+description = "Raio em 8 saltos com descarga em área."
+damage = 28.0
+cooldown = 1.0
+range_px = 520.0
+knockback = 90.0
+pattern = 2
+count = 8
+chain_range = 340.0
+storm_radius = 130.0
+storm_damage_scale = 0.5
+icon = ExtResource("2_i")

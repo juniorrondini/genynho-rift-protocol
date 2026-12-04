@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UpgradePool" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="UpgradePool" load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://scripts/progression/upgrade_pool.gd" id="1_p"]
 [ext_resource type="Script" path="res://scripts/defs/upgrade_def.gd" id="2_ud"]
@@ -20,9 +20,15 @@
 [ext_resource type="Resource" path="res://data/passives/reactive_shield.tres" id="p3"]
 [ext_resource type="Resource" path="res://data/passives/data_siphon.tres" id="p4"]
 [ext_resource type="Resource" path="res://data/passives/dash_echo.tres" id="p5"]
+[ext_resource type="Script" path="res://scripts/defs/evolution_def.gd" id="5_ed"]
+[ext_resource type="Resource" path="res://data/evolutions/ion_storm.tres" id="e0"]
+[ext_resource type="Resource" path="res://data/evolutions/solar_crown.tres" id="e1"]
+[ext_resource type="Resource" path="res://data/evolutions/neural_net.tres" id="e2"]
+[ext_resource type="Resource" path="res://data/evolutions/singularity.tres" id="e3"]
 
 [resource]
 script = ExtResource("1_p")
 upgrades = Array[ExtResource("2_ud")]([ExtResource("u0"), ExtResource("u1"), ExtResource("u2"), ExtResource("u3"), ExtResource("u4"), ExtResource("u5"), ExtResource("u6")])
 weapons = Array[ExtResource("3_wd")]([ExtResource("w0"), ExtResource("w1"), ExtResource("w2")])
 passives = Array[ExtResource("4_pd")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2"), ExtResource("p3"), ExtResource("p4"), ExtResource("p5")])
+evolutions = Array[ExtResource("5_ed")]([ExtResource("e0"), ExtResource("e1"), ExtResource("e2"), ExtResource("e3")])
