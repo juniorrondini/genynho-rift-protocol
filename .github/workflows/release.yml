@@ -1,0 +1,116 @@
+name: release
+
+# Builds de Windows e Linux (Issue #47).
+# - tag `v*`: testes, exports, smoke test nos dois sistemas e release publicada com os zips;
+# - pull request que mexe nos presets ou neste workflow, e workflow_dispatch: o mesmo, sem publicar
+#   (os zips ficam como artefato da execução).
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - export_presets.cfg
+      - project.godot
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.7.2
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      ver: ${{ steps.ver.outputs.ver }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: ver
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then echo "ver=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else echo "ver=dev-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"; fi
+      - name: Install Godot and export templates
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+          chmod +x godot
+          curl -sSL -o templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          unzip -q templates.tpz -d tpl
+          mv tpl/templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+          rm -rf tpl templates.tpz godot.zip
+      - name: Import project
+        run: ./godot --headless --path . --import || true
+      - name: Tests
+        run: ./godot --headless --path . -s res://tests/run_tests.gd
+      - name: Export
+        run: |
+          mkdir -p build/windows build/linux
+          ./godot --headless --path . --export-release "Windows Desktop" build/windows/GenynhoRiftProtocol.exe 2>&1 | tee export_win.log
+          ./godot --headless --path . --export-release "Linux" build/linux/GenynhoRiftProtocol.x86_64 2>&1 | tee export_linux.log
+          test -s build/windows/GenynhoRiftProtocol.exe
+          test -s build/linux/GenynhoRiftProtocol.x86_64
+          ls -la build/windows build/linux
+      - name: Smoke test (Linux build, clean runner, no project files)
+        run: |
+          mkdir -p /tmp/clean && cp build/linux/GenynhoRiftProtocol.x86_64 /tmp/clean/
+          cd /tmp/clean
+          timeout 180 ./GenynhoRiftProtocol.x86_64 --headless --quit-after 300 2>&1 | tee smoke.log
+          ! grep -E "SCRIPT ERROR|Failed loading resource|Cannot open file|Parse Error" smoke.log
+      - name: Package
+        env:
+          VER: ${{ steps.ver.outputs.ver }}
+        run: |
+          cp README.md CHANGELOG.md docs/ASSET_LICENSES.md build/windows/
+          cp README.md CHANGELOG.md docs/ASSET_LICENSES.md build/linux/
+          (cd build/windows && zip -qr "../../GenynhoRiftProtocol-${VER}-windows-x86_64.zip" .)
+          (cd build/linux && zip -qr "../../GenynhoRiftProtocol-${VER}-linux-x86_64.zip" .)
+          sha256sum GenynhoRiftProtocol-*.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: builds
+          path: |
+            GenynhoRiftProtocol-*.zip
+            SHA256SUMS.txt
+
+  smoke-windows:
+    # o executável de Windows numa máquina limpa (runner sem Godot nem o projeto)
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: builds
+      - name: Run the Windows build
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem GenynhoRiftProtocol-*-windows-x86_64.zip | Select-Object -First 1
+          Expand-Archive $zip.FullName -DestinationPath game
+          $p = Start-Process -FilePath game/GenynhoRiftProtocol.exe -ArgumentList "--headless", "--quit-after", "300", "--log-file", "$PWD/smoke.log" -Wait -PassThru
+          Get-Content smoke.log
+          if ($p.ExitCode -ne 0) { throw "exit code $($p.ExitCode)" }
+          if (Select-String -Path smoke.log -Pattern "SCRIPT ERROR|Failed loading resource|Cannot open file|Parse Error") { throw "erros no log" }
+
+  publish:
+    needs: [build, smoke-windows]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: builds
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="docs/releases/${GITHUB_REF_NAME}.md"
+          [ -f "$NOTES" ] || NOTES=CHANGELOG.md
+          gh release create "${GITHUB_REF_NAME}" GenynhoRiftProtocol-*.zip SHA256SUMS.txt \
+            --title "Genynho: Rift Protocol ${GITHUB_REF_NAME}" --notes-file "$NOTES"

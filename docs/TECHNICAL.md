@@ -509,6 +509,28 @@ Medições e método: `docs/PERFORMANCE.md` (benchmark `--screen=bench`).
   física de corpo (200 inimigos: ~105 FPS médio, 1% low 56–58).
 - Atlas por conjunto de sprites; `VisibleOnScreenNotifier2D`/culling de decoração.
 
+## Builds e release (Issue #47)
+
+- **`export_presets.cfg`:** presets "Windows Desktop" e "Linux" (x86_64).
+  - O `.pck` vai embutido no executável (`embed_pck`), então o build é um arquivo só.
+  - Ficam de fora `tests/`, `tools/`, `docs/`, `.claude/` e `.github/`.
+  - Os JSON de dados entram pelo `include_filter` (atlas de objetos, mapas).
+  - `modify_resources=false`: editar o ícone e a versão do `.exe` exigiria o rcedit no runner
+    Linux.
+- **`.github/workflows/release.yml`:**
+  - **Gatilhos:** tag `v*`, PR que mexe em presets, `project.godot` ou no próprio workflow, e
+    disparo manual.
+  - **Job `build`** (Ubuntu): instala o Godot 4.7.2 e os export templates oficiais, roda os
+    testes e exporta.
+  - **Smoke test no Linux:** o executável sozinho numa pasta vazia, `--headless --quit-after 300`.
+    Falha se o log tiver `SCRIPT ERROR` ou recurso que não carrega.
+  - **Empacotamento:** zips com README, CHANGELOG e licenças, mais o `SHA256SUMS.txt`.
+  - **Job `smoke-windows`:** roda o `.exe` num runner Windows limpo, sem Godot e sem o projeto.
+  - **Job `publish`** (só em tag): `gh release create` com as notas de
+    `docs/releases/<tag>.md`.
+- **Versão:** `application/config/version` no `project.godot` (vai para a telemetria). A tag da
+  release deve ser a mesma.
+
 ## Save
 
 `user://save/profile.json`: `{ "version": 2, "profile": {...} }` (Issue #33). Escrita em `.tmp` →

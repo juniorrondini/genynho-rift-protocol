@@ -5,6 +5,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 ## [Não lançado]
 
 ### Adicionado
+- Pipeline de builds (#47):
+  - presets de export para Windows e Linux, com o `.pck` embutido;
+  - workflow `release`: testes, exports, smoke test dos dois executáveis em runners limpos, zips
+    com `SHA256SUMS.txt` e release publicada a partir da tag `v*`;
+  - versão do projeto 1.0.0;
+  - README com a seção "Jogar".
 - Auditoria de arte (#48): `tools/art/audit_art.py` aplica o checklist da ART_DIRECTION a 156 itens.
   - Itens auditados: atlas quadro a quadro, objetos, tiles, interface, efeitos e as variantes das
     ruínas recoloridas.

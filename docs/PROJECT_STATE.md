@@ -74,6 +74,7 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 - #43 Iluminação por bioma, brilho e faíscas pela qualidade, dissolução dos inimigos
 - #45 Balanceamento por simulação (30 runs: novato 50 %, veterano 70 %, mestre 100 %; 11,6 min),
   telemetria local opcional
+- #47 Builds Windows/Linux automatizadas (`.github/workflows/release.yml`), com smoke test em runners limpos
 - #48 Auditoria de arte (`docs/ART_AUDIT.md`, `tools/art/audit_art.py`): 156 itens, 0 fora do padrão
 - #46 Benchmarks de estresse (`docs/BENCHMARKS.md`): ≥ 60 FPS médios até 200 inimigos em Média/Alta
 - #49 Bioma 2 Ruínas Digitais jogável: tileset, 17 objetos, 3 inimigos e chefe variantes, música,
@@ -81,12 +82,12 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 
 ## Em andamento
 
-- Próximas: #47, #50 (biomas 3–5 ficam para depois da v1.0).
+- Próxima: #50, release v1.0.0 (biomas 3–5 ficam para depois da v1.0).
 
 ## Próximos passos
 
 1. Loop meta fechado: HUB → run → vitória/derrota → HUB, com talentos comprados no terminal.
-2. Issues #47, #50.
+2. Issue #50.
 
 ## Pendências do ambiente
 
