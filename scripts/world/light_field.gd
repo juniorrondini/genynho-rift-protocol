@@ -17,6 +17,19 @@ const SHADER := preload("res://shaders/light_field.gdshader")
 			_mat.set_shader_parameter(&"ambient", ambient)
 ## Fração da resolução do buffer de luz (a luz é suave; meia resolução basta).
 @export var resolution_scale: float = 0.5
+## Brilho (#43): excesso de luz acima do limiar vira halo (força/anéis vêm da qualidade).
+@export var glow_threshold: float = 0.35:
+	set(v):
+		glow_threshold = v
+		if _mat != null:
+			_mat.set_shader_parameter(&"glow_threshold", v)
+@export var glow_tint: Color = Color.WHITE:
+	set(v):
+		glow_tint = v
+		if _mat != null:
+			_mat.set_shader_parameter(&"glow_tint", v)
+var glow: float = 0.0
+var glow_rings: int = 0
 
 ## LightFields vivos: numa troca de tela o mundo novo entra antes de o antigo sair, então só o
 ## último a sair devolve a camada de luz à tela (senão as luzes vazavam por cima de tudo).
@@ -32,7 +45,6 @@ var _mat: ShaderMaterial
 func _ready() -> void:
 	layer = 1
 	add_to_group(GROUP)
-	resolution_scale = float(Settings.quality()["light_scale"])
 	var main_vp := get_viewport()
 	_active += 1
 	main_vp.canvas_cull_mask &= ~GlowLight.LIGHT_LAYER
@@ -47,6 +59,8 @@ func _ready() -> void:
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER
 	_mat.set_shader_parameter(&"ambient", ambient)
+	_mat.set_shader_parameter(&"glow_threshold", glow_threshold)
+	_mat.set_shader_parameter(&"glow_tint", glow_tint)
 	_rect = TextureRect.new()
 	_rect.name = "Multiply"
 	_rect.texture = _vp.get_texture()
@@ -57,7 +71,7 @@ func _ready() -> void:
 	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_rect)
 	main_vp.size_changed.connect(_resize)
-	_resize()
+	apply_quality(Settings.quality())
 	RenderingServer.frame_pre_draw.connect(_sync)
 
 
@@ -74,6 +88,25 @@ func set_resolution_scale(s: float) -> void:
 	resolution_scale = s
 	if _vp != null:
 		_resize()
+
+
+## Perfil de qualidade (`Settings.QUALITY`): resolução do buffer e brilho, na hora.
+func apply_quality(q: Dictionary) -> void:
+	glow = float(q.get("glow", 0.0))
+	glow_rings = int(q.get("glow_rings", 0))
+	set_resolution_scale(float(q["light_scale"]))
+	if _mat != null:
+		_mat.set_shader_parameter(&"glow", glow)
+		_mat.set_shader_parameter(&"glow_rings", glow_rings)
+		# raio em pixels do buffer: mesmo tamanho na tela em qualquer resolução de luz
+		_mat.set_shader_parameter(&"glow_radius_px", 7.0 * resolution_scale / 0.5)
+
+
+## Luz do bioma (ambiente = CanvasModulate do bioma, limiar e tom do brilho).
+func apply_biome(b: BiomeDef) -> void:
+	ambient = b.ambient
+	glow_threshold = b.glow_threshold
+	glow_tint = b.glow_tint
 
 
 func _resize() -> void:

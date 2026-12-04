@@ -61,5 +61,6 @@ pode ser usada para gerar variações de textura pintada que alimentam o mesmo p
 | #40 | Configurações e controles | Nenhuma Skill específica (sistema de gameplay, como indica a Issue) | — |
 | #41 | Suporte a controle físico | Nenhuma Skill específica (sistema de gameplay, como indica a Issue) | — |
 | #42 | Áudio e efeitos sonoros | Nenhuma Skill específica (sistema de gameplay, como indica a Issue) | — |
+| #43 | Iluminação e efeitos visuais | Nenhuma Skill específica (sistema de gameplay, como indica a Issue) | — |
 
 *(atualizado a cada Issue concluída)*

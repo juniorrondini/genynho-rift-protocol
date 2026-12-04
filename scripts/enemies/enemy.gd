@@ -40,6 +40,9 @@ var _heading: Vector2 = Vector2.DOWN     # direção de tela para onde o corpo a
 var _desired: Vector2 = Vector2.ZERO     # velocidade decidida no último "pensar"
 var _knock: Vector2 = Vector2.ZERO
 var _flash_tween: Tween
+## Duração da dissolução depois da animação de morte (#43).
+const DISSOLVE_TIME: float = 0.45
+static var _noise_tex: Texture2D
 var _squash_tween: Tween
 var _horde: Horde
 var _telegraph: Telegraph
@@ -390,10 +393,25 @@ func _on_died(source: Node) -> void:
 	sprite.scale = Vector2.ONE
 	_play("death", true)
 	await sprite.animation_finished
+	# dissolve com borda do Rift (#43) em vez de só sumir
+	var mat := sprite.material as ShaderMaterial
+	mat.set_shader_parameter(&"dissolve_noise", dissolve_noise())
 	var tw := create_tween()
-	tw.tween_property(self, ^"modulate:a", 0.0, 0.35)
+	tw.tween_method(func(v: float) -> void: mat.set_shader_parameter(&"dissolve", v), 0.0, 1.0, DISSOLVE_TIME)
 	await tw.finished
 	queue_free()
+
+
+## Ruído contínuo (sem emenda) da dissolução, gerado uma vez e compartilhado.
+static func dissolve_noise() -> Texture2D:
+	if _noise_tex == null:
+		var n := FastNoiseLite.new()
+		n.seed = 4310
+		n.frequency = 0.06
+		n.fractal_octaves = 3
+		var img := n.get_seamless_image(128, 128)
+		_noise_tex = ImageTexture.create_from_image(img)
+	return _noise_tex
 
 
 func _has_anim(anim: String) -> bool:

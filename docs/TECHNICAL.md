@@ -186,6 +186,27 @@ Debug: `godot --path . -- --screen=occlusion`. A tela inicial é o HUB (`hub`).
   em `_input` (Esc cancela). Aberto pelo menu e pela pausa (`PauseMenu.open_settings`).
 - Debug/evidência: `--menu-open=settings --settings-tab=N [--settings-listen=ação]`.
 
+### Iluminação e VFX (#43)
+
+- `BiomeDef` (`data/biomes/<id>.tres`): `ambient` (cor multiplicada pelo `LightField`, o papel
+  do CanvasModulate por bioma), `glow_threshold`, `glow_tint`, `music`, `ambience`.
+  `Atmosphere.setup(..., biome)` aplica a luz; `Music.enter_biome` lê as faixas.
+- Brilho em `light_field.gdshader`: o excesso de luz acima do limiar é borrado em anéis de 8
+  amostras sobre o próprio buffer de luz (pequeno) e somado — halo colorido em volta das fontes.
+  Não usa mipmaps da tela (o renderizador Compatibility não os garante). `LightField.apply_quality`
+  ajusta força, anéis e o raio (constante na tela em qualquer resolução de luz).
+- Qualidade (`Settings.QUALITY`): baixa = luz 25 %, sem brilho, sem faíscas, partículas ×0,4;
+  média = luz 50 %, brilho 0,3 em 1 anel, 8 faíscas; alta = luz 75 %, brilho 0,45 em 2 anéis,
+  16 faíscas, partículas ×1,4, MSAA 2x. Partículas continuam em CPU (`CPUParticles2D`: mesmas em
+  qualquer GPU, quantidades pequenas); a qualidade escala a quantidade.
+- Dissolução: `hit_flash.gdshader` ganhou `dissolve`/`dissolve_noise`/`edge_color`; o ruído usa
+  a posição local do vértice (não depende do atlas). `Enemy` dissolve em 0,45 s depois da animação
+  de morte; ruído FastNoiseLite sem emenda gerado uma vez (`Enemy.dissolve_noise()`).
+- Faíscas: `CombatFeedback.burst` com pool fixo de 12 emissores, na camada de luz (brilham).
+- Captura com `--quality=N` (não grava nas configurações). Com driver de áudio Dummy (headless,
+  `--write-movie`) o Godot acusa "2 resources still in use" na saída (playbacks de música não
+  processados); com áudio real não acontece.
+
 ### Áudio (#42)
 
 - Barramentos (`data/audio/default_bus_layout.tres`): Master ← Music, SFX ← UI, Ambience.

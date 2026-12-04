@@ -128,7 +128,7 @@ func _build_video(page: Control) -> void:
 		func(i: int) -> Variant: return Settings.RESOLUTIONS[i], maxi(0, Settings.RESOLUTIONS.find(str(Settings.get_value("video/resolution")))))
 	for s: Array in TOGGLES[Tab.VIDEO]:
 		_toggle(page, Tab.VIDEO, s[0], s[1])
-	var note := Hud._label(_font_body, "Qualidade: resolução da luz, partículas de ambiente e suavização.", 18, Color("#7C8AA3"))
+	var note := Hud._label(_font_body, "Qualidade: luz, brilho, partículas e suavização.", 18, Color("#7C8AA3"))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	page.add_child(note)
 

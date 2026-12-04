@@ -71,15 +71,16 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 - #40 Configurações em abas (qualidade, resolução, auto-mira, remapeamento), também na pausa
 - #41 Controle físico: mira no analógico direito (twin-stick), avisos com botões, ciclo todo no controle
 - #42 Áudio: 4 barramentos, 20 SFX e 3 músicas + ambiente sintetizados, música por tela/bioma
+- #43 Iluminação por bioma, brilho e faíscas pela qualidade, dissolução dos inimigos
 
 ## Em andamento
 
-- Próximas: #43 iluminação, #45–#50.
+- Próximas: #45–#50.
 
 ## Próximos passos
 
 1. Loop meta fechado: HUB → run → vitória/derrota → HUB, com talentos comprados no terminal.
-2. Iluminação (#43).
+2. Issues #45–#50.
 
 ## Pendências do ambiente
 
