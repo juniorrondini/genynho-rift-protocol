@@ -62,8 +62,10 @@ def main() -> int:
         except wave.Error as exc:
             errors.append(f"som inválido: {snd['path']} ({exc})")
             continue
-        if fmt != (1, 2, 44100):
-            errors.append(f"som fora do padrão (mono/16 bits/44,1 kHz): {snd['path']} {fmt}")
+        # efeitos: mono/16 bits/44,1 kHz; música e ambiente (laços longos, #42): 22,05 kHz basta
+        expected = (1, 2, 22050) if snd["path"].startswith("assets/audio/music/") else (1, 2, 44100)
+        if fmt != expected:
+            errors.append(f"som fora do padrão (mono/16 bits/{expected[2] / 1000:g} kHz): {snd['path']} {fmt}")
         samples = memoryview(pcm).cast("h")
         if len(samples) == 0:
             errors.append(f"som vazio: {snd['path']}")

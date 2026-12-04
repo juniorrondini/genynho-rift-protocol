@@ -391,7 +391,7 @@ func buy_selected() -> bool:
 	tw.tween_property(n, ^"scale", Vector2.ONE * 1.25, 0.08)
 	tw.tween_property(n, ^"scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var cam := get_viewport().get_camera_2d()
-	Sfx.play(&"level_up", cam.global_position if cam != null else Vector2.ZERO)
+	Sfx.play(&"unlock", cam.global_position if cam != null else Vector2.ZERO)
 	refresh()
 	return true
 

@@ -90,10 +90,12 @@ func _on_active(p: BossPattern) -> void:
 		&"stomp":
 			_shockwave(global_position, p.radius, 0.35)
 			EventBus.screen_shake_requested.emit(9.0, 0.35)
+			Sfx.play(&"boss_slam", global_position, 0.0, 0.04)
 			if ground_distance_to_target() <= p.radius + PLAYER_RADIUS:
 				hit_player(p.damage, 420.0)
 		&"laser":
 			_beam_hit_cd = 0.0
+			Sfx.play(&"boss_laser", global_position, -1.0, 0.03)
 			for k in maxi(1, p.count):
 				_beams.append(_make_beam())
 			_update_beams(p, 0.0)
@@ -119,6 +121,7 @@ func _on_active(p: BossPattern) -> void:
 				_shatter(s)
 			_shards.clear()
 			EventBus.screen_shake_requested.emit(6.0, 0.3)
+			Sfx.play(&"boss_slam", global_position, -3.0, 0.04, 1.25)
 		&"charge":
 			_play_timed("charge", 8.0 / 14.0, p.active)
 

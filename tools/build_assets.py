@@ -110,6 +110,7 @@ def step_vfx(_render: bool) -> None:
 
 def step_sfx(_render: bool) -> None:
     run([PY, str(ROOT / "tools" / "audio" / "sfx.py")])
+    run([PY, str(ROOT / "tools" / "audio" / "music.py")])
 
 
 def write_manifest() -> None:

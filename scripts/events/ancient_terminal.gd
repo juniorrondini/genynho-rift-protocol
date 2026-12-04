@@ -46,7 +46,7 @@ func interact(player: Player) -> bool:
 	if offer.is_empty():
 		offer = roll_offer()
 	_screen = BlessingScreen.open_for(self, player)
-	Sfx.play(&"level_up", global_position, -6.0)
+	Sfx.play(&"unlock", global_position, -4.0)
 	return true
 
 

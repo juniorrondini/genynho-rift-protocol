@@ -10,6 +10,7 @@ const DEFAULTS := {
 	"audio/master": 0.8,
 	"audio/music": 0.7,
 	"audio/sfx": 0.9,
+	"audio/ambience": 0.8,
 	"video/fullscreen": false,
 	"video/vsync": true,
 	"game/screen_shake": 1.0,
@@ -28,6 +29,8 @@ const DEFAULTS := {
 	"controls/interact": KEY_E,
 	"controls/pause": KEY_ESCAPE,
 }
+## Volume -> barramento (#42). O UI não tem volume próprio: envia para o SFX.
+const BUSES := {"audio/master": "Master", "audio/music": "Music", "audio/sfx": "SFX", "audio/ambience": "Ambience"}
 const QUALITY_NAMES: PackedStringArray = ["Baixa", "Média", "Alta"]
 ## Por nível de qualidade: resolução do buffer de luz, fração das partículas de ambiente, MSAA 2D.
 const QUALITY := [
@@ -125,8 +128,8 @@ func apply_all() -> void:
 
 func _apply(key: String, value: Variant) -> void:
 	match key:
-		"audio/master", "audio/music", "audio/sfx":
-			var bus_name := {"audio/master": "Master", "audio/music": "Music", "audio/sfx": "SFX"}[key] as String
+		"audio/master", "audio/music", "audio/sfx", "audio/ambience":
+			var bus_name := BUSES[key] as String
 			var idx := AudioServer.get_bus_index(bus_name)
 			if idx >= 0:
 				AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(0.0001, float(value))))
