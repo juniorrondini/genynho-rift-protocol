@@ -161,6 +161,45 @@ def icon_reroll(im, s):
                    (tip[0] - math.cos(a) * s * .07, tip[1] - math.sin(a) * s * .07)], fill=col)
 
 
+def icon_vampiric(im, s):
+    """Vampírico (afixo de elite, #27): gota vermelha sugada por duas presas."""
+    c = s / 2
+    im.alpha_composite(_glow_layer(s, lambda d: d.ellipse((c - s * .3, c - s * .26, c + s * .3, c + s * .34), fill=(255, 60, 90, 170)), s * .07))
+    d = ImageDraw.Draw(im)
+    for x in (c - s * .17, c + s * .17):
+        d.polygon([(x - s * .09, c - s * .36), (x + s * .09, c - s * .36), (x, c - s * .06)], fill=(244, 240, 250, 255))
+    d.polygon([(c, c - s * .1), (c + s * .15, c + s * .14), (c - s * .15, c + s * .14)], fill=(255, 70, 100, 255))
+    d.ellipse((c - s * .15, c + s * .02, c + s * .15, c + s * .32), fill=(255, 70, 100, 255))
+    d.ellipse((c - s * .08, c + s * .08, c - s * .01, c + s * .16), fill=(255, 200, 210, 255))
+
+
+def icon_explosive(im, s):
+    """Explosivo (afixo de elite): núcleo laranja com estilhaços em estrela."""
+    c = s / 2
+    im.alpha_composite(_glow_layer(s, lambda d: d.ellipse((c - s * .34, c - s * .34, c + s * .34, c + s * .34), fill=(255, 122, 26, 190)), s * .08))
+    d = ImageDraw.Draw(im)
+    pts = []
+    for k in range(16):
+        a = -math.pi / 2 + k * math.pi / 8
+        r = s * (.44 if k % 2 == 0 else .22)
+        pts.append((c + math.cos(a) * r, c + math.sin(a) * r))
+    d.polygon(pts, fill=(255, 140, 50, 255))
+    d.ellipse((c - s * .16, c - s * .16, c + s * .16, c + s * .16), fill=(255, 214, 160, 255))
+    d.ellipse((c - s * .07, c - s * .07, c + s * .07, c + s * .07), fill=(255, 250, 235, 255))
+
+
+def icon_rift(im, s):
+    """Rift-tocado (afixo de elite): espiral magenta de uma fenda."""
+    c = s / 2
+    im.alpha_composite(_glow_layer(s, lambda d: d.ellipse((c - s * .36, c - s * .36, c + s * .36, c + s * .36), fill=(225, 91, 255, 170)), s * .07))
+    d = ImageDraw.Draw(im)
+    for k in range(3):
+        r = s * (.36 - k * .1)
+        a0 = k * 70
+        d.arc((c - r, c - r, c + r, c + r), a0, a0 + 250, fill=(255, 138, 240, 255) if k != 1 else (127, 243, 255, 255), width=int(s * .05))
+    d.ellipse((c - s * .06, c - s * .06, c + s * .06, c + s * .06), fill=(255, 236, 252, 255))
+
+
 def talent_node() -> None:
     """Moldura hexagonal neutra do nó de talento (a cor do ramo tinge por modulate)."""
     s = 96 * SS
@@ -234,7 +273,8 @@ def hub_backdrop() -> None:
 def main() -> int:
     for name, fn in (("shield", icon_shield), ("resist", icon_resist), ("revive", icon_revive), ("area", icon_area),
                      ("luck", icon_luck), ("fragment", icon_fragment), ("purify", icon_purify), ("xp", icon_xp),
-                     ("reroll", icon_reroll)):
+                     ("reroll", icon_reroll), ("vampiric", icon_vampiric), ("explosive", icon_explosive),
+                     ("rift", icon_rift)):
         icon(name, fn)
     talent_node()
     prompt_key()

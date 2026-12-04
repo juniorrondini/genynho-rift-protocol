@@ -1,0 +1,82 @@
+{
+ "meta": {
+  "image": "event_props.png",
+  "w": 512,
+  "h": 512,
+  "padding": 2
+ },
+ "frames": {
+  "chest_common_closed": {
+   "x": 150,
+   "y": 136,
+   "w": 144,
+   "h": 101,
+   "anchorX": 65,
+   "anchorY": 65,
+   "footprint": 0.42
+  },
+  "chest_common_open": {
+   "x": 2,
+   "y": 2,
+   "w": 144,
+   "h": 130,
+   "anchorX": 65,
+   "anchorY": 94,
+   "footprint": 0.42
+  },
+  "chest_epic_closed": {
+   "x": 298,
+   "y": 136,
+   "w": 144,
+   "h": 101,
+   "anchorX": 65,
+   "anchorY": 65,
+   "footprint": 0.42
+  },
+  "chest_epic_open": {
+   "x": 150,
+   "y": 2,
+   "w": 144,
+   "h": 130,
+   "anchorX": 65,
+   "anchorY": 94,
+   "footprint": 0.42
+  },
+  "chest_rare_closed": {
+   "x": 2,
+   "y": 270,
+   "w": 144,
+   "h": 101,
+   "anchorX": 65,
+   "anchorY": 65,
+   "footprint": 0.42
+  },
+  "chest_rare_open": {
+   "x": 298,
+   "y": 2,
+   "w": 144,
+   "h": 130,
+   "anchorX": 65,
+   "anchorY": 94,
+   "footprint": 0.42
+  },
+  "chest_sealed_closed": {
+   "x": 150,
+   "y": 270,
+   "w": 144,
+   "h": 101,
+   "anchorX": 65,
+   "anchorY": 65,
+   "footprint": 0.42
+  },
+  "chest_sealed_open": {
+   "x": 2,
+   "y": 136,
+   "w": 144,
+   "h": 130,
+   "anchorX": 65,
+   "anchorY": 94,
+   "footprint": 0.42
+  }
+ }
+}

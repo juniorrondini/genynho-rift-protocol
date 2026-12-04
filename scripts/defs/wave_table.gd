@@ -31,6 +31,9 @@ extends Resource
 @export var elite_speed_mult: float = 1.1
 @export var elite_xp_mult: int = 15
 @export var elite_scale: float = 1.4
+## Afixos sorteados para cada elite (#27): 1 até `elite_double_affix_time`, 2 depois.
+@export var elite_affix_pool: Array[AffixDef] = []
+@export var elite_double_affix_time: float = 480.0
 
 
 ## Ameaça por minuto no instante `t` (s).
@@ -60,8 +63,25 @@ func bank_limit(t: float) -> float:
 	return maxf(budget_rate(t) * bank_minutes, top)
 
 
+## Quantos afixos um elite recebe no tempo `t` (s).
+func affix_count(t: float) -> int:
+	if elite_affix_pool.is_empty():
+		return 0
+	return mini(2 if t >= elite_double_affix_time else 1, elite_affix_pool.size())
+
+
+## Sorteia `n` afixos distintos do pool.
+func roll_affixes(n: int, rng: RandomNumberGenerator) -> Array[AffixDef]:
+	var pool := elite_affix_pool.duplicate()
+	var out: Array[AffixDef] = []
+	for k in mini(n, pool.size()):
+		out.append(pool.pop_at(rng.randi() % pool.size()))
+	return out
+
+
 ## Variante elite de `base`: mais vida, dano, velocidade e XP; maior; A* próprio; aura.
-func make_elite(base: EnemyDef) -> EnemyDef:
+## `affixes` (#27) multiplicam vida, velocidade e recarga nesta cópia.
+func make_elite(base: EnemyDef, affixes: Array[AffixDef] = []) -> EnemyDef:
 	var d := base.duplicate() as EnemyDef
 	d.elite = true
 	d.max_health = base.max_health * elite_health_mult
@@ -76,6 +96,11 @@ func make_elite(base: EnemyDef) -> EnemyDef:
 	d.super_armor = true
 	d.individual_path = true
 	d.threat = base.threat * elite_health_mult
+	d.affixes = affixes.duplicate()
+	for a in affixes:
+		d.max_health *= a.health_mult
+		d.move_speed *= a.speed_mult
+		d.attack_cooldown *= a.cooldown_mult
 	return d
 
 
@@ -96,6 +121,8 @@ func validate() -> PackedStringArray:
 			errs.append("%s: maior que max_alive" % g.id)
 	if elite_pool.is_empty():
 		errs.append("elite_pool vazio")
+	for a in elite_affix_pool:
+		errs.append_array(a.validate())
 	if elite_interval <= 0.0:
 		errs.append("elite_interval deve ser > 0")
 	return errs

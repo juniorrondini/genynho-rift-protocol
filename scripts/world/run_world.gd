@@ -28,6 +28,7 @@ var nav: NavGrid
 var horde: Horde
 var director: SpawnDirector
 var pause_menu: PauseMenu
+var loot: RunLoot
 var overview: bool = false
 var gen_ms: float = 0.0
 
@@ -72,6 +73,8 @@ func _ready() -> void:
 	if not overview:
 		LevelUpScreen.attach(self)
 		RunEndScreen.attach(self)
+		EliteHud.attach(self)
+		loot = RunLoot.attach(self, world, map_seed)
 	if OS.get_cmdline_user_args().has("--show-pause"):   # evidência: abre a pausa logo após entrar
 		get_tree().create_timer(0.6).timeout.connect(pause_menu.open)
 	_setup_combat()
@@ -229,6 +232,30 @@ func _setup_combat() -> void:
 			if a.begins_with("--director-time="):
 				director.fast_forward(float(a.get_slice("=", 1)))
 		_setup_boss_arena()
+		if OS.get_cmdline_user_args().has("--elite-showcase"):
+			_elite_showcase.call_deferred()
+
+
+## Debug/evidência (#27): três elites com afixos fixos e um baú de cada raridade perto do Genynho.
+func _elite_showcase() -> void:
+	var table := director.table
+	var combos := [["armored", "vampiric"], ["swift", "explosive"], ["rift_touched"]]
+	var bases := ["beetle", "slime", "beetle"]
+	var offsets := [Vector2(-330, -120), Vector2(330, -120), Vector2(0, -260)]
+	for i in combos.size():
+		var list: Array[AffixDef] = []
+		for id: String in combos[i]:
+			list.append(load("res://data/affixes/%s.tres" % id) as AffixDef)
+		var e: Enemy = SpawnDirector.ENEMY_SCENE.instantiate()
+		e.definition = table.make_elite(load("res://data/enemies/%s.tres" % bases[i]), list)
+		e.position = player.position + offsets[i]
+		world.add_child(e)
+		EventBus.elite_spawned.emit(e)
+	loot.drop_chest(Chest.Rarity.COMMON, player.position + Vector2(-200, 150))
+	loot.drop_chest(Chest.Rarity.RARE, player.position + Vector2(200, 150))
+	# o épico cai aos pés do Genynho depois de 2,5 s: abre na hora (carta extra)
+	get_tree().create_timer(2.5).timeout.connect(func() -> void:
+		loot.drop_chest(Chest.Rarity.EPIC, player.position + Vector2(0, 20)))
 
 
 ## Arena do chefe na zona "boss" do mapa (#29): raio pelo menor lado da folha, no chão.

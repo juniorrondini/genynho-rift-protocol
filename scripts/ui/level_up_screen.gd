@@ -3,11 +3,13 @@ extends CanvasLayer
 ## Tela de level up (Issue #22): pausa o jogo e oferece 3 cartas (UpgradeDrafter) com ícone,
 ## raridade, descrição e valores antes → depois. Clique, ou teclas 1/2/3; "Rerolar" sorteia de novo
 ## enquanto houver rerolagens. Vários níveis de uma vez abrem uma escolha por nível, em sequência.
+## Escolhas extras (baús, #27/#30) entram na fila com `grant_bonus` e vêm antes dos níveis.
 
 const UI := "res://assets/ui/"
 const CARD_SIZE := Vector2(268, 372)
 ## Cliques logo após abrir são ignorados (o jogador pode estar segurando o botão de disparo).
 const INPUT_GRACE_MS: int = 350
+const GROUP: StringName = &"level_up_screen"
 
 var drafter: UpgradeDrafter
 var player: Player
@@ -16,6 +18,8 @@ var rerolls: int = 1
 var _luck_override: bool = false
 var cards: Array[Dictionary] = []
 var pending: int = 0
+## Escolhas extras na fila: [{title, luck}] (cada uma também conta em `pending`).
+var bonus: Array[Dictionary] = []
 
 var _rng := RandomNumberGenerator.new()
 var _draws: int = 0
@@ -65,6 +69,7 @@ func _ready() -> void:
 	_reroll.pressed.connect(reroll)
 	col.add_child(_reroll)
 	visible = false
+	add_to_group(GROUP)
 	EventBus.level_up.connect(_on_level_up)
 
 
@@ -95,6 +100,14 @@ func _on_level_up(_level: int) -> void:
 		open.call_deferred()
 
 
+## Escolha extra (baú): mesma tela, com título próprio e sorte somada (cartas mais raras).
+func grant_bonus(title: String, luck_bonus: float) -> void:
+	bonus.append({"title": title, "luck": luck_bonus})
+	pending += 1
+	if not visible:
+		open.call_deferred()
+
+
 ## Abre a escolha do próximo nível pendente.
 func open() -> void:
 	if visible or pending <= 0:
@@ -103,8 +116,6 @@ func open() -> void:
 	if player == null:
 		pending = 0
 		return
-	if not _luck_override:   # sorte do jogador (#23: talento Fortuna)
-		drafter.luck = player.stats.value("luck")
 	_draw_cards()
 	visible = true
 	get_tree().paused = true
@@ -115,8 +126,11 @@ func _draw_cards() -> void:
 	var lv := GameState.run.level if GameState.run != null else 1
 	_rng.seed = hash([GameState.run.run_seed if GameState.run != null else 0, lv - pending + 1, _draws])
 	_draws += 1
+	if not _luck_override:   # sorte do jogador (#23: talento Fortuna) + bônus do baú
+		drafter.luck = player.stats.value("luck") + (float(bonus[0]["luck"]) if not bonus.is_empty() else 0.0)
 	cards = drafter.draft(3, _rng, player.inventory, player.stats, lv)
-	_title.text = "NÍVEL %d" % (lv - pending + 1)
+	var levels_pending := pending - bonus.size()
+	_title.text = String(bonus[0]["title"]) if not bonus.is_empty() else "NÍVEL %d" % (lv - levels_pending + 1)
 	for c in _row.get_children():
 		c.queue_free()
 	for i in cards.size():
@@ -143,6 +157,8 @@ func choose(i: int) -> void:
 	drafter.apply(cards[i], player)
 	EventBus.upgrade_chosen.emit(cards[i])
 	pending -= 1
+	if not bonus.is_empty():
+		bonus.pop_front()
 	if pending > 0:
 		_draw_cards()
 		_opened_ms = Time.get_ticks_msec()

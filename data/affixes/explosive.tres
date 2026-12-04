@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AffixDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/affix_def.gd" id="1_a"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_explosive.png" id="2_i"]
+
+[resource]
+script = ExtResource("1_a")
+id = &"explosive"
+display_name = "Explosivo"
+description = "Explode pouco depois de cair: saia da área marcada."
+color = Color(1.0000, 0.6902, 0.4000, 1)
+icon = ExtResource("2_i")
+explode_radius = 170.0
+explode_damage = 24.0
+explode_delay = 0.9

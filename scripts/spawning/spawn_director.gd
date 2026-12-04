@@ -51,6 +51,8 @@ var player: Node2D
 var _pending: SpawnGroup
 var _tick_left: float = 0.0
 var _next_elite: float = 0.0
+## Sorteio dos afixos à parte: não muda a sequência do sorteio de grupos da seed.
+var affix_rng := RandomNumberGenerator.new()
 var _cells: Array[Vector2i] = []
 
 
@@ -67,6 +69,7 @@ func setup(t: WaveTable, run_seed: int) -> void:
 	_pending = null
 	_tick_left = 0.0
 	_next_elite = t.elite_start
+	affix_rng.seed = hash([run_seed, "affixes"])
 
 
 func _ready() -> void:
@@ -102,7 +105,8 @@ func step(delta: float) -> void:
 	var alive: int = alive_counter.call()
 	if time >= _next_elite and alive < table.max_alive and not table.elite_pool.is_empty():
 		var base: EnemyDef = table.elite_pool[rng.randi() % table.elite_pool.size()]
-		var elite_defs: Array[EnemyDef] = [table.make_elite(base)]
+		var affixes := table.roll_affixes(table.affix_count(time), affix_rng)
+		var elite_defs: Array[EnemyDef] = [table.make_elite(base, affixes)]
 		if int(spawner.call(elite_defs, true, 0.0)) > 0:
 			elites_spawned += 1
 			alive += 1

@@ -22,6 +22,10 @@
       "map": "assets/enemies/slime/slime_atlas.json"
     },
     {
+      "image": "assets/art/props/events/event_props.png",
+      "map": "assets/art/props/events/event_props.json"
+    },
+    {
       "image": "assets/art/props/forest/forest_props.png",
       "map": "assets/art/props/forest/forest_props.json"
     },
@@ -73,6 +77,10 @@
     },
     {
       "path": "assets/ui/icon_dash.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_explosive.png",
       "anchor": "center"
     },
     {
@@ -136,11 +144,19 @@
       "anchor": "center"
     },
     {
+      "path": "assets/ui/icon_rift.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/ui/icon_shield.png",
       "anchor": "center"
     },
     {
       "path": "assets/ui/icon_thrusters.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_vampiric.png",
       "anchor": "center"
     },
     {

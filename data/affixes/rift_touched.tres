@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AffixDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/affix_def.gd" id="1_a"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_rift.png" id="2_i"]
+
+[resource]
+script = ExtResource("1_a")
+id = &"rift_touched"
+display_name = "Rift-tocado"
+description = "Salta pelo Rift na direção do Genynho de tempos em tempos."
+color = Color(0.8824, 0.3569, 1.0000, 1)
+icon = ExtResource("2_i")
+blink_interval = 4.5
+blink_distance = 230.0
+health_mult = 1.1

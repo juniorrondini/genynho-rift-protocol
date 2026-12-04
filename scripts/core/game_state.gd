@@ -36,6 +36,8 @@ class RunState:
 	var credited: bool = false      ## a recompensa entrou no perfil nesta run (não em repetição)
 	var boss_defeated: bool = false
 	var boss_bonus: int = 0         ## fragmentos extras do chefe (recompensa exclusiva, GDD §9)
+	var chest_fragments: int = 0    ## fragmentos de baús épicos (#27/#30)
+	var chests: int = 0             ## baús abertos
 	var unlocks: Array[StringName] = []   ## desbloqueios ganhos (ex.: stability_core)
 	## [{id, icon, level}] — armas no fim da run (fotografia do inventário do jogador)
 	var weapons: Array = []
@@ -54,6 +56,7 @@ class RunState:
 			"total_xp": total_xp, "weapons": weapons.duplicate(true), "upgrades": upgrades.duplicate(),
 			"fragments_earned": fragments_earned, "fragments": fragments, "run_seed": run_seed,
 			"boss_defeated": boss_defeated, "boss_bonus": boss_bonus, "unlocks": unlocks.duplicate(),
+			"chests": chests, "chest_fragments": chest_fragments,
 		}
 
 
@@ -121,7 +124,7 @@ func fragments_earned() -> int:
 	if run == null:
 		return 0
 	var base := run.kills / FRAGMENTS_PER_KILLS + run.elites * FRAGMENTS_PER_ELITE \
-			+ int(run.time / 60.0) * FRAGMENTS_PER_MINUTE + run.boss_bonus
+			+ int(run.time / 60.0) * FRAGMENTS_PER_MINUTE + run.boss_bonus + run.chest_fragments
 	return floori(base * run.fragment_mult)
 
 
