@@ -14,6 +14,8 @@ var stats: WeaponDef
 var cooldown_left: float = 0.4
 ## Alvos (hurtboxes) do último disparo, na ordem dos saltos (testes e depuração).
 var last_targets: Array[HurtboxComponent] = []
+## Inimigos atingidos pelas descargas da Tempestade de Íons no último disparo.
+var storm_hits: int = 0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -42,6 +44,7 @@ func _physics_process(delta: float) -> void:
 ## Dispara agora; retorna quantos alvos foram atingidos.
 func fire() -> int:
 	last_targets.clear()
+	storm_hits = 0
 	var from := player.global_position + Vector2(0, -LIFT)
 	var hit_ids := {}
 	var points := PackedVector2Array([from])
@@ -60,6 +63,14 @@ func fire() -> int:
 		atk.crit_mult = stats.crit_mult
 		atk.knockback = stats.knockback
 		hb.receive(atk, hb.global_position - origin, player, _rng)
+		if stats.storm_radius > 0.0:   # Tempestade de Íons (#26): descarga em área em cada alvo
+			var storm := Damage.Attack.new()
+			storm.base = stats.damage * stats.storm_damage_scale
+			storm.type = stats.damage_type
+			storm.crit_chance = 0.0
+			storm.knockback = stats.knockback
+			storm_hits += AbilityRunner.area_damage(get_tree(), hb.global_position, stats.storm_radius, storm, player, _rng, hb.get_parent()).size()
+			AbilityRunner.ring_fx(get_parent(), hb.global_position, stats.storm_radius, Color("#7FF3FF"), 0.26)
 		points.append(hb.global_position)
 		origin = hb.global_position
 		reach = stats.chain_range
@@ -89,7 +100,9 @@ func _draw_bolt(points: PackedVector2Array) -> void:
 	var line := Line2D.new()
 	line.texture = BOLT_TEX
 	line.texture_mode = Line2D.LINE_TEXTURE_TILE
-	line.width = 26.0
+	line.width = 26.0 if stats.storm_radius <= 0.0 else 38.0
+	if stats.storm_radius > 0.0:
+		line.modulate = Color(1.3, 1.5, 1.8)
 	line.joint_mode = Line2D.LINE_JOINT_ROUND
 	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	line.end_cap_mode = Line2D.LINE_CAP_ROUND

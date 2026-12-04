@@ -39,6 +39,9 @@ signal upgrade_chosen(card: Dictionary)
 # --- Armas (Issue #24): [{id, icon, level}] na ordem dos slots
 @warning_ignore("unused_signal")
 signal weapons_changed(slots: Array)
+## Arma evoluída (Issue #26).
+@warning_ignore("unused_signal")
+signal weapon_evolved(evolution: EvolutionDef)
 
 # --- Spawn (Issue #20)
 @warning_ignore("unused_signal")

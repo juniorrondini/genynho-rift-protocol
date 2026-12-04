@@ -4,13 +4,14 @@ extends Node2D
 ## 2:1), cada um com uma HitboxComponent de dano contínuo (`orbit_hit_interval` por inimigo).
 
 const FRAMES_TEX := preload("res://assets/effects/orbit_orb.png")
+const SOLAR_TEX := preload("res://assets/effects/solar_orb.png")   ## Coroa Solar (#26)
 const LIFT: float = 34.0   ## altura visual dos orbes (meio do corpo)
 
 var player: Node2D
 var stats: WeaponDef
 var angle: float = 0.0
 var _orbs: Array[Node2D] = []
-static var _frames: SpriteFrames
+static var _frames: Dictionary = {}   # textura -> SpriteFrames
 
 
 func set_stats(s: WeaponDef) -> void:
@@ -32,7 +33,7 @@ func _rebuild() -> void:
 		var orb := Node2D.new()
 		orb.name = "Orb%d" % i
 		var spr := AnimatedSprite2D.new()
-		spr.sprite_frames = _orb_frames()
+		spr.sprite_frames = _orb_frames(SOLAR_TEX if stats.ignite_dps > 0.0 else FRAMES_TEX)
 		var mat := CanvasItemMaterial.new()
 		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		spr.material = mat
@@ -40,6 +41,8 @@ func _rebuild() -> void:
 		spr.visibility_layer |= GlowLight.LIGHT_LAYER
 		spr.play(&"loop")
 		spr.frame = i % 6
+		if stats.ignite_dps > 0.0:   # Coroa Solar (#26): sóis maiores
+			spr.scale = Vector2.ONE * 1.3
 		orb.add_child(spr)
 		var hb := HitboxComponent.new()
 		hb.team = HitboxComponent.Team.PLAYER
@@ -56,6 +59,8 @@ func _rebuild() -> void:
 		circle.radius = stats.projectile_radius
 		cs.shape = circle
 		hb.add_child(cs)
+		if stats.ignite_dps > 0.0:
+			hb.hit.connect(_on_orb_hit)
 		orb.add_child(hb)
 		orb.visibility_layer |= GlowLight.LIGHT_LAYER
 		add_child(orb)
@@ -79,16 +84,23 @@ func _place() -> void:
 		_orbs[i].z_index = -1 if sin(a) < 0.0 else 1
 
 
-static func _orb_frames() -> SpriteFrames:
-	if _frames == null:
-		_frames = SpriteFrames.new()
-		_frames.remove_animation(&"default")
-		_frames.add_animation(&"loop")
-		_frames.set_animation_speed(&"loop", 12.0)
-		_frames.set_animation_loop(&"loop", true)
+func _on_orb_hit(hurtbox: HurtboxComponent) -> void:
+	var p := player as Player
+	if p != null and p.passives != null and hurtbox != null:
+		p.passives.ignite(hurtbox.get_parent() as Node2D, stats.ignite_dps, stats.ignite_time)
+
+
+static func _orb_frames(tex: Texture2D) -> SpriteFrames:
+	if not _frames.has(tex):
+		var sf := SpriteFrames.new()
+		sf.remove_animation(&"default")
+		sf.add_animation(&"loop")
+		sf.set_animation_speed(&"loop", 12.0)
+		sf.set_animation_loop(&"loop", true)
 		for f in 6:
 			var at := AtlasTexture.new()
-			at.atlas = FRAMES_TEX
+			at.atlas = tex
 			at.region = Rect2(f * 64, 0, 64, 64)
-			_frames.add_frame(&"loop", at)
-	return _frames
+			sf.add_frame(&"loop", at)
+		_frames[tex] = sf
+	return _frames[tex]

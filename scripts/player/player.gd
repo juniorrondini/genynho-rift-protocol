@@ -251,6 +251,22 @@ func _apply_debug_upgrades() -> void:
 				continue
 			for i in (int(part.get_slice(":", 1)) if part.contains(":") else 1):
 				passives.add(load(path))
+	# `--evolutions=ion_storm,solar_crown` (#26): cumpre a receita e evolui
+	for a in OS.get_cmdline_user_args():
+		if not a.begins_with("--evolutions="):
+			continue
+		for id in a.get_slice("=", 1).split(","):
+			var path := "res://data/evolutions/%s.tres" % id
+			if not ResourceLoader.exists(path):
+				push_warning("evolução desconhecida: %s" % id)
+				continue
+			var ev: EvolutionDef = load(path)
+			while inventory.level_of(ev.weapon.id) < ev.weapon.max_level() and inventory.add(ev.weapon) > 0:
+				pass
+			while stats.level_of(ev.passive.id) < ev.passive_level:
+				passives.add(ev.passive)
+			inventory.evolve(ev.weapon.id, ev.result)
+		weapon = inventory.primary()
 
 
 func _regenerate(delta: float) -> void:

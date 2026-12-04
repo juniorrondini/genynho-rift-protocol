@@ -10,7 +10,7 @@ extends RefCounted
 ##      entre as raridades que ela permite, com `luck` deslocando o peso para as altas.
 ##   Nada elegível ⇒ carta de reserva (cura), para a tela nunca ficar vazia.
 
-enum Kind { UPGRADE, NEW_WEAPON, WEAPON_LEVEL, HEAL, PASSIVE }
+enum Kind { UPGRADE, NEW_WEAPON, WEAPON_LEVEL, HEAL, PASSIVE, EVOLUTION }
 
 var pool: UpgradePool
 ## ids banidos nesta run (meta: banir).
@@ -50,10 +50,27 @@ func eligible(inv: WeaponInventory, stats: PlayerStats, player_level: int) -> Ar
 	return out
 
 
-## Até `n` cartas distintas. Cada carta: {kind, def, rarity, weight}.
+## Receitas de evolução prontas (#26), na ordem do pool.
+func ready_evolutions(inv: WeaponInventory, stats: PlayerStats) -> Array[EvolutionDef]:
+	var out: Array[EvolutionDef] = []
+	for ev in pool.evolutions:
+		if ev.ready_for(inv, stats):
+			out.append(ev)
+	return out
+
+
+## Até `n` cartas distintas. Cada carta: {kind, def, rarity, weight}. Uma receita de evolução
+## pronta entra sempre como primeira carta (#26).
 func draft(n: int, rng: RandomNumberGenerator, inv: WeaponInventory, stats: PlayerStats, player_level: int) -> Array[Dictionary]:
 	var options := eligible(inv, stats, player_level)
 	var cards: Array[Dictionary] = []
+	var evos := ready_evolutions(inv, stats)
+	if not evos.is_empty():
+		var ev: EvolutionDef = evos[rng.randi() % evos.size()]
+		cards.append({"kind": Kind.EVOLUTION, "def": ev, "rarity": UpgradeDef.Rarity.LEGENDARY, "weight": 1.0})
+		for i in range(options.size() - 1, -1, -1):   # a arma que vai evoluir não sobe de nível ao mesmo tempo
+			if options[i]["def"] == ev.weapon:
+				options.remove_at(i)
 	while cards.size() < n and not options.is_empty():
 		var i := pick_weighted(options, rng)
 		var c: Dictionary = options[i].duplicate()
@@ -109,6 +126,11 @@ func apply(card: Dictionary, player: Player) -> void:
 			player.inventory.add(card["def"])
 		Kind.PASSIVE:
 			player.passives.add(card["def"])
+		Kind.EVOLUTION:
+			var ev: EvolutionDef = card["def"]
+			if player.inventory.evolve(ev.weapon.id, ev.result):
+				player.weapon = player.inventory.primary()
+				EventBus.weapon_evolved.emit(ev)
 		Kind.HEAL:
 			player.health.heal(player.health.max_health * pool.fallback_heal)
 
@@ -127,6 +149,12 @@ func describe(card: Dictionary, inv: WeaponInventory, stats: PlayerStats) -> Dic
 			return {"title": tr(u.name_key), "desc": tr(u.description_key), "tag": UpgradeDef.RARITY_NAMES[rarity],
 					"color": UpgradeDef.RARITY_COLORS[rarity], "icon": u.icon, "lines": lines,
 					"footer": "Nv %d → %d" % [stats.level_of(u.id), stats.level_of(u.id) + 1]}
+		Kind.EVOLUTION:
+			var ev: EvolutionDef = card["def"]
+			return {"title": tr(ev.result.name_key), "desc": ev.result.description, "tag": "Evolução",
+					"color": UpgradeDef.RARITY_COLORS[UpgradeDef.Rarity.LEGENDARY], "icon": ev.result.icon,
+					"lines": ["%s Nv %d + %s" % [tr(ev.weapon.name_key), ev.weapon.max_level(), tr(ev.passive.name_key)]] as Array[String],
+					"footer": "Evolui a arma"}
 		Kind.PASSIVE:
 			var ps: PassiveDef = card["def"]
 			var lv := stats.level_of(ps.id)

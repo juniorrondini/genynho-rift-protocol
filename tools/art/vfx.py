@@ -12,6 +12,7 @@ Saída em assets/effects/ (tiras horizontais de frames, alfa limpo, cores da ART
                         dourado raro; colunas = brilho percorrendo as facetas. Pés (chão) em y=80.
   level_up.png          8 frames 256x128: anel de luz ciano se abrindo no chão (2:1) + centelhas
   orbit_orb.png         6 frames 64x64: orbe orbital (núcleo branco, casca ciano pulsando, loop)
+  solar_orb.png         6 frames 64x64: sol da Coroa Solar (#26; coroa laranja com labaredas, loop)
   chain_bolt.png        128x32: corte do raio encadeado (Line2D em modo tile, sem emenda)
   elite_aura.png        8 frames 224x112: aura de elite no chão (anel duplo de runas do rift, gira em loop)
 Determinístico (seed fixa).
@@ -503,6 +504,34 @@ def corruption_wall(rng: np.random.Generator) -> Image.Image:
     return _to_img(_rift_colorize(inten), np.clip(inten * 1.3, 0, 1))
 
 
+SOLAR_HALO = np.array([190.0, 40.0, 10.0])
+SOLAR_EDGE = np.array([255.0, 140.0, 40.0])
+SOLAR_CORE = np.array([255.0, 246.0, 210.0])
+
+
+def solar_orb(rng: np.random.Generator) -> Image.Image:
+    """Sol da Coroa Solar (#26): núcleo branco-amarelo, coroa laranja com labaredas girando
+    (6 quadros, loop), mesma escala do orbe orbital."""
+    w = h = 64
+    n = 6
+    sheet = Image.new("RGBA", (w * n, h))
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    r = np.hypot(x - w / 2 + 0.5, y - h / 2 + 0.5) / (w / 2)
+    ang = np.arctan2(y - h / 2, x - w / 2)
+    for f in range(n):
+        ph = f / n * 2 * math.pi
+        flares = 0.5 + 0.5 * np.sin(ang * 7 - ph * 2 + np.sin(ang * 3 + ph) * 0.8)
+        corona = np.clip(1 - (r - 0.34) / (0.22 + 0.2 * flares), 0, 1)
+        core = np.clip(1 - r / 0.36, 0, 1) ** 1.2
+        halo = np.clip(1 - r / 0.98, 0, 1) ** 2.4 * 0.5
+        inten = np.clip(np.maximum.reduce([corona * 0.75, core * 1.15, halo]), 0, 1)
+        i = inten[..., None]
+        lo = SOLAR_HALO * (1 - np.clip(i * 2, 0, 1)) + SOLAR_EDGE * np.clip(i * 2, 0, 1)
+        hi = SOLAR_EDGE * (1 - np.clip(i * 2 - 1, 0, 1)) + SOLAR_CORE * np.clip(i * 2 - 1, 0, 1)
+        sheet.paste(_to_img(np.where(i < 0.5, lo, hi), np.clip(inten * 1.35, 0, 1)), (f * w, 0))
+    return sheet
+
+
 def main() -> int:
     FX.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(SEED)
@@ -523,6 +552,7 @@ def main() -> int:
     crystal_shard(rng).save(FX / "crystal_shard.png", optimize=True)
     rift_portal(rng).save(FX / "rift_portal.png", optimize=True)
     corruption_wall(rng).save(FX / "corruption_wall.png", optimize=True)
+    solar_orb(rng).save(FX / "solar_orb.png", optimize=True)   # #26 (depois dos demais: não muda o RNG deles)
     print("vfx ok")
     return 0
 

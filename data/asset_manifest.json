@@ -96,6 +96,10 @@
       "anchor": "center"
     },
     {
+      "path": "assets/ui/icon_ion_storm.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/ui/icon_lock.png",
       "anchor": "center"
     },
@@ -109,6 +113,10 @@
     },
     {
       "path": "assets/ui/icon_might.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_neural_net.png",
       "anchor": "center"
     },
     {
@@ -168,7 +176,15 @@
       "anchor": "center"
     },
     {
+      "path": "assets/ui/icon_singularity.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/ui/icon_siphon.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_solar_crown.png",
       "anchor": "center"
     },
     {
@@ -269,6 +285,10 @@
     },
     {
       "path": "assets/effects/shockwave_ring.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/effects/solar_orb.png",
       "anchor": "center"
     },
     {

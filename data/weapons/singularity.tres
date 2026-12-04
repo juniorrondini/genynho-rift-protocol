@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/weapon_def.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_singularity.png" id="2_i"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"singularity"
+name_key = "WEAPON_SINGULARITY"
+description = "Vórtice do Rift que puxa inimigos e implode."
+damage = 90.0
+cooldown = 2.2
+projectile_speed = 520.0
+range_px = 520.0
+knockback = 0.0
+pattern = 3
+count = 1
+vortex_radius = 170.0
+vortex_pull = 900.0
+vortex_duration = 1.8
+vortex_tick = 0.25
+vortex_tick_damage = 6.0
+icon = ExtResource("2_i")

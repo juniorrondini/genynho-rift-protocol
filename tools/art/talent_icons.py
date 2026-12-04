@@ -325,6 +325,78 @@ def icon_echo(im, s):
     d.polygon([(c - s * .05, c + s * .02), (c + s * .05, c + s * .02), (c, c + s * .14)], fill=(255, 154, 61, 255))
 
 
+def _gold_ring(im, s):
+    """Moldura das armas evoluídas (#26): anel dourado fino, marca de evolução."""
+    c = s / 2
+    d = ImageDraw.Draw(im)
+    d.ellipse((c - s * .46, c - s * .46, c + s * .46, c + s * .46), outline=(255, 214, 110, 255), width=int(s * .03))
+    for a in (-90, 30, 150):
+        x = c + math.cos(math.radians(a)) * s * .46
+        y = c + math.sin(math.radians(a)) * s * .46
+        d.polygon([(x, y - s * .05), (x + s * .04, y), (x, y + s * .05), (x - s * .04, y)], fill=(255, 236, 170, 255))
+
+
+def icon_ion_storm(im, s):
+    """Tempestade de Íons: raio ramificado com descargas em anel nos alvos."""
+    c = s / 2
+    pts = [(s * .2, s * .2), (s * .44, s * .4), (s * .36, s * .52), (s * .62, s * .7), (s * .8, s * .78)]
+    im.alpha_composite(_glow_layer(s, lambda d: d.line(pts, fill=(127, 243, 255, 230), width=int(s * .09)), s * .05))
+    d = ImageDraw.Draw(im)
+    for (x, y) in (pts[0], pts[2], pts[4]):
+        d.ellipse((x - s * .12, y - s * .06, x + s * .12, y + s * .06), outline=(127, 243, 255, 200), width=int(s * .02))
+    d.line(pts, fill=(232, 252, 255, 255), width=int(s * .035))
+    d.line([pts[1], (s * .66, s * .3)], fill=(232, 252, 255, 255), width=int(s * .025))
+    for (x, y) in (pts[0], pts[2], pts[4]):
+        d.ellipse((x - s * .05, y - s * .05, x + s * .05, y + s * .05), fill=(255, 176, 102, 255))
+    _gold_ring(im, s)
+
+
+def icon_solar_crown(im, s):
+    """Coroa Solar: anel de cinco sóis incandescentes em volta de um núcleo."""
+    c = s / 2
+    im.alpha_composite(_glow_layer(s, lambda d: d.ellipse((c - s * .34, c - s * .34, c + s * .34, c + s * .34), outline=(255, 140, 40, 200), width=int(s * .08)), s * .05))
+    d = ImageDraw.Draw(im)
+    d.ellipse((c - s * .3, c - s * .3, c + s * .3, c + s * .3), outline=(255, 154, 61, 160), width=int(s * .02))
+    for k in range(5):
+        a = -math.pi / 2 + k * 2 * math.pi / 5
+        x, y = c + math.cos(a) * s * .3, c + math.sin(a) * s * .3
+        d.ellipse((x - s * .085, y - s * .085, x + s * .085, y + s * .085), fill=(255, 122, 26, 255))
+        d.ellipse((x - s * .045, y - s * .045, x + s * .045, y + s * .045), fill=(255, 236, 190, 255))
+    d.ellipse((c - s * .1, c - s * .1, c + s * .1, c + s * .1), fill=(61, 139, 255, 255))
+    d.ellipse((c - s * .05, c - s * .05, c + s * .05, c + s * .05), fill=(200, 230, 255, 255))
+    _gold_ring(im, s)
+
+
+def icon_neural_net(im, s):
+    """Rede Neural: nós ligados por sinapses, pulsos ricocheteando entre eles."""
+    c = s / 2
+    nodes = [(c, c - s * .26), (c + s * .25, c - s * .04), (c + s * .14, c + s * .26), (c - s * .16, c + s * .24),
+             (c - s * .26, c - s * .06), (c, c + s * .02)]
+    links = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0), (5, 0), (5, 2), (5, 4), (5, 1), (5, 3)]
+    im.alpha_composite(_glow_layer(s, lambda d: [d.line([nodes[a], nodes[b]], fill=(70, 230, 255, 200), width=int(s * .05)) for a, b in links], s * .03))
+    d = ImageDraw.Draw(im)
+    for a, b in links:
+        d.line([nodes[a], nodes[b]], fill=(127, 243, 255, 255), width=int(s * .018))
+    for k, (x, y) in enumerate(nodes):
+        r = s * (.07 if k == 5 else .05)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(61, 139, 255, 255) if k != 5 else (255, 154, 61, 255))
+        d.ellipse((x - r * .45, y - r * .45, x + r * .45, y + r * .45), fill=(232, 250, 255, 255))
+    _gold_ring(im, s)
+
+
+def icon_singularity(im, s):
+    """Singularidade: vórtice violeta em espiral com o núcleo escuro no centro."""
+    c = s / 2
+    im.alpha_composite(_glow_layer(s, lambda d: d.ellipse((c - s * .36, c - s * .36, c + s * .36, c + s * .36), fill=(199, 125, 255, 170)), s * .07))
+    d = ImageDraw.Draw(im)
+    for k in range(4):
+        r = s * (.36 - k * .07)
+        a0 = k * 55
+        d.arc((c - r, c - r, c + r, c + r), a0, a0 + 230, fill=(255, 138, 240, 255) if k % 2 == 0 else (127, 243, 255, 255), width=int(s * .035))
+    d.ellipse((c - s * .1, c - s * .1, c + s * .1, c + s * .1), fill=(20, 8, 36, 255), outline=(225, 91, 255, 255), width=int(s * .02))
+    _gold_ring(im, s)
+
+
 def talent_node() -> None:
     """Moldura hexagonal neutra do nó de talento (a cor do ramo tinge por modulate)."""
     s = 96 * SS
@@ -400,7 +472,9 @@ def main() -> int:
                      ("luck", icon_luck), ("fragment", icon_fragment), ("purify", icon_purify), ("xp", icon_xp),
                      ("reroll", icon_reroll), ("vampiric", icon_vampiric), ("explosive", icon_explosive),
                      ("rift", icon_rift), ("lock", icon_lock), ("surge", icon_surge), ("shards", icon_shards),
-                     ("thermal", icon_thermal), ("reactive", icon_reactive), ("siphon", icon_siphon), ("echo", icon_echo)):
+                     ("thermal", icon_thermal), ("reactive", icon_reactive), ("siphon", icon_siphon), ("echo", icon_echo),
+                     ("ion_storm", icon_ion_storm), ("solar_crown", icon_solar_crown), ("neural_net", icon_neural_net),
+                     ("singularity", icon_singularity)):
         icon(name, fn)
     talent_node()
     prompt_key()
