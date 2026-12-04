@@ -242,8 +242,11 @@ def build_shards(seed: int, anomaly: bool = False) -> None:
 def build_rubble(seed: int) -> None:
     rng = random.Random(seed)
     _rubble(rng, seed, rng.uniform(0.34, 0.42), Vector((0, 0, 0)))
-    for k in range(rng.randint(2, 3)):
-        a = rng.uniform(0, 2 * math.pi)
+    n = rng.randint(2, 3)
+    a0 = rng.uniform(0, 2 * math.pi)
+    for k in range(n):
+        # satélites distribuídos em volta do bloco: a pilha fica centrada na âncora (auditoria #48)
+        a = a0 + k * 2 * math.pi / n + rng.uniform(-0.3, 0.3)
         _rubble(rng, seed + k + 1, rng.uniform(0.12, 0.2), Vector((math.cos(a), math.sin(a), 0)) * rng.uniform(0.4, 0.55),
                 "stone" if k % 2 else "concrete")
     # vergalhão/haste metálica saindo do bloco maior
@@ -305,5 +308,5 @@ PROPS = {
     "rock_b": (build_rubble, dict(seed=44), 192, 160, 125, 0.45),
     "ruin_pillar_a": (build_antenna, dict(seed=2), 192, 288, 250, 0.45),
     "ruin_pillar_b": (build_antenna, dict(seed=17), 192, 288, 250, 0.45),
-    "stump_a": (build_broken_column, dict(seed=13), 192, 160, 130, 0.35),
+    "stump_a": (build_broken_column, dict(seed=13), 224, 208, 150, 0.35),   # coluna + tambor caído: moldura maior (#48)
 }

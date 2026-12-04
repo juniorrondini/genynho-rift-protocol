@@ -329,10 +329,11 @@ def _gold_ring(im, s):
     """Moldura das armas evoluídas (#26): anel dourado fino, marca de evolução."""
     c = s / 2
     d = ImageDraw.Draw(im)
-    d.ellipse((c - s * .46, c - s * .46, c + s * .46, c + s * .46), outline=(255, 214, 110, 255), width=int(s * .03))
+    # raio .42: as marcas em losango ficam a 3 px da borda do ícone (auditoria #48)
+    d.ellipse((c - s * .42, c - s * .42, c + s * .42, c + s * .42), outline=(255, 214, 110, 255), width=int(s * .03))
     for a in (-90, 30, 150):
-        x = c + math.cos(math.radians(a)) * s * .46
-        y = c + math.sin(math.radians(a)) * s * .46
+        x = c + math.cos(math.radians(a)) * s * .42
+        y = c + math.sin(math.radians(a)) * s * .42
         d.polygon([(x, y - s * .05), (x + s * .04, y), (x, y + s * .05), (x - s * .04, y)], fill=(255, 236, 170, 255))
 
 

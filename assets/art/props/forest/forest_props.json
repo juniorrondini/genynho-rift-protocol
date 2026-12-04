@@ -8,108 +8,108 @@
  "frames": {
   "bush_a": {
    "x": 556,
-   "y": 659,
+   "y": 657,
    "w": 119,
-   "h": 83,
+   "h": 82,
    "anchorX": 54,
    "anchorY": 53,
    "footprint": 0.35
   },
   "bush_b": {
    "x": 679,
-   "y": 659,
+   "y": 657,
    "w": 119,
-   "h": 83,
+   "h": 82,
    "anchorX": 54,
    "anchorY": 53,
    "footprint": 0.35
   },
   "crystals_a": {
    "x": 253,
-   "y": 659,
+   "y": 657,
    "w": 102,
-   "h": 109,
+   "h": 108,
    "anchorX": 46,
    "anchorY": 75,
    "footprint": 0.3
   },
   "crystals_b": {
    "x": 781,
-   "y": 387,
+   "y": 386,
    "w": 102,
-   "h": 114,
+   "h": 113,
    "anchorX": 46,
    "anchorY": 80,
    "footprint": 0.3
   },
   "crystals_corrupt": {
    "x": 359,
-   "y": 659,
+   "y": 657,
    "w": 102,
-   "h": 105,
+   "h": 104,
    "anchorX": 46,
    "anchorY": 71,
    "footprint": 0.3
   },
   "mushrooms_a": {
    "x": 158,
-   "y": 659,
+   "y": 657,
    "w": 91,
-   "h": 111,
+   "h": 110,
    "anchorX": 45,
    "anchorY": 82,
    "footprint": 0.25
   },
   "mushrooms_b": {
    "x": 465,
-   "y": 659,
+   "y": 657,
    "w": 87,
-   "h": 105,
+   "h": 104,
    "anchorX": 41,
    "anchorY": 76,
    "footprint": 0.25
   },
   "rock_a": {
    "x": 802,
-   "y": 659,
+   "y": 657,
    "w": 152,
-   "h": 81,
+   "h": 80,
    "anchorX": 69,
    "anchorY": 46,
    "footprint": 0.45
   },
   "rock_b": {
    "x": 2,
-   "y": 775,
+   "y": 772,
    "w": 152,
-   "h": 81,
+   "h": 80,
    "anchorX": 69,
    "anchorY": 46,
    "footprint": 0.45
   },
   "ruin_pillar_a": {
    "x": 2,
-   "y": 659,
+   "y": 657,
    "w": 152,
-   "h": 112,
+   "h": 111,
    "anchorX": 69,
    "anchorY": 74,
    "footprint": 0.45
   },
   "ruin_pillar_b": {
    "x": 625,
-   "y": 387,
+   "y": 386,
    "w": 152,
-   "h": 187,
+   "h": 186,
    "anchorX": 69,
    "anchorY": 149,
    "footprint": 0.45
   },
   "stump_a": {
    "x": 158,
-   "y": 775,
+   "y": 772,
    "w": 119,
-   "h": 81,
+   "h": 80,
    "anchorX": 54,
    "anchorY": 51,
    "footprint": 0.35
@@ -118,7 +118,7 @@
    "x": 533,
    "y": 2,
    "w": 255,
-   "h": 302,
+   "h": 301,
    "anchorX": 112,
    "anchorY": 258,
    "footprint": 0.45
@@ -127,25 +127,25 @@
    "x": 288,
    "y": 2,
    "w": 241,
-   "h": 334,
+   "h": 333,
    "anchorX": 97,
    "anchorY": 290,
    "footprint": 0.45
   },
   "tree_ancient_c": {
    "x": 294,
-   "y": 387,
+   "y": 386,
    "w": 327,
-   "h": 261,
+   "h": 260,
    "anchorX": 184,
    "anchorY": 217,
    "footprint": 0.45
   },
   "tree_corrupted_a": {
    "x": 2,
-   "y": 387,
+   "y": 386,
    "w": 288,
-   "h": 268,
+   "h": 267,
    "anchorX": 145,
    "anchorY": 224,
    "footprint": 0.45
@@ -154,7 +154,7 @@
    "x": 2,
    "y": 2,
    "w": 282,
-   "h": 381,
+   "h": 380,
    "anchorX": 139,
    "anchorY": 337,
    "footprint": 0.45

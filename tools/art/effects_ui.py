@@ -34,6 +34,10 @@ def shadow_soft() -> None:
     im = Image.new("L", (w, h), 0)
     ImageDraw.Draw(im).ellipse((14, 10, w - 14, h - 10), fill=200)
     im = im.filter(ImageFilter.GaussianBlur(9))
+    # o desfoque chegava à borda (alfa 44): rampa até 0 nos 6 px de fora (auditoria #48)
+    yy, xx = np.mgrid[0:h, 0:w]
+    edge = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy)).astype(np.float64)
+    im = Image.fromarray((np.asarray(im, np.float64) * np.clip(edge / 6.0, 0, 1)).astype(np.uint8), "L")
     out = Image.new("RGBA", (w, h), (8, 16, 20, 0))
     out.putalpha(im)
     out.save(FX / "shadow_soft.png")
@@ -85,9 +89,12 @@ def bar(name: str, w: int, h: int, fill_top, fill_bot, frame=True) -> None:
         d = ImageDraw.Draw(im)
         c = h * S // 2
         pts = chamfer_poly(S, S, w * S - S, h * S - S, c)
-        d.polygon(pts, fill=(6, 10, 16, 235))
+        d.polygon(pts, fill=PANEL + (235,))
         d.line(pts + [pts[0]], fill=CYAN + (200,), width=int(1.4 * S))
-        _down(im).save(UI / f"{name}_frame.png")
+        # o Lanczos afunda o interior perto do filete em (0,0,0): piso na cor do painel (§3/§7, #48)
+        fr = np.asarray(_down(im)).copy()
+        fr[..., :3] = np.where((fr[..., 3:] > 0), np.maximum(fr[..., :3], np.array(PANEL, np.uint8)), fr[..., :3])
+        Image.fromarray(fr, "RGBA").save(UI / f"{name}_frame.png")
     arr = np.zeros((h, w, 4))
     t = np.linspace(0, 1, h)[:, None]
     for i in range(3):

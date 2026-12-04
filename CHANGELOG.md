@@ -5,6 +5,20 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 ## [Não lançado]
 
 ### Adicionado
+- Auditoria de arte (#48): `tools/art/audit_art.py` aplica o checklist da ART_DIRECTION a 156 itens.
+  - Itens auditados: atlas quadro a quadro, objetos, tiles, interface, efeitos e as variantes das
+    ruínas recoloridas.
+  - Escreve `docs/ART_AUDIT.md` e falha com código 1 se algo sair do padrão.
+  - Resultado: de 44 itens fora do padrão para 0.
+  - Correções no pipeline:
+    - recorte sem cantos sujos;
+    - preto puro tingido;
+    - sombra de contato terminando em alfa 0;
+    - moldura das barras na cor do painel;
+    - coluna e escombros das ruínas re-renderizados;
+    - margem dos ícones evoluídos.
+  - ART_DIRECTION: paleta das Ruínas travada (§4.3) e escala da §5 revista com as alturas
+    aprovadas.
 - Proteção da `main` (#44): CI obrigatório (`tests` e `assets`) para mesclar, inclusive para admins; repositório tornado público com autorização do dono.
 - Infraestrutura do repositório: README, CLAUDE.md, templates de Issue/PR, CI, labels, milestones e backlog.
 - Skills de `0xheycat/isometric-game-skills` (MIT, commit `6d2ddb0`) instaladas em `.claude/skills/`.

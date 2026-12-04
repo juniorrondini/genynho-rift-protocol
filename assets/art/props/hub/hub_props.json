@@ -10,7 +10,7 @@
    "x": 1146,
    "y": 2,
    "w": 297,
-   "h": 324,
+   "h": 323,
    "anchorX": 139,
    "anchorY": 276,
    "footprint": 0.9
@@ -19,16 +19,16 @@
    "x": 451,
    "y": 770,
    "w": 148,
-   "h": 104,
+   "h": 103,
    "anchorX": 69,
    "anchorY": 70,
    "footprint": 0.45
   },
   "deco_pylon": {
-   "x": 1911,
+   "x": 1912,
    "y": 2,
    "w": 85,
-   "h": 195,
+   "h": 194,
    "anchorX": 39,
    "anchorY": 165,
    "footprint": 0.25
@@ -46,7 +46,7 @@
    "x": 193,
    "y": 770,
    "w": 254,
-   "h": 167,
+   "h": 166,
    "anchorX": 115,
    "anchorY": 117,
    "footprint": 0.75
@@ -54,17 +54,17 @@
   "station_portal": {
    "x": 1447,
    "y": 2,
-   "w": 286,
-   "h": 267,
-   "anchorX": 142,
-   "anchorY": 211,
+   "w": 287,
+   "h": 269,
+   "anchorX": 143,
+   "anchorY": 213,
    "footprint": 0.95
   },
   "station_records": {
-   "x": 1737,
+   "x": 1738,
    "y": 2,
    "w": 170,
-   "h": 244,
+   "h": 243,
    "anchorX": 77,
    "anchorY": 194,
    "footprint": 0.5
@@ -73,7 +73,7 @@
    "x": 2,
    "y": 770,
    "w": 187,
-   "h": 194,
+   "h": 193,
    "anchorX": 85,
    "anchorY": 142,
    "footprint": 0.55
