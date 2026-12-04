@@ -14,6 +14,20 @@ Paleta sonora (coerente com a ART_DIRECTION: tecnologia Genesys limpa x corrupç
   xp_pickup     coleta de fragmento de XP: "tim" cristalino curto (o jogo sobe o pitch em sequência)
   level_up      subida de nível: arpejo ascendente brilhante com cauda cintilante
   chain_zap     raio encadeado: estalos elétricos com zumbido descendente
+  overload      Sobrecarga (#25): baque grave + estalo elétrico que se abre
+
+Issue #42 (novos sons entram SEMPRE no fim de SOUNDS: a seed de cada som é SEED + índice):
+  unlock        desbloqueio (talento, bênção, evolução): sino cristalino com brilho que sobe
+  player_death  Genynho derrubado: motor que desliga (varredura que cai) + estalo de curto
+  victory       vitória: fanfarra curta em dó maior com acorde final cintilante
+  portal        portal do Rift: redemoinho de ar que sobe + zumbido de energia
+  chest_open    baú: trava metálica + brilho
+  boss_roar     Guardião: rugido grave (ruído formântico + subgrave)
+  boss_slam     golpe do Guardião: estrondo de chão com detritos
+  boss_laser    laser do Guardião: carga ascendente e zumbido
+  ui_move       foco da interface: tique curto
+  ui_confirm    confirmar: dois tons ascendentes
+  ui_back       voltar: dois tons descendentes
 """
 from __future__ import annotations
 
@@ -183,6 +197,170 @@ def overload(rng: np.random.Generator) -> np.ndarray:
     return _fade_out(_normalize(x, -6.0))
 
 
+def _bell(f0: float, dur: float, decay: float, partials=((1.0, 1.0), (2.76, 0.32), (5.4, 0.1))) -> np.ndarray:
+    t = _t(dur)
+    return sum(a * np.sin(2 * np.pi * f0 * m * t) * np.exp(-t * decay * (1 + 0.6 * k))
+               for k, (m, a) in enumerate(partials))
+
+
+def _place(x: np.ndarray, seg: np.ndarray, at: float) -> None:
+    i = int(at * SR)
+    n = min(len(seg), len(x) - i)
+    if n > 0:
+        x[i:i + n] += seg[:n]
+
+
+def unlock(rng: np.random.Generator) -> np.ndarray:
+    dur = 1.0
+    t = _t(dur)
+    x = np.zeros(len(t))
+    for k, f in enumerate((1318.5, 1975.5, 2637.0)):                       # mi6, si6, mi7: quinta aberta
+        _place(x, _bell(f, dur - k * 0.06, 4.5 + k), k * 0.06)
+    glow = np.sin(_sweep(440, 880, dur, 0.6)) * np.clip(t / 0.15, 0, 1) * np.exp(-t * 3.5) * 0.35
+    sparkle = _onepole(rng.standard_normal(len(t)), 10000) - _onepole(rng.standard_normal(len(t)), 4000)
+    sparkle *= (rng.random(len(t)) < 0.02) * np.exp(-t * 3) * 3.0          # pontinhos de brilho
+    x = x * 0.7 + glow + 0.25 * sparkle
+    return _fade_out(_normalize(np.tanh(0.8 * x), -6.0), 40.0)
+
+
+def player_death(rng: np.random.Generator) -> np.ndarray:
+    dur = 1.3
+    t = _t(dur)
+    n = len(t)
+    motor = _sweep(420, 38, dur, 0.55)                                    # desliga devagar no fim
+    hum = (np.sin(motor) + 0.45 * np.sign(np.sin(motor)) + 0.2 * np.sin(3 * motor))
+    hum = _onepole(hum, 2400 * np.exp(-t * 1.6) + 120) * _env(dur, 0.005, 1.25)
+    spark = _onepole(rng.standard_normal(n), 6500) * (rng.random(n) < 0.08) * np.exp(-t * 7) * 2.5
+    thud = np.sin(_sweep(120, 40, dur, 2.5)) * _env(dur, 0.002, 0.35)
+    x = 0.9 * hum + 0.5 * spark + 0.8 * thud
+    return _fade_out(_normalize(np.tanh(1.5 * x), -5.0), 60.0)
+
+
+def victory(rng: np.random.Generator) -> np.ndarray:
+    dur = 2.4
+    t = _t(dur)
+    x = np.zeros(len(t))
+
+    def brass(f: float, d: float) -> np.ndarray:
+        tt = _t(d)
+        ph = 2 * np.pi * f * tt
+        tone = sum(np.sin(k * ph) / k ** 1.1 for k in range(1, 9))        # serra suave
+        cut = 900 + 3500 * np.exp(-tt * 6)                                 # "metal" que abre e fecha
+        return _onepole(tone, cut) * _env(d, 0.012, d * 0.9)
+
+    melody = ((523.25, 0.0, 0.16), (659.25, 0.16, 0.16), (783.99, 0.32, 0.16), (1046.5, 0.48, 0.6))
+    for f, at, d in melody:
+        _place(x, brass(f, d + 0.25), at)
+    for f in (261.63, 329.63, 392.0, 523.25):                              # acorde final de dó maior
+        _place(x, 0.45 * brass(f, 1.7), 0.7)
+    for k, f in enumerate((2093.0, 2637.0, 3136.0, 4186.0)):              # cintilância
+        _place(x, 0.25 * _bell(f, 1.2, 4.0), 0.72 + k * 0.08)
+    noise = _onepole(rng.standard_normal(len(t)), 8000) * np.exp(-np.abs(t - 0.72) * 14) * 0.08
+    return _fade_out(_normalize(np.tanh(0.9 * (x + noise)), -5.0), 80.0)
+
+
+def portal(rng: np.random.Generator) -> np.ndarray:
+    dur = 1.5
+    t = _t(dur)
+    n = len(t)
+    cutoff = 300 + 4200 * (t / dur) ** 1.6
+    swirl = _onepole(_onepole(rng.standard_normal(n), cutoff), cutoff)
+    swirl = swirl - _onepole(swirl, 200)
+    swirl *= (1 + 0.6 * np.sin(2 * np.pi * (3 + 9 * t / dur) * t))          # redemoinho que acelera
+    swirl /= np.max(np.abs(swirl)) + 1e-9
+    energy = np.sin(_sweep(110, 440, dur, 0.8)) + 0.5 * np.sin(_sweep(165, 660, dur, 0.8))
+    shape = np.clip(t / 0.9, 0, 1) ** 1.5 * np.exp(-np.clip(t - 1.1, 0, None) * 9)
+    x = (1.4 * swirl + 0.5 * energy) * shape
+    _place(x, 0.6 * _bell(1760.0, 0.4, 6.0), 1.08)                         # "entrou"
+    return _fade_out(_normalize(np.tanh(1.1 * x), -6.0), 40.0)
+
+
+def chest_open(rng: np.random.Generator) -> np.ndarray:
+    dur = 0.9
+    t = _t(dur)
+    x = np.zeros(len(t))
+    for at, f in ((0.0, 2400.0), (0.05, 1700.0)):                         # trava: dois cliques
+        seg = _t(0.04)
+        click = _onepole(rng.standard_normal(len(seg)), f) * np.exp(-seg * 160)
+        _place(x, click * 1.6, at)
+    creak = np.sin(_sweep(190, 260, 0.25)) * _env(0.25, 0.02, 0.22) * 0.4
+    _place(x, _onepole(np.sign(creak) * np.abs(creak) ** 0.7, 1500), 0.08)
+    for k, f in enumerate((1046.5, 1568.0, 2093.0)):
+        _place(x, 0.4 * _bell(f, 0.7, 5.0), 0.16 + k * 0.05)
+    return _fade_out(_normalize(np.tanh(1.1 * x), -6.0), 40.0)
+
+
+def boss_roar(rng: np.random.Generator) -> np.ndarray:
+    dur = 1.6
+    t = _t(dur)
+    n = len(t)
+    pitch = 70 + 25 * np.sin(np.pi * t / dur) - 20 * t                     # sobe e cai
+    glottal = np.sign(np.sin(2 * np.pi * np.cumsum(pitch) / SR))
+    breath = rng.standard_normal(n)
+    src = 0.6 * glottal + 0.8 * breath
+    x = np.zeros(n)
+    for f, a in ((380, 1.0), (900, 0.6), (2100, 0.25)):                    # formantes "ôô"
+        band = _onepole(src, f * 1.3) - _onepole(src, f * 0.7)
+        x += a * band / (np.max(np.abs(band)) + 1e-9)
+    sub_bass = np.sin(2 * np.pi * np.cumsum(pitch * 0.5) / SR) * 0.8
+    shape = np.clip(t / 0.18, 0, 1) * np.exp(-np.clip(t - 0.9, 0, None) * 4.5)
+    x = _onepole(_onepole((x + sub_bass) * shape, 2800), 2800)          # garganta escura
+    return _fade_out(_normalize(np.tanh(1.3 * x), -5.0), 60.0)
+
+
+def boss_slam(rng: np.random.Generator) -> np.ndarray:
+    dur = 1.1
+    t = _t(dur)
+    n = len(t)
+    boom = np.sin(_sweep(95, 28, dur, 2.0)) * _env(dur, 0.003, 0.9)
+    crack = _onepole(rng.standard_normal(n), 3500 * np.exp(-t * 12) + 300) * _env(dur, 0.001, 0.4)
+    debris = np.zeros(n)
+    for k in range(14):                                                    # pedrinhas caindo
+        at = 0.08 + rng.random() * 0.7
+        seg = _t(0.03)
+        debris_seg = _onepole(rng.standard_normal(len(seg)), 1800 + rng.random() * 2500) * np.exp(-seg * 140)
+        _place(debris, debris_seg * (0.6 - at * 0.5), at)
+    x = 1.5 * boom + 0.9 * crack + 0.7 * debris
+    return _fade_out(_normalize(np.tanh(1.8 * x), -4.0), 50.0)
+
+
+def boss_laser(rng: np.random.Generator) -> np.ndarray:
+    dur = 0.9
+    t = _t(dur)
+    n = len(t)
+    charge = np.sin(_sweep(200, 1200, dur, 0.5)) * np.clip(t / 0.3, 0, 1)
+    beam = np.sign(np.sin(_sweep(90, 110, dur))) * 0.4 + np.sin(_sweep(180, 220, dur))
+    beam = _onepole(beam, 1800) * np.clip((t - 0.25) / 0.08, 0, 1)
+    fizz = _onepole(rng.standard_normal(n), 7000) * 0.25 * np.clip((t - 0.25) / 0.08, 0, 1)
+    x = (0.5 * charge + beam + fizz) * np.exp(-np.clip(t - 0.6, 0, None) * 10)
+    return _fade_out(_normalize(np.tanh(1.4 * x), -7.0), 30.0)
+
+
+def ui_move(rng: np.random.Generator) -> np.ndarray:
+    dur = 0.05
+    t = _t(dur)
+    x = np.sin(2 * np.pi * 2200 * t) * np.exp(-t * 120) + 0.3 * _onepole(rng.standard_normal(len(t)), 5000) * np.exp(-t * 300)
+    return _fade_out(_normalize(x, -14.0), 4.0)
+
+
+def ui_confirm(rng: np.random.Generator) -> np.ndarray:
+    dur = 0.18
+    x = np.zeros(len(_t(dur)))
+    _place(x, _bell(1318.5, 0.1, 30.0), 0.0)
+    _place(x, _bell(1975.5, 0.12, 24.0), 0.055)
+    x += 0.15 * _onepole(rng.standard_normal(len(x)), 6000) * np.exp(-_t(dur) * 200)
+    return _fade_out(_normalize(x, -11.0), 6.0)
+
+
+def ui_back(rng: np.random.Generator) -> np.ndarray:
+    dur = 0.16
+    x = np.zeros(len(_t(dur)))
+    _place(x, _bell(1568.0, 0.09, 34.0), 0.0)
+    _place(x, _bell(1046.5, 0.1, 28.0), 0.05)
+    x += 0.12 * _onepole(rng.standard_normal(len(x)), 4000) * np.exp(-_t(dur) * 220)
+    return _fade_out(_normalize(x, -12.0), 6.0)
+
+
 SOUNDS = {
     "pulse_fire": pulse_fire,
     "pulse_hit": pulse_hit,
@@ -193,6 +371,18 @@ SOUNDS = {
     "level_up": level_up,
     "chain_zap": chain_zap,
     "overload": overload,
+    # Issue #42 — sempre no fim (seed = SEED + índice)
+    "unlock": unlock,
+    "player_death": player_death,
+    "victory": victory,
+    "portal": portal,
+    "chest_open": chest_open,
+    "boss_roar": boss_roar,
+    "boss_slam": boss_slam,
+    "boss_laser": boss_laser,
+    "ui_move": ui_move,
+    "ui_confirm": ui_confirm,
+    "ui_back": ui_back,
 }
 
 

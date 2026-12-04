@@ -186,6 +186,24 @@ Debug: `godot --path . -- --screen=occlusion`. A tela inicial é o HUB (`hub`).
   em `_input` (Esc cancela). Aberto pelo menu e pela pausa (`PauseMenu.open_settings`).
 - Debug/evidência: `--menu-open=settings --settings-tab=N [--settings-listen=ação]`.
 
+### Áudio (#42)
+
+- Barramentos (`data/audio/default_bus_layout.tres`): Master ← Music, SFX ← UI, Ambience.
+  Volumes em `Settings` (`audio/master|music|sfx|ambience`, mapa `Settings.BUSES`); o UI segue o
+  volume de Efeitos pelo envio.
+- `Sfx`: 24 vozes 2D (posição no mundo) + 6 sem posição (`play_flat`/`ui`); limite de repetição
+  e de cópias por som. Todo `BaseButton` que entra na árvore toca `ui_confirm`; troca de foco toca
+  `ui_move` (quieto por 0,15 s depois de um confirmar); `ui_cancel` com foco toca `ui_back`.
+- Sons de eventos em `CombatFeedback` (EventBus): `player_died`, `run_ended(true)` (vitória),
+  `boss_spawned`/`boss_phase_changed` (rugido), `rift_opened`, `weapon_evolved`. Golpes do
+  Guardião tocam no próprio `GuardianBoss`.
+- `Music` (autoload): dois `AudioStreamPlayer` em transição cruzada (faixa a −4 dB) + um de
+  ambiente. `enter_hub()` (menu/HUB), `enter_biome(id)` (tabela `BIOMES`), `run_started` →
+  bioma, `boss_spawned` → `boss`, `run_ended` → silêncio (a vinheta é SFX).
+- Síntese: `tools/audio/sfx.py` (44,1 kHz; sons novos sempre no fim da lista: seed = índice) e
+  `tools/audio/music.py` (22,05 kHz, mono; laço com cauda dobrada para o início e bloco `smpl`,
+  que o importador do Godot lê como laço). O validador aceita 22,05 kHz só em `assets/audio/music/`.
+
 ### Controle físico (#41)
 
 - `InputSetup` (autoload, `PROCESS_MODE_ALWAYS`) acompanha o último dispositivo em `_input`:

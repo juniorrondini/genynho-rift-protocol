@@ -342,7 +342,31 @@
   ],
   "audio": [
     {
+      "path": "assets/audio/music/boss.wav"
+    },
+    {
+      "path": "assets/audio/music/forest.wav"
+    },
+    {
+      "path": "assets/audio/music/forest_amb.wav"
+    },
+    {
+      "path": "assets/audio/music/hub.wav"
+    },
+    {
+      "path": "assets/audio/sfx/boss_laser.wav"
+    },
+    {
+      "path": "assets/audio/sfx/boss_roar.wav"
+    },
+    {
+      "path": "assets/audio/sfx/boss_slam.wav"
+    },
+    {
       "path": "assets/audio/sfx/chain_zap.wav"
+    },
+    {
+      "path": "assets/audio/sfx/chest_open.wav"
     },
     {
       "path": "assets/audio/sfx/dash.wav"
@@ -357,13 +381,34 @@
       "path": "assets/audio/sfx/overload.wav"
     },
     {
+      "path": "assets/audio/sfx/player_death.wav"
+    },
+    {
       "path": "assets/audio/sfx/player_hurt.wav"
+    },
+    {
+      "path": "assets/audio/sfx/portal.wav"
     },
     {
       "path": "assets/audio/sfx/pulse_fire.wav"
     },
     {
       "path": "assets/audio/sfx/pulse_hit.wav"
+    },
+    {
+      "path": "assets/audio/sfx/ui_back.wav"
+    },
+    {
+      "path": "assets/audio/sfx/ui_confirm.wav"
+    },
+    {
+      "path": "assets/audio/sfx/ui_move.wav"
+    },
+    {
+      "path": "assets/audio/sfx/unlock.wav"
+    },
+    {
+      "path": "assets/audio/sfx/victory.wav"
     },
     {
       "path": "assets/audio/sfx/xp_pickup.wav"

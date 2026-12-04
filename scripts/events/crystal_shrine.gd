@@ -39,7 +39,7 @@ func interact(player: Player) -> bool:
 	if screen != null:
 		screen.grant_bonus("%s!" % def.display_name.to_upper(), def.luck)
 		granted_card = true
-	Sfx.play(&"level_up", global_position, -2.0)
+	Sfx.play(&"unlock", global_position, -2.0, 0.0, 0.85)
 	burst(110.0, 34)
 	finish()
 	return true

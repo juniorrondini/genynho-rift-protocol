@@ -4,7 +4,8 @@ extends Node2D
 ##  - números de dano flutuantes (pool de Labels; crítico maior e laranja; dano no jogador em vermelho)
 ##  - hit stop (pausa curtíssima do tempo de jogo) em críticos e quando o jogador é atingido
 ##  - screen shake quando o jogador sofre dano (intensidade em Settings "game/screen_shake")
-##  - efeitos sonoros (autoload Sfx): disparo, impacto, morte de inimigo, dano no jogador, dash
+##  - efeitos sonoros (autoload Sfx): disparo, impacto, morte de inimigo, dano no jogador, dash;
+##    e (#42) queda do Genynho, vitória, chefe (rugido ao surgir e a cada fase), Rift aberto, evolução
 
 const RISE: float = 46.0
 const LIFE: float = 0.7
@@ -39,6 +40,12 @@ func _ready() -> void:
 	EventBus.enemy_killed.connect(_on_enemy_killed)
 	EventBus.xp_collected.connect(_on_xp_collected)
 	EventBus.level_up.connect(_on_level_up)
+	EventBus.player_died.connect(_on_player_died)
+	EventBus.run_ended.connect(_on_run_ended)
+	EventBus.boss_spawned.connect(_on_boss_spawned)
+	EventBus.boss_phase_changed.connect(_on_boss_phase)
+	EventBus.rift_opened.connect(_on_rift_opened)
+	EventBus.weapon_evolved.connect(_on_weapon_evolved)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
@@ -139,6 +146,33 @@ func _on_xp_collected(pos: Vector2, _value: int) -> void:
 	_xp_combo = mini(_xp_combo + 1, XP_COMBO_MAX) if now - _xp_last <= XP_COMBO_WINDOW else 0
 	_xp_last = now
 	Sfx.play(&"xp_pickup", pos, -6.0, 0.0, 1.0 + _xp_combo * XP_COMBO_STEP)
+
+
+func _on_player_died() -> void:
+	var p := get_tree().get_first_node_in_group(&"player") as Node2D
+	Sfx.play(&"player_death", p.global_position if p != null else Vector2.ZERO, 0.0, 0.0)
+
+
+func _on_run_ended(victory: bool, _time: float, _kills: int) -> void:
+	if victory:
+		Sfx.play_flat(&"victory", Sfx.BUS)
+
+
+func _on_boss_spawned(boss: Node2D) -> void:
+	Sfx.play(&"boss_roar", boss.global_position, -2.0, 0.0)
+
+
+func _on_boss_phase(_index: int, _phase_name: String) -> void:
+	var b := get_tree().get_first_node_in_group(&"boss") as Node2D
+	Sfx.play(&"boss_roar", b.global_position if b != null else Vector2.ZERO, 0.0, 0.0, 0.85)
+
+
+func _on_rift_opened(at: Vector2) -> void:
+	Sfx.play(&"portal", at, 0.0, 0.0)
+
+
+func _on_weapon_evolved(_e: EvolutionDef) -> void:
+	Sfx.play_flat(&"unlock", Sfx.BUS, -2.0)
 
 
 ## Som + anel de luz que se abre no chão sob o Genynho.

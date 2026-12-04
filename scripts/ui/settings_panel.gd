@@ -12,7 +12,7 @@ enum Tab { AUDIO, VIDEO, GAME, CONTROLS }
 
 const TAB_NAMES: PackedStringArray = ["Áudio", "Vídeo", "Jogo", "Controles"]
 const SLIDERS := {
-	Tab.AUDIO: [["audio/master", "Volume geral"], ["audio/music", "Música"], ["audio/sfx", "Efeitos"]],
+	Tab.AUDIO: [["audio/master", "Volume geral"], ["audio/music", "Música"], ["audio/sfx", "Efeitos"], ["audio/ambience", "Ambiente"]],
 	Tab.GAME: [["game/screen_shake", "Tremor de tela"]],
 }
 const TOGGLES := {

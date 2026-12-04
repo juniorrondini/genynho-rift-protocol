@@ -155,7 +155,7 @@ func _play_open() -> void:
 	burst.z_index = 2
 	add_child(burst)
 	burst.emitting = true
-	Sfx.play(&"level_up", global_position, -4.0)
+	Sfx.play(&"chest_open", global_position, -2.0)
 	EventBus.chest_opened.emit(self)
 	var fade := create_tween()
 	fade.tween_interval(6.0)

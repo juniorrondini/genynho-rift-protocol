@@ -38,6 +38,7 @@ var _genynho: AnimatedSprite2D
 func _ready() -> void:
 	GameState.clear_run()
 	get_tree().paused = false
+	Music.enter_hub()
 	_font = UiFonts.manrope(800)
 	_font_body = UiFonts.manrope(600)
 	_build_backdrop()

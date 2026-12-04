@@ -181,6 +181,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   continua valendo), troca automática entre controle e teclado/mouse pelo último uso (cursor some
   com o controle) e avisos/HUD com os botões do controle (RT, X, A, Y). Ciclo inteiro jogável só
   com o controle: menu, seleção, HUB (analógico + Y), run, pausa, level up e fim de run.
+- Áudio (#42): barramentos Music, SFX, UI (envia ao SFX) e Ambience, com volume "Ambiente" nas
+  configurações. Onze efeitos novos sintetizados (desbloqueio, queda do Genynho, vitória, portal,
+  baú, rugido/pisão/laser do Guardião e sons de interface), que substituem o level up emprestado
+  em baús, terminal, santuário, talentos e portal. Música sintetizada em laço sem emenda: Núcleo
+  Genesys (menu/HUB), Floresta Corrompida (bioma 1) e Guardião (chefe), mais o ambiente da
+  floresta; transição cruzada pelo autoload `Music`. Botões, foco e cancelar tocam sozinhos.
+  Licenças registradas por arquivo em `docs/ASSET_LICENSES.md`.
 
 - Distribuição pela seed: todo mapa tem ao menos um de cada evento, cópias afastadas entre si e do
   spawn, baús comuns e raros nas salas e um baú épico na sala secreta.

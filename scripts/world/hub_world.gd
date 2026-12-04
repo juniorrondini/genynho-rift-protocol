@@ -72,6 +72,7 @@ static func flat_to_screen(p: Vector2) -> Vector2:
 func _ready() -> void:
 	GameState.clear_run()   # o HUB fica fora de qualquer run
 	get_tree().paused = false
+	Music.enter_hub()
 	var lib := PropLibrary.new(PropLibrary.HUB_JSON, PropLibrary.HUB_PNG)
 	_build_backdrop()
 	var floor_node := lib.make("floor_platform", false, false)
@@ -180,7 +181,7 @@ func enter_rift() -> void:
 		return
 	_leaving = true
 	var p := station(&"portal")
-	Sfx.play(&"level_up", p.global_position)
+	Sfx.play(&"portal", p.global_position, 0.0, 0.0)
 	var tw := create_tween().set_parallel()
 	tw.tween_property(player, ^"global_position", p.global_position + Vector2(0, -6), 0.45).set_ease(Tween.EASE_IN)
 	tw.tween_property(player, ^"modulate", Color(0.6, 1.6, 2.0, 0.0), 0.45)
