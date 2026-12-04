@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EventDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/event_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"crystal_shrine"
+kind = 0
+display_name = "Santuário de Cristal"
+description = "Um cristal do Rift que aceita vida em troca de poder: consome parte da vida máxima e oferece uma escolha extra de carta, com sorte maior."
+verb = "Tocar o cristal"
+color = Color(0.2745, 0.9020, 1.0000, 1)
+prop_active = "shrine_active"
+prop_used = "shrine_used"
+solid = true
+weight = 1.2
+min_count = 1
+max_count = 2
+cost = 0.25
+luck = 2.0

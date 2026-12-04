@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EventDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/event_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"ancient_terminal"
+kind = 2
+display_name = "Terminal Antigo"
+description = "Um terminal dos construtores do Núcleo. Escolha uma de três bênçãos que valem até o fim da run."
+verb = "Acessar o terminal"
+color = Color(1.0000, 0.6902, 0.4000, 1)
+prop_active = "terminal_active"
+prop_used = "terminal_used"
+solid = true
+weight = 1.0
+min_count = 1
+max_count = 2

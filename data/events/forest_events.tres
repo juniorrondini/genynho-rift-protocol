@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EventTable" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/event_table.gd" id="1"]
+[ext_resource type="Resource" path="res://data/events/crystal_shrine.tres" id="2"]
+[ext_resource type="Resource" path="res://data/events/unstable_rift.tres" id="3"]
+[ext_resource type="Resource" path="res://data/events/ancient_terminal.tres" id="4"]
+[ext_resource type="Resource" path="res://data/events/sealed_chest.tres" id="5"]
+[ext_resource type="Script" path="res://scripts/defs/event_def.gd" id="6"]
+
+[resource]
+script = ExtResource("1")
+events = Array[ExtResource("6")]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])
+event_fraction = 0.5
+chest_chance = 0.6
+rare_chest_chance = 0.3
+secret_chest_rarity = 2
+min_spawn_distance = 8
+event_clearance = 2
+chest_clearance = 1

@@ -38,6 +38,8 @@ class RunState:
 	var boss_bonus: int = 0         ## fragmentos extras do chefe (recompensa exclusiva, GDD §9)
 	var chest_fragments: int = 0    ## fragmentos de baús épicos (#27/#30)
 	var chests: int = 0             ## baús abertos
+	var events: int = 0             ## eventos concluídos (#30)
+	var blessings: Array[StringName] = []   ## bênçãos do Terminal antigo (#30)
 	var unlocks: Array[StringName] = []   ## desbloqueios ganhos (ex.: stability_core)
 	## [{id, icon, level}] — armas no fim da run (fotografia do inventário do jogador)
 	var weapons: Array = []
@@ -56,7 +58,8 @@ class RunState:
 			"total_xp": total_xp, "weapons": weapons.duplicate(true), "upgrades": upgrades.duplicate(),
 			"fragments_earned": fragments_earned, "fragments": fragments, "run_seed": run_seed,
 			"boss_defeated": boss_defeated, "boss_bonus": boss_bonus, "unlocks": unlocks.duplicate(),
-			"chests": chests, "chest_fragments": chest_fragments,
+			"chests": chests, "chest_fragments": chest_fragments, "events": events,
+			"blessings": blessings.duplicate(),
 		}
 
 

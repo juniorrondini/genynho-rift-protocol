@@ -11,12 +11,15 @@ var _passed: int = 0
 
 
 var _started: bool = false
+## Erros de script durante um teste o reprovam (um erro aborta a função sem falhar nenhum check).
+var _trap := ErrorTrap.new()
 
 
 func _process(_delta: float) -> bool:
 	# roda no primeiro frame: a árvore já está ativa (nós recebem _ready, física existe)
 	if not _started:
 		_started = true
+		OS.add_logger(_trap)
 		_run_all()
 	return false
 
@@ -68,11 +71,14 @@ func _run_script(path: String) -> void:
 			inst.call("set_context", ctx)
 		if OS.get_cmdline_user_args().has("--trace"):   # mostra o teste que travar
 			print("  ..   %s::%s" % [path.get_file(), name])
+		_trap.take()
 		if inst.has_method("before_each"):   # preparação/limpeza opcionais por teste
 			await inst.call("before_each")
 		await inst.call(name)  # testes podem ser corrotinas (await de frames de física)
 		if inst.has_method("after_each"):
 			await inst.call("after_each")
+		for err in _trap.take():
+			ctx.errors.append("erro de script: " + err)
 		if ctx.errors.is_empty():
 			_passed += 1
 			print("  ok   %s::%s" % [path.get_file(), name])

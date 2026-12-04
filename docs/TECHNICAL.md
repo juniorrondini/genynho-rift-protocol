@@ -82,6 +82,28 @@ Debug: `godot --path . -- --screen=occlusion`. A tela inicial é o HUB (`hub`).
   Sprites `chest_<raridade>_<closed|open>` em `tools/art/event_models.py` → `build_assets.py --only events`.
 - Debug/evidência: `--elite-showcase` (três elites com afixos fixos e baús de cada raridade).
 
+### Eventos e recompensas (#30)
+
+- `EventDef` (`data/events/*.tres`): tipo (SHRINE, RIFT, TERMINAL, SEALED), sprites ativo/gasto,
+  alcance, posicionamento (`placed`, `weight`, `min_count..max_count`) e parâmetros (custo, sorte,
+  duração, meta, raridade). `EventTable` (`forest_events.tres`): fração de salas com evento, chance
+  de baú, folgas, distância mínima do spawn.
+- `EventPlanner` (lógica pura, seed `hash([seed, "events"])`): um item por zona; eventos só em
+  `room`/`poi` a ≥ `min_spawn_distance` células do spawn; todos entre o mínimo e o máximo, o resto
+  por peso; cópias do mesmo evento vão para as zonas mais afastadas; salas que sobram podem ter baú
+  comum/raro; cada sala secreta tem o baú épico. Célula: a livre mais próxima do centro da zona com
+  folga sem objetos (eventos 2, baús 1; na sala secreta, 0 se preciso).
+- `RunEvents` (CanvasLayer 10): instancia o plano no nó World, escolhe o evento ao alcance mais
+  próximo (`RunEvent.in_reach`, distância no chão), mostra o aviso e trata `interact`; recados e o
+  placar da fenda. Também na visão geral (`--overview`).
+- `CrystalShrine`: tira `cost` × vida máxima (nunca abaixo de 15%) e põe uma escolha extra na fila
+  do `LevelUpScreen` com sorte `luck`. `AncientTerminal`: 3 bênçãos distintas (seed) numa
+  `BlessingScreen` que pausa; modificadores com origem `blessing:<id>`, `RunState.blessings`.
+  `UnstableRift`: vórtice + anel; levas em volta (só em chão caminhável), meta de abates no tempo,
+  falha ao sair do anel por 3 s ou no fim do tempo; vitória larga baú (épico na 1ª metade do tempo).
+- Arte: `event_models.py` (santuário, fenda, terminal; ativo e gasto) no atlas `event_props`.
+- Debug/evidência: `--events-showcase` (os três eventos em volta do spawn) e `--events-auto`.
+
 ## Combate (componentes)
 
 | Componente | Papel |
@@ -357,6 +379,8 @@ mais antigos viram um `carry` com a soma. A recompensa de run (`credit_run`) ent
 com `ref = run_id`.
 
 ## Testes
+
+- `tests/lib/error_trap.gd` (`Logger`): erro de script durante um teste o reprova, mesmo sem check falho.
 
 Runner próprio headless (`tests/run_tests.gd`), sem dependências: descobre `tests/test_*.gd`,
 executa métodos `test_*`, imprime resumo e sai com código ≠ 0 em falha. Executado no CI

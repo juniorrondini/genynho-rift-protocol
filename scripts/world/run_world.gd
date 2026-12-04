@@ -29,6 +29,7 @@ var horde: Horde
 var director: SpawnDirector
 var pause_menu: PauseMenu
 var loot: RunLoot
+var events: RunEvents
 var overview: bool = false
 var gen_ms: float = 0.0
 
@@ -75,6 +76,9 @@ func _ready() -> void:
 		RunEndScreen.attach(self)
 		EliteHud.attach(self)
 		loot = RunLoot.attach(self, world, map_seed)
+	events = RunEvents.attach(self, world, map, map_seed, cell_position)   # também na visão geral
+	if not overview and OS.get_cmdline_user_args().has("--events-showcase"):
+		_events_showcase()
 	if OS.get_cmdline_user_args().has("--show-pause"):   # evidência: abre a pausa logo após entrar
 		get_tree().create_timer(0.6).timeout.connect(pause_menu.open)
 	_setup_combat()
@@ -234,6 +238,31 @@ func _setup_combat() -> void:
 		_setup_boss_arena()
 		if OS.get_cmdline_user_args().has("--elite-showcase"):
 			_elite_showcase.call_deferred()
+
+
+## Debug/evidência (#30): os três eventos em volta do spawn; com `--events-auto`, o Genynho usa
+## cada um em sequência (santuário, terminal com a 1ª bênção, fenda).
+func _events_showcase() -> void:
+	var spots := [Vector2(-330, -40), Vector2(330, -40), Vector2(0, -240)]
+	var ids := [&"crystal_shrine", &"ancient_terminal", &"unstable_rift"]
+	var made: Array[RunEvent] = []
+	for i in ids.size():
+		made.append(events.spawn_event(events.table.find(ids[i]), player.position + spots[i], hash([map_seed, "showcase", i])))
+	if not OS.get_cmdline_user_args().has("--events-auto"):
+		return
+	var tw := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)   # segue com a tela de bênção
+	tw.tween_interval(1.2)
+	tw.tween_callback(func() -> void: events.use(made[0]))
+	tw.tween_interval(1.6)
+	tw.tween_callback(func() -> void:
+		events.use(made[1]))
+	tw.tween_interval(1.4)
+	tw.tween_callback(func() -> void:
+		var s := get_tree().get_first_node_in_group(&"blessing_screen") as BlessingScreen
+		if s != null:
+			s.choose_now(0))
+	tw.tween_interval(0.8)
+	tw.tween_callback(func() -> void: events.use(made[2]))
 
 
 ## Debug/evidência (#27): três elites com afixos fixos e um baú de cada raridade perto do Genynho.

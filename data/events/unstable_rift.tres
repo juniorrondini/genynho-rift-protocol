@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EventDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/event_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"unstable_rift"
+kind = 1
+display_name = "Fenda Instável"
+description = "Uma fenda prestes a se abrir. Ative-a e derrote as criaturas que saem dela antes do tempo acabar, sem se afastar: a recompensa é um baú (épico se for rápido)."
+verb = "Abrir a fenda"
+color = Color(0.8824, 0.3569, 1.0000, 1)
+prop_active = "rift_active"
+prop_used = "rift_closed"
+solid = false
+interact_reach = 170.0
+weight = 1.0
+min_count = 1
+max_count = 2
+duration = 30.0
+goal = 14
+reward_rarity = 1
