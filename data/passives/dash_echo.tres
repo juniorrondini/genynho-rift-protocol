@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PassiveDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/passive_def.gd" id="1_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_echo.png" id="2_i"]
+
+[resource]
+script = ExtResource("1_p")
+id = &"dash_echo"
+name_key = "PASSIVE_DASH_ECHO"
+description = "O dash deixa um pulso: {v} de dano a até {v2} px do ponto de partida."
+effect = 5
+values = PackedFloat32Array(18.0, 28.0, 40.0)
+values2 = PackedFloat32Array(120.0, 140.0, 160.0)
+weight = 1.0
+min_player_level = 2
+icon = ExtResource("2_i")

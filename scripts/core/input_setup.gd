@@ -8,7 +8,7 @@ const KEYS := {
 	"move_up": [KEY_W, KEY_UP],
 	"move_down": [KEY_S, KEY_DOWN],
 	"dash": [KEY_SPACE],
-	"ability": [KEY_E],
+	"ability": [KEY_Q],
 	"interact": [KEY_E, KEY_F, KEY_ENTER],
 	"pause": [KEY_ESCAPE],
 	"zoom_in": [KEY_EQUAL, KEY_KP_ADD],
@@ -91,3 +91,8 @@ static func register_defaults() -> void:
 		rt.axis = JOY_AXIS_TRIGGER_RIGHT
 		rt.axis_value = 1.0
 		InputMap.action_add_event("attack", rt)
+	# habilidade ativa (#25): também no botão direito do mouse
+	var rmb := InputEventMouseButton.new()
+	rmb.button_index = MOUSE_BUTTON_RIGHT
+	if InputMap.has_action("ability") and not InputMap.action_has_event("ability", rmb):
+		InputMap.action_add_event("ability", rmb)

@@ -10,7 +10,7 @@ extends RefCounted
 ##      entre as raridades que ela permite, com `luck` deslocando o peso para as altas.
 ##   Nada elegível ⇒ carta de reserva (cura), para a tela nunca ficar vazia.
 
-enum Kind { UPGRADE, NEW_WEAPON, WEAPON_LEVEL, HEAL }
+enum Kind { UPGRADE, NEW_WEAPON, WEAPON_LEVEL, HEAL, PASSIVE }
 
 var pool: UpgradePool
 ## ids banidos nesta run (meta: banir).
@@ -32,6 +32,10 @@ func eligible(inv: WeaponInventory, stats: PlayerStats, player_level: int) -> Ar
 		if u.requires_weapon != &"" and (inv == null or not inv.has(u.requires_weapon)):
 			continue
 		out.append({"kind": Kind.UPGRADE, "def": u, "weight": u.weight})
+	for ps in pool.passives:   # passivas (#25): até o último nível
+		if banned.has(ps.id) or stats.level_of(ps.id) >= ps.max_level() or player_level < ps.min_player_level:
+			continue
+		out.append({"kind": Kind.PASSIVE, "def": ps, "weight": ps.weight})
 	if inv != null:
 		for w in pool.weapons:
 			if banned.has(w.id) or not inv.can_take(w):
@@ -103,6 +107,8 @@ func apply(card: Dictionary, player: Player) -> void:
 			player.apply_stats()
 		Kind.NEW_WEAPON, Kind.WEAPON_LEVEL:
 			player.inventory.add(card["def"])
+		Kind.PASSIVE:
+			player.passives.add(card["def"])
 		Kind.HEAL:
 			player.health.heal(player.health.max_health * pool.fallback_heal)
 
@@ -121,6 +127,15 @@ func describe(card: Dictionary, inv: WeaponInventory, stats: PlayerStats) -> Dic
 			return {"title": tr(u.name_key), "desc": tr(u.description_key), "tag": UpgradeDef.RARITY_NAMES[rarity],
 					"color": UpgradeDef.RARITY_COLORS[rarity], "icon": u.icon, "lines": lines,
 					"footer": "Nv %d → %d" % [stats.level_of(u.id), stats.level_of(u.id) + 1]}
+		Kind.PASSIVE:
+			var ps: PassiveDef = card["def"]
+			var lv := stats.level_of(ps.id)
+			var plines: Array[String] = []
+			if lv > 0:
+				plines.append("Agora: " + ps.describe(lv))
+			plines.append(("Nv %d: " % (lv + 1)) + ps.describe(lv + 1))
+			return {"title": tr(ps.name_key), "desc": "", "tag": "Passiva", "color": Color("#C77DFF"),
+					"icon": ps.icon, "lines": plines, "footer": "Nv %d → %d / %d" % [lv, lv + 1, ps.max_level()]}
 		Kind.NEW_WEAPON:
 			var w: WeaponDef = card["def"]
 			return {"title": tr(w.name_key), "desc": w.description, "tag": "Nova arma", "color": Color("#FFB066"),

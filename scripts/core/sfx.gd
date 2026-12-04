@@ -14,6 +14,7 @@ const SOUNDS := {
 	&"xp_pickup": preload("res://assets/audio/sfx/xp_pickup.wav"),
 	&"level_up": preload("res://assets/audio/sfx/level_up.wav"),
 	&"chain_zap": preload("res://assets/audio/sfx/chain_zap.wav"),
+	&"overload": preload("res://assets/audio/sfx/overload.wav"),
 }
 ## Intervalo mínimo (s) entre duas execuções do mesmo som e máximo de cópias simultâneas.
 const MIN_INTERVAL: float = 0.035

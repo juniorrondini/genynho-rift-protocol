@@ -10,6 +10,7 @@ extends Resource
 @export var dash_cooldown: float = 1.2
 @export var pickup_radius: float = 90.0
 @export var starting_weapon: WeaponDef
+@export var ability: AbilityDef              ## habilidade ativa (Issue #25)
 @export var sprite_frames: SpriteFrames
 @export var sprite_offset: Vector2 = Vector2(0, -72)
 @export var portrait: Texture2D

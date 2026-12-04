@@ -66,15 +66,16 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 - #30 Eventos: santuário, fenda instável, terminal antigo, baú selado; distribuição balanceada pela seed
 - #37 Menu principal, seleção de personagem (futuros bloqueados) e configurações; navegação por controle
 - #38 HUD com escudo, recargas, recursos e objetivo; minimapa com névoa e marcadores; legível em 720p
+- #25 Sobrecarga (ativa, Q) com recarga no HUD; 6 passivas no level up com efeito medido nos testes
 
 ## Em andamento
 
-- Próximas: #25 habilidades ativas, #26 sinergias, #40 configurações e controles.
+- Próximas: #26 sinergias e evoluções, #40 configurações e controles, #41 controle.
 
 ## Próximos passos
 
 1. Loop meta fechado: HUB → run → vitória/derrota → HUB, com talentos comprados no terminal.
-2. Habilidade ativa no slot do HUD (#25); configurações e remapeamento de controles (#40/#41).
+2. Sinergias entre passivas e armas (#26); configurações e remapeamento de controles (#40/#41).
 
 ## Pendências do ambiente
 

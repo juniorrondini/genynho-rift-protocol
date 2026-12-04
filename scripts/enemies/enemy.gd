@@ -347,6 +347,7 @@ func _on_hurt(info: Damage, _hb: HitboxComponent) -> void:
 	_knock += Vector2(info.knockback.x, info.knockback.y * 0.5) * (0.3 if armored else 1.0) * knock_scale
 	_flash()
 	EventBus.damage_dealt.emit(global_position + Vector2(0, -60), info.amount, info.critical, false)
+	EventBus.enemy_hit.emit(self, info)
 	if info.critical:
 		EventBus.hit_stop_requested.emit(0.045)
 	if not health.is_dead() and not armored:
@@ -365,8 +366,9 @@ func _flash() -> void:
 	_flash_tween.tween_method(func(v: float) -> void: mat.set_shader_parameter(&"flash", v), 0.85, 0.0, FLASH_TIME)
 
 
-func _on_died(_source: Node) -> void:
+func _on_died(source: Node) -> void:
 	dead = true
+	set_meta(&"killer", source)   # passivas (#25) distinguem o próprio dano
 	_telegraph.cancel()
 	var prev := state
 	state = State.DEAD

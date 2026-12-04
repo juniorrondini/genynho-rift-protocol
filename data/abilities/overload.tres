@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AbilityDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/ability_def.gd" id="1_a"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_overload.png" id="2_i"]
+
+[resource]
+script = ExtResource("1_a")
+id = &"overload"
+name_key = "ABILITY_OVERLOAD"
+description_key = "ABILITY_OVERLOAD_DESC"
+icon = ExtResource("2_i")
+cooldown = 12.0
+radius = 260.0
+damage = 40.0
+damage_type = 1
+knockback = 420.0
+buff_duration = 4.0
+buff_cooldown_reduction = 0.25

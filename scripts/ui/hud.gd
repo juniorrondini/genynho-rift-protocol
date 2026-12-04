@@ -124,11 +124,11 @@ func _ready() -> void:
 	# --- habilidades (inferior central)
 	var bar := HBoxContainer.new()
 	bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	bar.position = Vector2(-83, -116)
+	bar.position = Vector2(-130, -116)
 	bar.add_theme_constant_override("separation", 22)
 	root.add_child(bar)
 	# ataque e dash, com a recarga real do jogador (a habilidade ativa entra com a Issue #25)
-	for spec in [["pulse", "LMB", &"attack"], ["dash", "ESPAÇO", &"dash"]]:
+	for spec in [["pulse", "LMB", &"attack"], ["overload", "Q", &"ability"], ["dash", "ESPAÇO", &"dash"]]:
 		var s := _slot(font, spec[0], spec[1])
 		s.name = "Slot_%s" % spec[2]
 		bar.add_child(s)
@@ -424,6 +424,8 @@ func _update_widgets() -> void:
 	if _player != null:
 		_set_cooldown(&"attack", _player.attack_cooldown_ratio(), 0.0)
 		_set_cooldown(&"dash", _player.dash_cooldown_ratio(), _player.dash_cooldown_left())
+		if _player.ability != null:
+			_set_cooldown(&"ability", _player.ability.ratio(), _player.ability.cooldown_left)
 	if GameState.run != null:
 		_xp_text.text = "%d / %d XP" % [GameState.run.xp, GameState.xp_to_next()]
 		_fragments_label.text = str(GameState.fragments_earned())

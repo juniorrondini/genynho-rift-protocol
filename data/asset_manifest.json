@@ -80,6 +80,10 @@
       "anchor": "center"
     },
     {
+      "path": "assets/ui/icon_echo.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/ui/icon_explosive.png",
       "anchor": "center"
     },
@@ -132,6 +136,10 @@
       "anchor": "center"
     },
     {
+      "path": "assets/ui/icon_reactive.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/ui/icon_repair.png",
       "anchor": "center"
     },
@@ -152,7 +160,23 @@
       "anchor": "center"
     },
     {
+      "path": "assets/ui/icon_shards.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/ui/icon_shield.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_siphon.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_surge.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_thermal.png",
       "anchor": "center"
     },
     {
@@ -308,6 +332,9 @@
     },
     {
       "path": "assets/audio/sfx/level_up.wav"
+    },
+    {
+      "path": "assets/audio/sfx/overload.wav"
     },
     {
       "path": "assets/audio/sfx/player_hurt.wav"
