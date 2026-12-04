@@ -62,6 +62,7 @@ pode ser usada para gerar variações de textura pintada que alimentam o mesmo p
 | #41 | Suporte a controle físico | Nenhuma Skill específica (sistema de gameplay, como indica a Issue) | — |
 | #42 | Áudio e efeitos sonoros | Nenhuma Skill específica (sistema de gameplay, como indica a Issue) | — |
 | #43 | Iluminação e efeitos visuais | Nenhuma Skill específica (sistema de gameplay, como indica a Issue) | — |
+| #46 | Otimização de desempenho | `canvas-performance-optimization` (princípios) | Medir antes de otimizar: cenário fixo e reproduzível, 3 execuções, FPS médio e 1% low; custo decomposto por etapa com cronômetro (IA, movimento, animação, separação, campo de fluxo, motor de física). Cada otimização só entra se o número melhorar: LOD por distância e corte da separação pioraram e foram descartados. |
 | #45 | Balanceamento | `isometric-pathfinding` (no bot de simulação) | O bot anda pelo mesmo A* da run (`NavGrid`), com alvo e origem trocados pela célula andável mais próxima quando caem em objeto ou borda; distâncias medidas no chão (y × 2). |
 
 *(atualizado a cada Issue concluída)*

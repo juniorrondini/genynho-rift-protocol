@@ -201,6 +201,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   elite às 5:00 (antes 4:00), elites com vida ×5 e dano ×1,25 (antes ×6 e ×1,5), crescimento da
   horda 8 (antes 9) e Rift às 11:00 (antes 10:00). Resultado em 10 seeds: novato 50 %, veterano
   70 %, mestre 100 % de vitórias; run vencida em 11,6–11,7 min.
+- Desempenho (#46): benchmarks de estresse com 50/100/200/400 inimigos, 300 projéteis e 150
+  fragmentos nas qualidades Média e Alta (`tools/bench/run_benchmarks.py`, 3 execuções por
+  cenário) em `docs/BENCHMARKS.md`, com hardware e decomposição do custo por tick. Média ≥ 60 FPS até
+  200 inimigos (o jogo limita a horda a 140 vivos); 400 fica em ~22 FPS, documentado como fora do
+  alcance do jogo. Duas otimizações testadas (LOD por distância e corte da separação) pioraram e
+  foram descartadas, com os números registrados.
 
 - Distribuição pela seed: todo mapa tem ao menos um de cada evento, cópias afastadas entre si e do
   spawn, baús comuns e raros nas salas e um baú épico na sala secreta.

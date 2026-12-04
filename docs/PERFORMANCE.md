@@ -1,5 +1,7 @@
 # Desempenho
 
+> Benchmarks de estresse por número de inimigos e qualidade (Issue #46): `docs/BENCHMARKS.md`.
+
 Máquina de referência: Intel UHD Graphics 630 (iGPU), i5-10500T, 16 GB RAM, Windows 11.
 Godot 4.7.2, renderizador `gl_compatibility`, viewport 1920×1080 (janela 1600×900).
 
