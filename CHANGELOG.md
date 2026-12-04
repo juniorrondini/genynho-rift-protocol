@@ -141,8 +141,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   aberto). Todo elite deixa um baú selado (raro ou épico). Recompensas: XP, cura, escolha extra
   de carta com sorte maior e Fragmentos de Núcleo.
 - Nomes traduzidos dos inimigos (Besouro, Slime, Drone).
+- Eventos da run (#30): Santuário de Cristal (troca vida por uma escolha extra de carta), Fenda
+  Instável (desafio por tempo com levas de inimigos, recompensa em baú), Terminal Antigo (uma entre
+  três bênçãos até o fim da run) e Baú Selado (elites). Estruturas pré-renderizadas no Blender, com
+  estado ativo e gasto.
+- Distribuição pela seed: todo mapa tem ao menos um de cada evento, cópias afastadas entre si e do
+  spawn, baús comuns e raros nas salas e um baú épico na sala secreta.
 
 ### Corrigido
+- O runner de testes contava como aprovado um teste interrompido por erro de script (o erro aborta
+  a função antes de qualquer verificação falhar). Agora um `Logger` captura erros de script durante
+  cada teste e o reprova.
 - A iluminação estourava ao trocar de tela (voltar ao HUB, "Nova run"): o mundo novo entra antes de
   o antigo sair, e o LightField que saía devolvia a camada de luz à tela. Agora só o último a sair
   devolve.

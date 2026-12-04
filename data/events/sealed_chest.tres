@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EventDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/event_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sealed_chest"
+kind = 3
+display_name = "Baú Selado"
+description = "Cai de todo elite derrotado: conteúdo raro, com chance de épico."
+verb = ""
+color = Color(0.8824, 0.3569, 1.0000, 1)
+prop_active = ""
+prop_used = ""
+solid = false
+placed = false
+weight = 1.0
+min_count = 0
+max_count = 0

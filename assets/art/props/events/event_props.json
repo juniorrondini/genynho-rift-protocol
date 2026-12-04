@@ -1,14 +1,14 @@
 {
  "meta": {
   "image": "event_props.png",
-  "w": 512,
+  "w": 1024,
   "h": 512,
   "padding": 2
  },
  "frames": {
   "chest_common_closed": {
    "x": 150,
-   "y": 136,
+   "y": 350,
    "w": 144,
    "h": 101,
    "anchorX": 65,
@@ -16,8 +16,8 @@
    "footprint": 0.42
   },
   "chest_common_open": {
-   "x": 2,
-   "y": 2,
+   "x": 468,
+   "y": 200,
    "w": 144,
    "h": 130,
    "anchorX": 65,
@@ -26,7 +26,7 @@
   },
   "chest_epic_closed": {
    "x": 298,
-   "y": 136,
+   "y": 350,
    "w": 144,
    "h": 101,
    "anchorX": 65,
@@ -34,8 +34,8 @@
    "footprint": 0.42
   },
   "chest_epic_open": {
-   "x": 150,
-   "y": 2,
+   "x": 616,
+   "y": 200,
    "w": 144,
    "h": 130,
    "anchorX": 65,
@@ -43,8 +43,8 @@
    "footprint": 0.42
   },
   "chest_rare_closed": {
-   "x": 2,
-   "y": 270,
+   "x": 446,
+   "y": 350,
    "w": 144,
    "h": 101,
    "anchorX": 65,
@@ -52,8 +52,8 @@
    "footprint": 0.42
   },
   "chest_rare_open": {
-   "x": 298,
-   "y": 2,
+   "x": 764,
+   "y": 200,
    "w": 144,
    "h": 130,
    "anchorX": 65,
@@ -61,8 +61,8 @@
    "footprint": 0.42
   },
   "chest_sealed_closed": {
-   "x": 150,
-   "y": 270,
+   "x": 594,
+   "y": 350,
    "w": 144,
    "h": 101,
    "anchorX": 65,
@@ -71,12 +71,66 @@
   },
   "chest_sealed_open": {
    "x": 2,
-   "y": 136,
+   "y": 350,
    "w": 144,
    "h": 130,
    "anchorX": 65,
    "anchorY": 94,
    "footprint": 0.42
+  },
+  "rift_active": {
+   "x": 2,
+   "y": 200,
+   "w": 229,
+   "h": 146,
+   "anchorX": 105,
+   "anchorY": 93,
+   "footprint": 0.0
+  },
+  "rift_closed": {
+   "x": 235,
+   "y": 200,
+   "w": 229,
+   "h": 146,
+   "anchorX": 105,
+   "anchorY": 93,
+   "footprint": 0.0
+  },
+  "shrine_active": {
+   "x": 350,
+   "y": 2,
+   "w": 256,
+   "h": 193,
+   "anchorX": 128,
+   "anchorY": 139,
+   "footprint": 0.85
+  },
+  "shrine_used": {
+   "x": 610,
+   "y": 2,
+   "w": 256,
+   "h": 163,
+   "anchorX": 128,
+   "anchorY": 109,
+   "footprint": 0.85
+  },
+  "terminal_active": {
+   "x": 2,
+   "y": 2,
+   "w": 170,
+   "h": 194,
+   "anchorX": 77,
+   "anchorY": 152,
+   "footprint": 0.5
+  },
+  "terminal_used": {
+   "x": 176,
+   "y": 2,
+   "w": 170,
+   "h": 194,
+   "anchorX": 77,
+   "anchorY": 152,
+   "footprint": 0.5
   }
  }
 }
