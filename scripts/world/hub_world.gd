@@ -132,6 +132,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"interact") and near != null and not _panel_open():
 		get_viewport().set_input_as_handled()
 		near.interact()
+	elif event.is_action_pressed(&"pause") and not _panel_open():   # Esc: volta ao menu principal (#37)
+		get_viewport().set_input_as_handled()
+		var router := SceneRouter.find(get_tree())
+		if router != null:
+			router.go_to("menu")
 
 
 ## Estação mais próxima com o jogador dentro do raio (null se nenhuma).

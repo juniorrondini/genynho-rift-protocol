@@ -158,7 +158,11 @@ func test_cycle_hub_run_hub() -> void:
 	tree.root.add_child(main)
 	await tree.process_frame
 	var router: SceneRouter = main.get_node("Router")
-	t.eq(router.current_path, SceneRouter.SCREENS[&"hub"], "o jogo começa no HUB")
+	t.eq(router.current_path, SceneRouter.SCREENS[&"menu"], "o jogo abre no menu (#37)")
+	(router.current as MainMenu).start_with(load("res://data/characters/genynho.tres"))   # Começar -> HUB
+	await router.screen_changed
+	t.eq(router.current_path, SceneRouter.SCREENS[&"hub"], "menu leva ao HUB")
+	await tree.create_timer(router.fade_time + 0.1).timeout
 	var hub := router.current as HubWorld
 	hub.enter_rift()
 	await router.screen_changed

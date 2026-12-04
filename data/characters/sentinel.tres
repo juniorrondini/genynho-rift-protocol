@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/character_def.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"sentinel"
+name_key = "CHAR_SENTINEL"
+role = "Defensor"
+description = "Blindagem do Núcleo. Lento, mas segura a horda de perto."
+accent = Color(1.0000, 0.6902, 0.4000, 1)
+unlock_stat = "bosses"
+unlock_value = 3
+unlock_hint = "Derrote o Guardião 3 vezes"

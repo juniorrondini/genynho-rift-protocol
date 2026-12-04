@@ -28,6 +28,21 @@ const JOY_BUTTONS := {
 	"zoom_in": JOY_BUTTON_DPAD_UP,
 	"zoom_out": JOY_BUTTON_DPAD_DOWN,
 }
+## Navegação de menus pelo controle (#37): A confirma, B volta, D-pad e analógico movem o foco.
+const UI_JOY := {
+	"ui_accept": JOY_BUTTON_A,
+	"ui_cancel": JOY_BUTTON_B,
+	"ui_up": JOY_BUTTON_DPAD_UP,
+	"ui_down": JOY_BUTTON_DPAD_DOWN,
+	"ui_left": JOY_BUTTON_DPAD_LEFT,
+	"ui_right": JOY_BUTTON_DPAD_RIGHT,
+}
+const UI_AXES := {
+	"ui_up": [JOY_AXIS_LEFT_Y, -1.0],
+	"ui_down": [JOY_AXIS_LEFT_Y, 1.0],
+	"ui_left": [JOY_AXIS_LEFT_X, -1.0],
+	"ui_right": [JOY_AXIS_LEFT_X, 1.0],
+}
 const WHEEL := {"zoom_in": MOUSE_BUTTON_WHEEL_UP, "zoom_out": MOUSE_BUTTON_WHEEL_DOWN}
 
 
@@ -52,6 +67,17 @@ static func register_defaults() -> void:
 		var ev := InputEventJoypadButton.new()
 		ev.button_index = JOY_BUTTONS[action]
 		InputMap.action_add_event(action, ev)
+	for action: String in UI_JOY:
+		var jb := InputEventJoypadButton.new()
+		jb.button_index = UI_JOY[action]
+		if not InputMap.action_has_event(action, jb):
+			InputMap.action_add_event(action, jb)
+	for action: String in UI_AXES:
+		var jm := InputEventJoypadMotion.new()
+		jm.axis = UI_AXES[action][0]
+		jm.axis_value = UI_AXES[action][1]
+		if not InputMap.action_has_event(action, jm):
+			InputMap.action_add_event(action, jm)
 	for action: String in WHEEL:
 		var wb := InputEventMouseButton.new()
 		wb.button_index = WHEEL[action]

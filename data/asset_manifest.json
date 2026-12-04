@@ -92,6 +92,10 @@
       "anchor": "center"
     },
     {
+      "path": "assets/ui/icon_lock.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/ui/icon_luck.png",
       "anchor": "center"
     },
