@@ -65,15 +65,16 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 - #27 Elites com 5 afixos, placa com nome/ícones/vida e baú selado garantido (baús de 4 raridades)
 - #30 Eventos: santuário, fenda instável, terminal antigo, baú selado; distribuição balanceada pela seed
 - #37 Menu principal, seleção de personagem (futuros bloqueados) e configurações; navegação por controle
+- #38 HUD com escudo, recargas, recursos e objetivo; minimapa com névoa e marcadores; legível em 720p
 
 ## Em andamento
 
-- Próximas: #38 menu e seleção de personagem, #38 HUD e minimapa.
+- Próximas: #25 habilidades ativas, #26 sinergias, #40 configurações e controles.
 
 ## Próximos passos
 
 1. Loop meta fechado: HUB → run → vitória/derrota → HUB, com talentos comprados no terminal.
-2. HUD com minimapa mostrando eventos e baús (#38); configurações e remapeamento de controles (#40/#41).
+2. Habilidade ativa no slot do HUD (#25); configurações e remapeamento de controles (#40/#41).
 
 ## Pendências do ambiente
 

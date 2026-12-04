@@ -238,6 +238,9 @@ func _setup_combat() -> void:
 		_setup_boss_arena()
 		if OS.get_cmdline_user_args().has("--elite-showcase"):
 			_elite_showcase.call_deferred()
+	var hud := get_node_or_null(^"Hud") as Hud
+	if hud != null and not overview:
+		hud.setup_minimap(map, cell_position, player, events, arena)
 
 
 ## Debug/evidência (#30): os três eventos em volta do spawn; com `--events-auto`, o Genynho usa

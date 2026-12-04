@@ -120,6 +120,23 @@ Debug: `godot --path . -- --screen=occlusion`. A tela inicial é o HUB (`hub`).
 - Arte: `genynho_hero.png` (corpo inteiro, `render_portrait.py`), `icon_lock.png` (`talent_icons.py`).
 - Debug/evidência: `--menu-open=select|settings`, `--menu-focus=N`.
 
+### HUD e minimapa (#38)
+
+- `Hud` (`scripts/ui/hud.gd`, base 1920×1080 com stretch `canvas_items`/`expand`): corpo mínimo
+  `Hud.MIN_FONT` = 18 (12 px em 720p). Escudo em `TextureProgressBar` visível só com escudo máximo
+  > 0; XP em número; ataque e dash com `TextureProgressBar` radial (`FILL_COUNTER_CLOCKWISE`) e
+  segundos, lidos de `Player.attack_cooldown_ratio()`, `dash_cooldown_ratio()` e
+  `dash_cooldown_left()` (`Hud.cooldowns[&"attack"|&"dash"]`).
+- Coluna direita: `Minimap`, objetivo (`Hud.objective_text()`, pela `BossArena.phase` e pelo
+  relógio da run) e recursos (`GameState.fragments_earned()`, `run.chests`) sobre um painel 9-slice.
+  O número de XP some enquanto a barra do chefe ocupa a faixa de cima.
+- `Minimap` (`scripts/ui/minimap.gd`): o chão caminhável vira uma `ImageTexture` uma vez, em
+  losangos na projeção do mundo (cima no minimapa = cima na tela). Névoa em blocos de 3×3 células,
+  revelada num raio de 9 células a cada 0,3 s; marcadores redesenhados por quadro: arena (anel),
+  baús, eventos (cor do `EventDef`, cinza quando gastos), elites e o Genynho.
+  `RunWorld._setup_combat` chama `Hud.setup_minimap(map, cell_position, player, events, arena)` em
+  toda run que não é a visão geral.
+
 ## Combate (componentes)
 
 | Componente | Papel |
