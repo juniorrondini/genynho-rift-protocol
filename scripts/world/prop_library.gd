@@ -1,11 +1,14 @@
 class_name PropLibrary
 extends RefCounted
-## Cria objetos de cenário a partir do atlas gerado pelo pipeline (forest_props.png/.json).
+## Cria objetos de cenário a partir de um atlas gerado pelo pipeline: floresta (forest_props) ou
+## HUB (hub_props, #36; `PropLibrary.new(HUB_JSON, HUB_PNG)`).
 ## Skills: isometric-object-sprites (âncora no centro-base), depth-sorting-occlusion
 ## (origem do nó = pés do objeto -> Y-sort correto no nó World).
 
 const ATLAS_JSON := "res://assets/art/props/forest/forest_props.json"
 const ATLAS_PNG := "res://assets/art/props/forest/forest_props.png"
+const HUB_JSON := "res://assets/art/props/hub/hub_props.json"
+const HUB_PNG := "res://assets/art/props/hub/hub_props.png"
 
 ## Luzes por família de objeto: [cor, energia, escala da textura]
 const LIGHTS := {
@@ -24,12 +27,12 @@ var _frames: Dictionary = {}
 var _atlas: Texture2D
 
 
-func _init() -> void:
-	var f := FileAccess.open(ATLAS_JSON, FileAccess.READ)
+func _init(json_path: String = ATLAS_JSON, png_path: String = ATLAS_PNG) -> void:
+	var f := FileAccess.open(json_path, FileAccess.READ)
 	assert(f != null, "atlas de objetos ausente: rode tools/build_assets.py")
 	var data: Dictionary = JSON.parse_string(f.get_as_text())
 	_frames = data["frames"]
-	_atlas = load(ATLAS_PNG)
+	_atlas = load(png_path)
 
 
 func names() -> PackedStringArray:

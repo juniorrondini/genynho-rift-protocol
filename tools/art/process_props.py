@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Objetos renderizados -> sprites 1x com sombra de contato -> atlas + JSON.
 
-Uso: python tools/art/process_props.py <raw_dir> <saida_rel>
+Uso: python tools/art/process_props.py <raw_dir> <saida_rel> [atlas_name]
+Peças `floor_*` (chão do HUB) não recebem sombra de contato.
 Skills: isometric-object-sprites (âncora no centro-base, sombra de contato suave),
 transparent-cutout-cleanup, spritesheet-atlas-packing.
 """
@@ -32,6 +33,8 @@ def contact_shadow(size: tuple[int, int], anchor: tuple[int, int], radius_tiles:
     cy = anchor[1] + ry * 0.15
     d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=int(255 * (0.42 if tall else 0.5)))
     layer = layer.filter(ImageFilter.GaussianBlur(rx * 0.22))
+    # corta a cauda do desfoque: alfa 1-5 cobria o recorte inteiro e aparecia como retângulo no chão liso
+    layer = layer.point(lambda v: 0 if v < 6 else v)
     sh = Image.new("RGBA", (w, h), (8, 16, 20, 0))
     sh.putalpha(layer)
     return sh
@@ -41,7 +44,8 @@ def main() -> int:
     raw = Path(sys.argv[1])
     out_dir = ROOT / sys.argv[2]
     meta = json.loads((raw / "meta.json").read_text(encoding="utf-8"))
-    stage = ROOT / "tools" / "art" / "_work" / "props" / "sprites"
+    atlas_name = sys.argv[3] if len(sys.argv) > 3 else "forest_props"
+    stage = ROOT / "tools" / "art" / "_work" / "props" / f"sprites_{atlas_name}"
     if stage.exists():
         shutil.rmtree(stage)
     stage.mkdir(parents=True)
@@ -53,8 +57,11 @@ def main() -> int:
         im = ps.downscale(im, 2)
         im = ps.cleanup.clean_image(im, erode=0, alpha_cutoff=8)
         ax, ay = m["anchor"]
-        canvas = contact_shadow(im.size, (ax, ay), m["footprint"], tall=name.startswith("tree"))
-        canvas.alpha_composite(im)
+        if name.startswith("floor_"):
+            canvas = im
+        else:
+            canvas = contact_shadow(im.size, (ax, ay), m["footprint"], tall=name.startswith("tree"))
+            canvas.alpha_composite(im)
         bbox = canvas.getbbox()
         l, t, _r, _b = bbox
         canvas.crop(bbox).save(stage / f"{name}.png")
@@ -62,7 +69,7 @@ def main() -> int:
     anchors_path = stage.parent / "anchors.json"
     anchors_path.write_text(json.dumps(anchors), encoding="utf-8")
     out_dir.mkdir(parents=True, exist_ok=True)
-    png, js = ps.packer.pack_atlas(stage, out_dir, atlas_name="forest_props", padding=2, max_size=4096,
+    png, js = ps.packer.pack_atlas(stage, out_dir, atlas_name=atlas_name, padding=2, max_size=4096,
                                    anchors_path=anchors_path)
     atlas = json.loads(js.read_text(encoding="utf-8"))
     for name, m in meta.items():

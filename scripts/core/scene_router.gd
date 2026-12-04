@@ -13,6 +13,7 @@ const SCREENS := {
 	&"projectiles": "res://scenes/sandbox/projectile_showcase.tscn",
 	&"ai": "res://scenes/sandbox/ai_showcase.tscn",
 	&"run": "res://scenes/world/run_world.tscn",
+	&"hub": "res://scenes/world/hub_world.tscn",
 }
 
 @export var container: Node
@@ -22,6 +23,11 @@ const SCREENS := {
 var current: Node = null
 var current_path: String = ""
 var _busy: bool = false
+
+
+## O roteador da cena Main (null quando a tela roda sozinha, ex.: testes e `--scene`).
+static func find(tree: SceneTree) -> SceneRouter:
+	return tree.root.find_child("Router", true, false) as SceneRouter
 
 
 ## Vai para uma tela pelo nome (SCREENS) ou caminho `res://`. Retorna false se ocupado ou inválido.

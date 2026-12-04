@@ -120,8 +120,25 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   Tecnologia, Exploração, Purificação) com pré-requisitos, custos crescentes por nível e efeitos em
   atributos e mecânicas (rerolagem extra, revive único, arma inicial um nível acima). Compra pela
   carteira, redistribuição com devolução total, aplicação no início da run.
+- HUB Núcleo Genesys (#36): plataforma flutuante pré-renderizada no Blender (portal do Rift com
+  vórtice animado, terminal de talentos, registro, arsenal, Núcleo central, pilares e caixas) sobre
+  um fundo de nebulosa com parallax. O Genynho anda livre e interage por proximidade (E / F / Enter
+  / Y). O jogo começa no HUB; o portal abre a run.
+- Retorno ao HUB (#39): "Voltar ao HUB" na tela de vitória/derrota, ao lado de "Nova run" e
+  "Repetir seed". Ciclo HUB → run → HUB testado de ponta a ponta.
+- Terminal de Talentos (#35): árvore radial com pan e zoom (mouse, teclado e controle), ícones por
+  talento, estados bloqueado / sem fragmentos / disponível (pulsa) / adquirido / máximo, conexões
+  animadas, tooltip com custo e motivo do bloqueio, compra e redistribuição com confirmação.
+- Registro (estatísticas e últimas runs do perfil) e Arsenal (armas desbloqueadas) no HUB.
+- 9 ícones novos de talento, moldura de nó, tecla de interação e fundo do vazio do Rift
+  (`tools/art/talent_icons.py`); `--profile=<nome>` para capturas sem tocar no perfil do jogador.
 
 ### Corrigido
+- A iluminação estourava ao trocar de tela (voltar ao HUB, "Nova run"): o mundo novo entra antes de
+  o antigo sair, e o LightField que saía devolvia a camada de luz à tela. Agora só o último a sair
+  devolve.
+- Sombras de contato dos objetos deixavam um retângulo quase invisível no chão liso (cauda do
+  desfoque com alfa 1–5); a cauda é cortada.
 - O tempo da run (`RunState.time`) nunca avançava: `GameState.tick` não era chamado. Agora o relógio
   da run anda nas cenas de run e para com o jogo pausado.
 - `run_id` repetia ao jogar a mesma seed no mesmo segundo, e a recompensa da nova run era recusada.

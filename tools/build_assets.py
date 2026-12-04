@@ -82,6 +82,13 @@ def step_props(render: bool) -> None:
     run([PY, str(ART / "process_props.py"), str(raw), "assets/art/props/forest"])
 
 
+def step_hub(render: bool) -> None:
+    raw = WORK / "hub" / "raw"
+    if render:
+        bl("render_props.py", str(raw), "all", "hub_models")
+    run([PY, str(ART / "process_props.py"), str(raw), "assets/art/props/hub", "hub_props"])
+
+
 def step_terrain(_render: bool) -> None:
     run([PY, str(ART / "terrain.py")])
 
@@ -112,7 +119,7 @@ def write_manifest() -> None:
     print(f"manifesto: {len(atlases)} atlas, {len(sprites)} sprites, {len(audio)} sons")
 
 
-STEPS = {"genynho": step_genynho, "slime": step_slime, "beetle": step_beetle, "drone": step_drone, "guardian": step_guardian, "portrait": step_portrait, "props": step_props,
+STEPS = {"genynho": step_genynho, "slime": step_slime, "beetle": step_beetle, "drone": step_drone, "guardian": step_guardian, "portrait": step_portrait, "props": step_props, "hub": step_hub,
          "terrain": step_terrain, "ui": step_ui, "vfx": step_vfx, "sfx": step_sfx}
 
 
@@ -127,7 +134,8 @@ def main() -> int:
         STEPS[n](not a.skip_render)
     write_manifest()
     run([PY, str(ROOT / "tools" / "validate_assets.py")])
-    shutil.rmtree(WORK / "props" / "sprites", ignore_errors=True)
+    for d in (WORK / "props").glob("sprites*"):
+        shutil.rmtree(d, ignore_errors=True)
     return 0
 
 

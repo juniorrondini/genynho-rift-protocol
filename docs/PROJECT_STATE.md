@@ -60,16 +60,17 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
   melhorias) 5/6 com 6–72 de vida restante, forte 6/6 em 30–38 s.
 - #33 Save v2 (esquema validado, recuperação pelo backup, migração v1→v2, histórico e estatísticas)
   · #32 Economia: carteira com ledger auditável, sem duplicação
-- #23 Atributos (StatBlock) · #34 Árvore de talentos (sistema; a interface é o #35)
+- #23 Atributos (StatBlock) · #34 Árvore de talentos (sistema)
+- #36 HUB Núcleo Genesys · #39 retorno ao HUB · #35 Terminal de Talentos (árvore radial com pan/zoom)
 
 ## Em andamento
 
-- Próximas: #36 HUB (fecha também o #39), #30 eventos e recompensas, #27 elites.
+- Próximas: #30 eventos e recompensas, #27 elites, #37 menu e seleção de personagem, #38 HUD e minimapa.
 
 ## Próximos passos
 
-1. Loop jogável da v0.2 fechado: run → level up → vitória/derrota → nova run.
-2. HUB (#36) para fechar o loop meta; recompensa na sala secreta (#30).
+1. Loop meta fechado: HUB → run → vitória/derrota → HUB, com talentos comprados no terminal.
+2. Recompensa na sala secreta e eventos (#30); elites com modificadores (#27).
 
 ## Pendências do ambiente
 

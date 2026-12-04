@@ -38,7 +38,24 @@ var profile: Dictionary = {}
 
 
 func _ready() -> void:
+	_debug_profile_args()
 	profile = load_profile()
+	for a in OS.get_cmdline_user_args():
+		if a == "--profile-reset" and path != DEFAULT_PATH:
+			profile = new_profile()
+		elif a.begins_with("--grant-fragments=") and path != DEFAULT_PATH:
+			var n := int(a.get_slice("=", 1))
+			Wallet.earn(profile, n, "debug", "grant:%d:%d" % [n, Time.get_ticks_usec()])
+	if path != DEFAULT_PATH:
+		save_profile()
+
+
+## Debug/evidência: `--profile=<nome>` usa um perfil à parte (user://save/profile_<nome>.json),
+## sem tocar no perfil do jogador; só nele valem `--profile-reset` e `--grant-fragments=N`.
+func _debug_profile_args() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--profile="):
+			path = "user://save/profile_%s.json" % a.get_slice("=", 1).validate_filename()
 
 
 static func new_profile() -> Dictionary:

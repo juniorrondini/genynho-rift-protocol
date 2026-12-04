@@ -1,0 +1,82 @@
+{
+ "meta": {
+  "image": "hub_props.png",
+  "w": 2048,
+  "h": 1024,
+  "padding": 2
+ },
+ "frames": {
+  "core_genesys": {
+   "x": 1146,
+   "y": 2,
+   "w": 299,
+   "h": 324,
+   "anchorX": 139,
+   "anchorY": 276,
+   "footprint": 0.9
+  },
+  "deco_crates": {
+   "x": 451,
+   "y": 770,
+   "w": 149,
+   "h": 104,
+   "anchorX": 69,
+   "anchorY": 70,
+   "footprint": 0.45
+  },
+  "deco_pylon": {
+   "x": 1915,
+   "y": 2,
+   "w": 85,
+   "h": 195,
+   "anchorX": 39,
+   "anchorY": 165,
+   "footprint": 0.25
+  },
+  "floor_platform": {
+   "x": 2,
+   "y": 2,
+   "w": 1140,
+   "h": 764,
+   "anchorX": 570,
+   "anchorY": 276,
+   "footprint": 0.0
+  },
+  "station_arsenal": {
+   "x": 193,
+   "y": 770,
+   "w": 254,
+   "h": 167,
+   "anchorX": 115,
+   "anchorY": 117,
+   "footprint": 0.75
+  },
+  "station_portal": {
+   "x": 1449,
+   "y": 2,
+   "w": 288,
+   "h": 267,
+   "anchorX": 144,
+   "anchorY": 211,
+   "footprint": 0.95
+  },
+  "station_records": {
+   "x": 1741,
+   "y": 2,
+   "w": 170,
+   "h": 244,
+   "anchorX": 77,
+   "anchorY": 194,
+   "footprint": 0.5
+  },
+  "station_terminal": {
+   "x": 2,
+   "y": 770,
+   "w": 187,
+   "h": 194,
+   "anchorX": 85,
+   "anchorY": 142,
+   "footprint": 0.55
+  }
+ }
+}

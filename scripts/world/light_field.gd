@@ -18,6 +18,10 @@ const SHADER := preload("res://shaders/light_field.gdshader")
 ## Fração da resolução do buffer de luz (a luz é suave; meia resolução basta).
 @export var resolution_scale: float = 0.5
 
+## LightFields vivos: numa troca de tela o mundo novo entra antes de o antigo sair, então só o
+## último a sair devolve a camada de luz à tela (senão as luzes vazavam por cima de tudo).
+static var _active: int = 0
+
 var _vp: SubViewport
 var _rect: TextureRect
 var _mat: ShaderMaterial
@@ -26,6 +30,7 @@ var _mat: ShaderMaterial
 func _ready() -> void:
 	layer = 1
 	var main_vp := get_viewport()
+	_active += 1
 	main_vp.canvas_cull_mask &= ~GlowLight.LIGHT_LAYER
 	_vp = SubViewport.new()
 	_vp.name = "LightBuffer"
@@ -55,8 +60,9 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if RenderingServer.frame_pre_draw.is_connected(_sync):
 		RenderingServer.frame_pre_draw.disconnect(_sync)
+	_active = maxi(0, _active - 1)
 	var main_vp := get_viewport()
-	if main_vp != null:
+	if main_vp != null and _active == 0:
 		main_vp.canvas_cull_mask |= GlowLight.LIGHT_LAYER
 
 
