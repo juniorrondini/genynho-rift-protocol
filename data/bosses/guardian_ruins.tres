@@ -1,0 +1,267 @@
+[gd_resource type="Resource" script_class="BossDef" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/boss_def.gd" id="1_b"]
+[ext_resource type="Script" path="res://scripts/defs/boss_pattern.gd" id="2_p"]
+[ext_resource type="Script" path="res://scripts/defs/boss_phase.gd" id="3_ph"]
+[ext_resource type="Resource" path="res://data/enemies/ruins/drone.tres" id="9_summon"]
+[ext_resource type="SpriteFrames" path="res://assets/enemies/guardian/guardian_frames.tres" id="4_f"]
+
+[sub_resource type="Resource" id="p1_stomp"]
+script = ExtResource("2_p")
+weight = 3.0
+windup = 1.0
+active = 0.25
+recover = 1.0
+cooldown = 4.0
+damage = 22.0
+radius = 260.0
+length = 600.0
+width = 80.0
+angle_deg = 50.0
+count = 1
+min_range = 0.0
+max_range = 420.0
+id = &"stomp"
+
+[sub_resource type="Resource" id="p1_laser"]
+script = ExtResource("2_p")
+weight = 2.0
+windup = 1.1
+active = 1.6
+recover = 1.0
+cooldown = 6.0
+damage = 12.0
+radius = 200.0
+length = 760.0
+width = 70.0
+angle_deg = 70.0
+count = 1
+min_range = 0.0
+max_range = 0.0
+id = &"laser"
+
+[sub_resource type="Resource" id="p1_summon"]
+script = ExtResource("2_p")
+weight = 1.2
+windup = 1.0
+active = 0.2
+recover = 0.8
+cooldown = 12.0
+damage = 20.0
+radius = 200.0
+length = 600.0
+width = 80.0
+angle_deg = 50.0
+count = 3
+min_range = 0.0
+max_range = 0.0
+id = &"summon"
+
+[sub_resource type="Resource" id="p2_rain"]
+script = ExtResource("2_p")
+weight = 3.0
+windup = 1.2
+active = 0.2
+recover = 0.7
+cooldown = 5.0
+damage = 20.0
+radius = 95.0
+length = 600.0
+width = 80.0
+angle_deg = 50.0
+count = 5
+min_range = 0.0
+max_range = 0.0
+id = &"crystal_rain"
+
+[sub_resource type="Resource" id="p2_charge"]
+script = ExtResource("2_p")
+weight = 2.5
+windup = 0.9
+active = 0.55
+recover = 1.1
+cooldown = 4.5
+damage = 26.0
+radius = 200.0
+length = 640.0
+width = 150.0
+angle_deg = 50.0
+count = 1
+min_range = 180.0
+max_range = 0.0
+id = &"charge"
+
+[sub_resource type="Resource" id="p2_laser2"]
+script = ExtResource("2_p")
+weight = 2.0
+windup = 1.1
+active = 1.8
+recover = 1.0
+cooldown = 7.0
+damage = 9.0
+radius = 200.0
+length = 780.0
+width = 70.0
+angle_deg = 110.0
+count = 2
+min_range = 0.0
+max_range = 0.0
+kind = &"laser"
+id = &"laser_double"
+
+[sub_resource type="Resource" id="p2_stomp"]
+script = ExtResource("2_p")
+weight = 1.5
+windup = 0.95
+active = 0.25
+recover = 0.9
+cooldown = 4.0
+damage = 24.0
+radius = 270.0
+length = 600.0
+width = 80.0
+angle_deg = 50.0
+count = 1
+min_range = 0.0
+max_range = 420.0
+id = &"stomp"
+
+[sub_resource type="Resource" id="p3_combo"]
+script = ExtResource("2_p")
+weight = 2.5
+windup = 0.9
+active = 0.25
+recover = 0.35
+cooldown = 5.0
+damage = 24.0
+radius = 280.0
+length = 600.0
+width = 80.0
+angle_deg = 50.0
+count = 1
+min_range = 0.0
+max_range = 460.0
+kind = &"stomp"
+chain_to = &"charge"
+id = &"stomp_combo"
+
+[sub_resource type="Resource" id="p3_charge"]
+script = ExtResource("2_p")
+weight = 1.5
+windup = 0.8
+active = 0.5
+recover = 0.9
+cooldown = 3.5
+damage = 28.0
+radius = 200.0
+length = 680.0
+width = 150.0
+angle_deg = 50.0
+count = 1
+min_range = 160.0
+max_range = 0.0
+id = &"charge"
+
+[sub_resource type="Resource" id="p3_rain"]
+script = ExtResource("2_p")
+weight = 2.0
+windup = 1.1
+active = 0.2
+recover = 0.6
+cooldown = 4.5
+damage = 22.0
+radius = 95.0
+length = 600.0
+width = 80.0
+angle_deg = 50.0
+count = 7
+min_range = 0.0
+max_range = 0.0
+id = &"crystal_rain"
+
+[sub_resource type="Resource" id="p3_laser2"]
+script = ExtResource("2_p")
+weight = 2.0
+windup = 1.0
+active = 1.8
+recover = 0.8
+cooldown = 6.0
+damage = 10.0
+radius = 200.0
+length = 800.0
+width = 74.0
+angle_deg = 120.0
+count = 2
+min_range = 0.0
+max_range = 0.0
+kind = &"laser"
+id = &"laser_double"
+
+[sub_resource type="Resource" id="p3_summon"]
+script = ExtResource("2_p")
+weight = 0.8
+windup = 0.9
+active = 0.2
+recover = 0.6
+cooldown = 14.0
+damage = 20.0
+radius = 200.0
+length = 600.0
+width = 80.0
+angle_deg = 50.0
+count = 2
+min_range = 0.0
+max_range = 0.0
+id = &"summon"
+
+[sub_resource type="Resource" id="ph1"]
+script = ExtResource("3_ph")
+name = "Protocolo"
+threshold = 1.0
+patterns = Array[ExtResource("2_p")]([SubResource("p1_stomp"), SubResource("p1_laser"), SubResource("p1_summon")])
+move_speed_mult = 1.0
+damage_taken_mult = 1.0
+recover_mult = 1.0
+idle_between = 0.9
+
+[sub_resource type="Resource" id="ph2"]
+script = ExtResource("3_ph")
+name = "Rachadura"
+threshold = 0.65
+patterns = Array[ExtResource("2_p")]([SubResource("p2_rain"), SubResource("p2_charge"), SubResource("p2_laser2"), SubResource("p2_stomp")])
+move_speed_mult = 1.15
+damage_taken_mult = 1.0
+recover_mult = 1.0
+idle_between = 0.7
+
+[sub_resource type="Resource" id="ph3"]
+script = ExtResource("3_ph")
+name = "Colapso"
+threshold = 0.3
+patterns = Array[ExtResource("2_p")]([SubResource("p3_combo"), SubResource("p3_charge"), SubResource("p3_rain"), SubResource("p3_laser2"), SubResource("p3_summon")])
+move_speed_mult = 1.25
+damage_taken_mult = 1.5
+recover_mult = 0.75
+idle_between = 0.5
+
+[resource]
+script = ExtResource("1_b")
+id = &"guardian_ruins"
+name_key = "BOSS_GUARDIAN_RUINS"
+hue_shift_deg = 100.0
+saturation = 0.85
+summon = ExtResource("9_summon")
+max_health = 6110.0
+contact_damage = 11.5
+move_speed = 78.0
+radius = 74.0
+hurt_radius = 86.0
+hurt_height = 150.0
+sprite_frames = ExtResource("4_f")
+sprite_offset = Vector2(0, -172)
+visual_scale = 1.0
+phases = Array[ExtResource("3_ph")]([SubResource("ph1"), SubResource("ph2"), SubResource("ph3")])
+transition_time = 1.6
+reward_fragments_min = 60
+reward_fragments_max = 120
+reward_unlock = &""

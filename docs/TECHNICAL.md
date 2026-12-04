@@ -408,6 +408,31 @@ para grupos caros):
 - `RunEndScreen` (`attach` na run e na arena): mostra `RunState.summary()`, pausa e oferece
   "Nova run" (`RunWorld.next_seed = -1`) e "Repetir seed"; `GameState.clear_run()` ao sair.
 
+### Biomas (Issues #43/#49)
+
+- `BiomeDef` (`data/biomes/*.tres`) define:
+  - luz, brilho, música e ambiente (#43);
+  - o mundo da run: `tileset` (mesmo layout de fontes: 0 base, 1 musgo, 2 corrupção, 3 pedra),
+    `props_json`/`props_png` (atlas com as mesmas chaves do gerador), `prop_lights`,
+    `wave_table`, `gen_params` e `boss`;
+  - a progressão: `unlocks`, o bioma liberado ao vencer este;
+  - a mecânica: `anomaly_damage`/`anomaly_xp_mult`.
+- `RunWorld`: o bioma vem de `--biome=id`, senão de `RunWorld.next_biome` (escolha do portal),
+  senão é a floresta. `_apply_biome` troca o TileSet das quatro camadas, as ondas e o mapa; o que a
+  cena exportou explicitamente continua valendo. `GameState.start_run(seed, biome)` grava
+  `RunState.biome`, e o autoload `Music` toca a faixa desse bioma.
+- Progressão: em `end_run(true)` com o chefe derrotado, `BiomeDef.register_clear(profile, biome)`
+  marca `biomes.cleared` e acrescenta `unlocks` a `biomes.unlocked`. `BiomeDef.unlocked(profile)`
+  lista o que o portal oferece; com mais de um bioma, o HUB abre `HubInfoPanel.open_portal`.
+- Variantes: `EnemyDef`/`BossDef.hue_shift_deg` e `saturation` vão para o shader `hit_flash`
+  (rotação de matiz em YIQ antes do flash). `BossDef.summon` define o inimigo invocado.
+  `tools/data/biome_variants.py` gera as variantes e as ondas das ruínas a partir da floresta;
+  rode de novo depois de rebalancear a floresta.
+- `AnomalyField`: com o jogador numa célula CORRUPT, aplica `RunState.zone_xp_mult` (multiplica o
+  XP em `add_xp`), dá dano a cada 0,5 s (o escudo absorve) e deixa um tom magenta no Genynho.
+- Flags: `--biome=ruins`; no HUB, `--hub-clear=forest` (só em perfil de teste) e
+  `--portal-biome=ruins` com `--hub-walk=portal`.
+
 ### Balanceamento e telemetria (Issue #45)
 
 - `tools/sim/run_sim.gd` (`-s`, `--fixed-fps 60`, headless) monta um perfil isolado

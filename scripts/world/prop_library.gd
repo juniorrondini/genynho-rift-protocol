@@ -23,6 +23,8 @@ const LIGHTS := {
 	"tree_corrupted_b": [Color("#E15BFF"), 0.35, 1.8],
 }
 
+## Luzes em uso (o bioma pode trocar as cores, #49).
+var lights: Dictionary = LIGHTS
 var _frames: Dictionary = {}
 var _atlas: Texture2D
 
@@ -70,8 +72,8 @@ func make(prop_name: String, lights_enabled: bool = true, solid: bool = true) ->
 		poly.polygon = Iso.ground_ellipse(r)
 		body.add_child(poly)
 		root.add_child(body)
-	if lights_enabled and LIGHTS.has(prop_name):
-		var spec: Array = LIGHTS[prop_name]
+	if lights_enabled and lights.has(prop_name):
+		var spec: Array = lights[prop_name]
 		var light := GlowLight.make(spec[0], spec[1], spec[2])
 		light.position = Vector2(0, -float(fr["anchorY"]) * 0.35)
 		root.add_child(light)

@@ -8,9 +8,11 @@ const TRACKS := {
 	&"hub": "res://assets/audio/music/hub.wav",
 	&"forest": "res://assets/audio/music/forest.wav",
 	&"boss": "res://assets/audio/music/boss.wav",
+	&"ruins": "res://assets/audio/music/ruins.wav",
 }
 const AMBIENCES := {
 	&"forest": "res://assets/audio/music/forest_amb.wav",
+	&"ruins": "res://assets/audio/music/ruins_amb.wav",
 }
 const FADE: float = 1.2
 const TRACK_DB: float = -4.0       ## música abaixo dos efeitos
@@ -40,7 +42,8 @@ func _ready() -> void:
 	_amb.bus = &"Ambience"
 	_amb.volume_db = SILENT_DB
 	add_child(_amb)
-	EventBus.run_started.connect(func(_s: int) -> void: enter_biome(&"forest"))
+	EventBus.run_started.connect(func(_s: int) -> void:
+		enter_biome(GameState.run.biome if GameState.run != null else &"forest"))
 	EventBus.boss_spawned.connect(func(_b: Node2D) -> void: play(&"boss", 0.6))
 	EventBus.run_ended.connect(func(_v: bool, _t: float, _k: int) -> void:
 		stop(2.0)

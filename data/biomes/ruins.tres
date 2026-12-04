@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="BiomeDef" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/biome_def.gd" id="1_bd"]
+[ext_resource type="TileSet" path="res://assets/tilesets/ruins/ruins_tileset.tres" id="2_ts"]
+[ext_resource type="Resource" path="res://data/spawning/ruins_waves.tres" id="3_wt"]
+[ext_resource type="Resource" path="res://data/maps/ruins_gen.tres" id="4_gp"]
+[ext_resource type="Resource" path="res://data/bosses/guardian_ruins.tres" id="5_bs"]
+
+[resource]
+script = ExtResource("1_bd")
+id = &"ruins"
+display_name = "Ruínas Digitais"
+ambient = Color(0.52, 0.62, 0.74, 1)
+glow_threshold = 0.45
+glow_tint = Color(0.86, 1, 0.95, 1)
+music = &"ruins"
+ambience = &"ruins"
+description = "Uma cidade de dados soterrada: placas técnicas, monólitos de servidor e circuitos ainda acesos. A anomalia magenta corrói a carcaça (dano contínuo), mas quem pisa nela colhe +50 % de XP. Inimigos e Guardião mais fortes."
+accent = Color(0.23921569, 1, 0.72156864, 1)
+tileset = ExtResource("2_ts")
+props_json = "res://assets/art/props/ruins/ruins_props.json"
+props_png = "res://assets/art/props/ruins/ruins_props.png"
+prop_lights = {
+"crystals_a": [Color(0.23921569, 1, 0.72156864, 1), 0.9, 1.6],
+"crystals_b": [Color(0.23921569, 1, 0.72156864, 1), 0.9, 1.6],
+"crystals_corrupt": [Color(1, 0.30980393, 0.6392157, 1), 1.0, 1.6],
+"mushrooms_a": [Color(0.23921569, 1, 0.72156864, 1), 0.55, 1.1],
+"mushrooms_b": [Color(0.23921569, 1, 0.72156864, 1), 0.55, 1.1],
+"ruin_pillar_a": [Color(0.23921569, 1, 0.72156864, 1), 0.45, 1.3],
+"ruin_pillar_b": [Color(0.23921569, 1, 0.72156864, 1), 0.45, 1.3],
+"tree_corrupted_a": [Color(1, 0.30980393, 0.6392157, 1), 0.4, 1.8],
+"tree_corrupted_b": [Color(1, 0.30980393, 0.6392157, 1), 0.4, 1.8]
+}
+wave_table = ExtResource("3_wt")
+gen_params = ExtResource("4_gp")
+boss = ExtResource("5_bs")
+anomaly_damage = 3.0
+anomaly_xp_mult = 1.5

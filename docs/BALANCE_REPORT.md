@@ -71,3 +71,19 @@ do jogo: as runs que chegaram ao chefe venceram todas.
 **Resultado:** os três perfis dentro das metas (tabela acima). Mestre vence sempre, veterano em
 ~70 %, novato em ~50 % — a árvore de talentos é sentida (novato morre no meio da run nas seeds
 mais duras). Próximo ajuste fino, se a telemetria real mostrar runs curtas: vida do Guardião.
+
+## Ruínas Digitais (Issue #49)
+
+Mesma simulação (`tools/sim/run_sim.gd --biome=ruins`), seeds 1–6 por perfil, com as variantes
+mais fortes (vida ×1,35, dano ×1,15) e a anomalia:
+
+| Perfil | Vitórias | Chegou ao chefe | Tempo das vitórias |
+|---|---|---|---|
+| novato | 1/6 (17 %) | 1/6 | 11,9 min |
+| veterano | 4/6 (67 %) | 4/6 | 11,6–12,3 min |
+| mestre | 5/6 (83 %) | 5/6 | 11,4–12,4 min |
+
+O bioma 2 fica mais difícil que a floresta (50 / 70 / 100 %) sem bloquear quem já venceu o
+bioma 1: veterano e mestre, os perfis de quem libera as ruínas, vencem na maioria das runs.
+Duas derrotas (veterano seed 2, mestre seed 3) acontecem tarde e em nível baixo: o bot ficou
+preso no labirinto de colunas e não coletou XP. É limitação do bot, não do jogo.

@@ -105,7 +105,7 @@ func _on_active(p: BossPattern) -> void:
 				if alive >= MAX_SUMMONS:
 					break
 				var e: Enemy = ENEMY_SCENE.instantiate()
-				e.definition = DRONE
+				e.definition = definition.summon if definition.summon != null else DRONE
 				e.position = pt
 				e.add_to_group(&"boss_summons")
 				get_parent().add_child(e)

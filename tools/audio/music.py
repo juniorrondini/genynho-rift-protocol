@@ -14,6 +14,9 @@ Faixas (coerentes com a ART_DIRECTION: tecnologia Genesys limpa x corrupção or
   boss        Guardião do Núcleo — 136 BPM, mi frígio: ostinato de baixo em semicolcheias, bumbo
               e caixa, ataques de "metais" e corda aguda de tensão.
   forest_amb  ambiente do bioma 1 — vento filtrado, gotas, chilreios distantes e zumbido do Rift.
+  ruins       Ruínas Digitais (bioma 2, #49) — 108 BPM, dó# menor dórico: arpejo quantizado,
+              sub-baixo sincopado, percussão eletrônica seca.
+  ruins_amb   ambiente do bioma 2 — vento entre monólitos, zumbido elétrico, faíscas e bipes.
 
 Cada faixa é renderizada com uma cauda que é somada de volta ao começo: o fim do laço emenda no
 início sem clique nem corte de reverberação.
@@ -307,11 +310,89 @@ def forest_amb(rng: np.random.Generator) -> np.ndarray:
     return master(x, -9.0)
 
 
+def crush(x: np.ndarray, levels: int = 24, hold: int = 3) -> np.ndarray:
+    """Redução de bits e de taxa (sample-and-hold): o timbre "digital quebrado" das ruínas."""
+    y = np.round(x * levels) / levels
+    return np.repeat(y[::hold], hold)[: len(x)]
+
+
+def ruins(rng: np.random.Generator) -> np.ndarray:
+    """Ruínas Digitais (bioma 2, #49) — 108 BPM, dó# menor dórico: arpejo em semicolcheias
+    quantizado (bits reduzidos), sub-baixo sincopado, percussão eletrônica seca e acordes de
+    "memória" que somem e voltam (dados se perdendo)."""
+    tr = Track(108, 16)
+    pad, bass, arp, perc, glitch = layer(tr), layer(tr), layer(tr), layer(tr), layer(tr)
+    # C#m9 - A(add9) - E - B(sus2), dois compassos cada, duas voltas
+    chords = [(49, [61, 64, 68, 75]), (45, [61, 64, 69, 71]), (52, [63, 64, 68, 71]), (47, [61, 66, 71, 73])]
+    for rep in range(2):
+        for c, (root, notes) in enumerate(chords):
+            b0 = (rep * 4 + c) * 8
+            d = 8 * tr.beat
+            chord = sum(saw(midi(n - 12), d + 1.0, detune=7, harmonics=7) for n in notes)
+            gate = 0.65 + 0.35 * np.sign(np.sin(2 * np.pi * _t(d + 1.0) * (1.0 / tr.beat)))   # pulsar em semínimas
+            pad.add(lowpass(chord, 1200) * env(d + 1.0, 0.6, 1.2) * gate, b0, 0.1)
+            for k in (0, 1.5, 3, 4, 5.5, 7):                       # sub-baixo sincopado
+                note = sine(midi(root - 12), 0.42) * env(0.42, 0.004, 0.2, 0.6)
+                bass.add(note + 0.25 * crush(saw(midi(root), 0.42, harmonics=5), 12, 2) * env(0.42, 0.004, 0.1, 0.2),
+                         b0 + k, 0.36)
+            seq = [notes[0], notes[1], notes[2], notes[3], notes[2] + 12, notes[3], notes[1] + 12, notes[2]]
+            for k in range(32):                                   # arpejo em semicolcheias, bits reduzidos
+                if rep == 0 and c < 2 and k % 2:
+                    continue                                       # entrada em colcheias
+                n = seq[k % len(seq)] + (12 if k % 16 == 14 else 0)
+                arp.add(crush(pluck(midi(n), 0.35, 1.2), 20, 2), b0 + k * 0.25, 0.06)
+    for b in range(64):                                            # bumbo, caixa eletrônica, chimbal
+        if b % 4 == 0 or (b % 8 == 6):
+            perc.add(kick(0.3), b, 0.55)
+        if b % 4 == 2 and b >= 8:
+            perc.add(highpass(snare(rng, 0.18), 900), b, 0.2)
+        for h in (0.0, 0.5):
+            perc.add(hat(rng, 0.03), b + h + 0.25, 0.07 if h else 0.05)
+    for k in range(16):                                            # dados se perdendo: blips quantizados
+        at = 4 + rng.random() * 58
+        f = midi(84 + 2 * int(rng.integers(0, 8)))
+        g = crush(np.sign(sine(f, 0.12)) * np.exp(-_t(0.12) * 25), 6, 4)
+        glitch.add(g, at, 0.035)
+    x = tr.mixdown([reverb(pad.buf, rng, 3.0, 0.45, 2800), lowpass(bass.buf, 800),
+                    reverb(arp.buf, rng, 1.6, 0.35), reverb(perc.buf, rng, 0.8, 0.12),
+                    reverb(glitch.buf, rng, 2.0, 0.6)])
+    return master(x, -3.0)
+
+
+def ruins_amb(rng: np.random.Generator) -> np.ndarray:
+    """Ambiente das ruínas: vento entre monólitos, zumbido elétrico de 60 Hz com harmônicos,
+    estalos de faísca e bipes de dados distantes."""
+    tr = Track(60, 20, 1)
+    n = tr.n + int(TAIL * SR)
+    t = np.arange(n) / SR
+    gust = 0.5 + 0.5 * np.sin(2 * np.pi * t / tr.length * 2 + 0.4) * np.sin(2 * np.pi * t / tr.length * 3)
+    wind = highpass(lowpass(rng.standard_normal(n), 520) * gust, 70)
+    swell = 0.5 + 0.5 * np.sin(2 * np.pi * t / tr.length * 5)
+    hum = (np.sin(2 * np.pi * 60 * t) + 0.5 * np.sin(2 * np.pi * 120 * t) + 0.25 * np.sin(2 * np.pi * 180 * t)) * swell
+    life = layer(tr)
+    for k in range(30):
+        at = rng.random() * (tr.length - 1.0)
+        if k % 3 == 0:                                              # bipe de dados
+            d = 0.09
+            beep = crush(np.sign(np.sin(2 * np.pi * (1800 + 400 * int(rng.integers(0, 4))) * _t(d))) * env(d, 0.002, 0.03), 6, 3)
+            life.add(beep, at, 0.05)
+            life.add(beep, at + 0.13, 0.035)
+        else:                                                       # faísca
+            d = 0.06
+            spark = highpass(rng.standard_normal(int(d * SR)), 2500) * np.exp(-_t(d) * 60)
+            life.add(spark, at, 0.14)
+    x = tr.mixdown([wind / (np.max(np.abs(wind)) + 1e-9) * 0.5, 0.05 * hum, reverb(life.buf, rng, 2.0, 0.55, 3500)])
+    return master(x, -9.0)
+
+
+# Ordem fixa: a seed de cada faixa é SEED + índice (acrescentar no fim não muda as anteriores).
 TRACKS = {
     "hub": hub,
     "forest": forest,
     "boss": boss,
     "forest_amb": forest_amb,
+    "ruins": ruins,
+    "ruins_amb": ruins_amb,
 }
 
 

@@ -1,6 +1,10 @@
-[gd_resource type="Resource" script_class="BiomeDef" format=3]
+[gd_resource type="Resource" script_class="BiomeDef" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/defs/biome_def.gd" id="1_bd"]
+[ext_resource type="TileSet" path="res://assets/tilesets/forest/forest_tileset.tres" id="2_ts"]
+[ext_resource type="Resource" path="res://data/spawning/forest_waves.tres" id="3_wt"]
+[ext_resource type="Resource" path="res://data/maps/forest_gen.tres" id="4_gp"]
+[ext_resource type="Resource" path="res://data/bosses/guardian.tres" id="5_bs"]
 
 [resource]
 script = ExtResource("1_bd")
@@ -11,3 +15,12 @@ glow_threshold = 0.5
 glow_tint = Color(0.92, 0.88, 1, 1)
 music = &"forest"
 ambience = &"forest"
+description = "Árvores antigas, musgo luminoso e a corrupção do Rift se espalhando. O Guardião do Núcleo espera no coração da floresta."
+accent = Color(0.27450982, 0.9019608, 1, 1)
+tileset = ExtResource("2_ts")
+props_json = "res://assets/art/props/forest/forest_props.json"
+props_png = "res://assets/art/props/forest/forest_props.png"
+wave_table = ExtResource("3_wt")
+gen_params = ExtResource("4_gp")
+boss = ExtResource("5_bs")
+unlocks = &"ruins"

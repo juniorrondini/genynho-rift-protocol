@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "biome": "ruins",
+  "tile_size": [
+    128,
+    64
+  ],
+  "period": 8,
+  "corner_bits": [
+    "top(c,r)",
+    "right(c+1,r)",
+    "bottom(c+1,r+1)",
+    "left(c,r+1)"
+  ],
+  "base": {
+    "dirt": "base_dirt.png"
+  },
+  "overlay": {
+    "moss": "overlay_moss.png",
+    "corrupt": "overlay_corrupt.png",
+    "stone": "overlay_stone.png"
+  },
+  "materials": {
+    "dirt": "poeira de concreto",
+    "moss": "placas técnicas",
+    "stone": "líquen frio",
+    "corrupt": "anomalia"
+  },
+  "order": [
+    "dirt",
+    "stone",
+    "moss",
+    "corrupt"
+  ]
+}

@@ -47,6 +47,11 @@ class RunState:
 	var upgrades: Dictionary = {}
 	## Tempo de jogo (s) de cada subida de nível (#45: curva de nível na telemetria/simulação).
 	var level_times: Array[float] = []
+	## Bioma da run (#49) e o bioma liberado por esta vitória (exibido na tela de fim).
+	var biome: StringName = &"forest"
+	var biome_unlocked: StringName = &""
+	## Multiplicador de XP da zona onde o jogador está (anomalia das ruínas, #49).
+	var zone_xp_mult: float = 1.0
 
 	## Resumo para a tela de fim (Issue #39): os valores exibidos vêm daqui.
 	## Multiplicadores dos atributos do jogador (#23): ganho de XP e de fragmentos.
@@ -61,7 +66,7 @@ class RunState:
 			"fragments_earned": fragments_earned, "fragments": fragments, "run_seed": run_seed,
 			"boss_defeated": boss_defeated, "boss_bonus": boss_bonus, "unlocks": unlocks.duplicate(),
 			"chests": chests, "chest_fragments": chest_fragments, "events": events,
-			"blessings": blessings.duplicate(),
+			"blessings": blessings.duplicate(), "biome": String(biome), "biome_unlocked": String(biome_unlocked),
 		}
 
 
@@ -95,8 +100,9 @@ func _snapshot_player() -> void:
 
 
 ## Inicia uma run. `run_seed` 0 gera uma seed aleatória (registrada para reprodução).
-func start_run(run_seed: int = 0) -> RunState:
+func start_run(run_seed: int = 0, biome: StringName = &"forest") -> RunState:
 	run = RunState.new()
+	run.biome = biome
 	run_clock = false
 	run.run_seed = run_seed if run_seed != 0 else (randi() | 1)
 	# único mesmo repetindo a seed no mesmo segundo ("Repetir seed"): recompensa uma vez por run
@@ -158,7 +164,7 @@ func add_xp(amount: int) -> int:
 	if not is_running() or amount <= 0:
 		return 0
 	# ganho de XP (#23): fração guardada para não perder XP no arredondamento
-	var scaled := amount * run.xp_mult + run._xp_carry
+	var scaled := amount * run.xp_mult * run.zone_xp_mult + run._xp_carry
 	amount = floori(scaled)
 	run._xp_carry = scaled - amount
 	run.xp += amount
@@ -186,6 +192,9 @@ func end_run(victory: bool) -> void:
 	run.fragments_earned = fragments_earned()
 	run.fragments = fragments_for(victory)
 	run.credited = SaveService.credit_run(run.id, run.fragments)
+	if victory and run.boss_defeated:   # bioma vencido: libera o próximo (#49), mesmo em repetição
+		run.biome_unlocked = BiomeDef.register_clear(SaveService.profile, run.biome)
+		SaveService.save_profile()
 	if run.credited:
 		var unlocks: Dictionary = SaveService.profile.get("unlocks", {})
 		for u in run.unlocks:

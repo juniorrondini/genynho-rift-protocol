@@ -89,6 +89,9 @@ func _apply_definition() -> void:
 	contact.damage = definition.contact_damage
 	sprite.sprite_frames = definition.sprite_frames
 	sprite.offset = definition.sprite_offset
+	var sm := sprite.material as ShaderMaterial
+	sm.set_shader_parameter(&"hue_shift", deg_to_rad(definition.hue_shift_deg))
+	sm.set_shader_parameter(&"saturation", definition.saturation)
 	($Collision as CollisionPolygon2D).polygon = Iso.ground_ellipse(definition.radius)
 	var hurt_shape := ($Hurtbox/Shape as CollisionShape2D)
 	hurt_shape.shape = hurt_shape.shape.duplicate()

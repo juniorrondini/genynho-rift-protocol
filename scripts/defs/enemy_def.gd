@@ -10,6 +10,10 @@ extends Resource
 @export var xp_value: int = 1
 @export var radius: float = 26.0             ## raio do corpo (eixo horizontal, px)
 @export var sprite_frames: SpriteFrames
+## Variante de bioma (#49): rotação de matiz (graus) e saturação aplicadas no shader do sprite;
+## mesma arte, outra paleta (ex.: as Ruínas Digitais puxam para o verde-circuito e o magenta).
+@export_range(-180.0, 180.0) var hue_shift_deg: float = 0.0
+@export var saturation: float = 1.0
 @export var sprite_offset: Vector2 = Vector2(0, -44)
 @export var light_color: Color = Color(0, 0, 0, 0)  ## alfa 0 = sem luz
 ## Área atingível: raio (px) e altura do centro acima dos pés (px). Inimigos que flutuam (drone)

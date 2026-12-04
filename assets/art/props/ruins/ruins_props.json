@@ -1,0 +1,163 @@
+{
+ "meta": {
+  "image": "ruins_props.png",
+  "w": 1024,
+  "h": 1024,
+  "padding": 2
+ },
+ "frames": {
+  "bush_a": {
+   "x": 615,
+   "y": 535,
+   "w": 119,
+   "h": 66,
+   "anchorX": 54,
+   "anchorY": 36,
+   "footprint": 0.35
+  },
+  "bush_b": {
+   "x": 403,
+   "y": 535,
+   "w": 119,
+   "h": 71,
+   "anchorX": 54,
+   "anchorY": 41,
+   "footprint": 0.35
+  },
+  "crystals_a": {
+   "x": 770,
+   "y": 298,
+   "w": 102,
+   "h": 103,
+   "anchorX": 46,
+   "anchorY": 69,
+   "footprint": 0.3
+  },
+  "crystals_b": {
+   "x": 664,
+   "y": 298,
+   "w": 102,
+   "h": 109,
+   "anchorX": 46,
+   "anchorY": 75,
+   "footprint": 0.3
+  },
+  "crystals_corrupt": {
+   "x": 558,
+   "y": 298,
+   "w": 102,
+   "h": 110,
+   "anchorX": 46,
+   "anchorY": 76,
+   "footprint": 0.3
+  },
+  "mushrooms_a": {
+   "x": 314,
+   "y": 535,
+   "w": 85,
+   "h": 76,
+   "anchorX": 39,
+   "anchorY": 47,
+   "footprint": 0.25
+  },
+  "mushrooms_b": {
+   "x": 526,
+   "y": 535,
+   "w": 85,
+   "h": 71,
+   "anchorX": 39,
+   "anchorY": 42,
+   "footprint": 0.25
+  },
+  "rock_a": {
+   "x": 2,
+   "y": 535,
+   "w": 152,
+   "h": 81,
+   "anchorX": 69,
+   "anchorY": 46,
+   "footprint": 0.45
+  },
+  "rock_b": {
+   "x": 158,
+   "y": 535,
+   "w": 152,
+   "h": 81,
+   "anchorX": 69,
+   "anchorY": 46,
+   "footprint": 0.45
+  },
+  "ruin_pillar_a": {
+   "x": 402,
+   "y": 298,
+   "w": 152,
+   "h": 194,
+   "anchorX": 69,
+   "anchorY": 156,
+   "footprint": 0.45
+  },
+  "ruin_pillar_b": {
+   "x": 246,
+   "y": 298,
+   "w": 152,
+   "h": 229,
+   "anchorX": 69,
+   "anchorY": 191,
+   "footprint": 0.45
+  },
+  "stump_a": {
+   "x": 876,
+   "y": 298,
+   "w": 119,
+   "h": 90,
+   "anchorX": 54,
+   "anchorY": 60,
+   "footprint": 0.35
+  },
+  "tree_ancient_a": {
+   "x": 490,
+   "y": 2,
+   "w": 240,
+   "h": 256,
+   "anchorX": 97,
+   "anchorY": 212,
+   "footprint": 0.45
+  },
+  "tree_ancient_b": {
+   "x": 2,
+   "y": 2,
+   "w": 240,
+   "h": 292,
+   "anchorX": 97,
+   "anchorY": 248,
+   "footprint": 0.45
+  },
+  "tree_ancient_c": {
+   "x": 2,
+   "y": 298,
+   "w": 240,
+   "h": 233,
+   "anchorX": 97,
+   "anchorY": 189,
+   "footprint": 0.45
+  },
+  "tree_corrupted_a": {
+   "x": 734,
+   "y": 2,
+   "w": 240,
+   "h": 249,
+   "anchorX": 97,
+   "anchorY": 205,
+   "footprint": 0.45
+  },
+  "tree_corrupted_b": {
+   "x": 246,
+   "y": 2,
+   "w": 240,
+   "h": 272,
+   "anchorX": 97,
+   "anchorY": 228,
+   "footprint": 0.45
+  }
+ }
+}

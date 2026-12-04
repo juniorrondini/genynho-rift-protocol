@@ -11,6 +11,12 @@ extends Resource
 @export var hurt_radius: float = 80.0
 @export var hurt_height: float = 120.0
 @export var sprite_frames: SpriteFrames
+## Variante de bioma (#49): rotação de matiz (graus) e saturação aplicadas no shader do sprite;
+## mesma arte, outra paleta (ex.: as Ruínas Digitais puxam para o verde-circuito e o magenta).
+@export_range(-180.0, 180.0) var hue_shift_deg: float = 0.0
+@export var saturation: float = 1.0
+## Inimigo invocado pelo padrão summon (nulo = Drone Infectado da floresta).
+@export var summon: EnemyDef
 @export var sprite_offset: Vector2 = Vector2.ZERO
 @export var visual_scale: float = 1.0
 ## Fases em ordem, com `threshold` decrescente (a primeira = 1.0).

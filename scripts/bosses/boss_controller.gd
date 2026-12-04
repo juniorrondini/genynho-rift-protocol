@@ -73,6 +73,8 @@ func _build() -> void:
 	mat.shader = load("res://shaders/hit_flash.gdshader")
 	mat.set_shader_parameter(&"flash", 0.0)
 	mat.set_shader_parameter(&"flash_color", Color.WHITE)
+	mat.set_shader_parameter(&"hue_shift", deg_to_rad(definition.hue_shift_deg))
+	mat.set_shader_parameter(&"saturation", definition.saturation)
 	sprite.material = mat
 	sprite.sprite_frames = definition.sprite_frames
 	sprite.offset = definition.sprite_offset

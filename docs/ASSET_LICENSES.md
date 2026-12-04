@@ -43,3 +43,5 @@ gerados). Regenerar: `python tools/build_assets.py --only sfx --skip-render`.
 | `assets/audio/music/forest.wav` | `tools/audio/music.py` | bioma Floresta Corrompida | Próprio |
 | `assets/audio/music/boss.wav` | `tools/audio/music.py` | luta com o Guardião | Próprio |
 | `assets/audio/music/forest_amb.wav` | `tools/audio/music.py` | ambiente da Floresta Corrompida | Próprio |
+| `assets/audio/music/ruins.wav` | `tools/audio/music.py` | Ruínas Digitais (bioma 2, #49) | Próprio |
+| `assets/audio/music/ruins_amb.wav` | `tools/audio/music.py` | ambiente das Ruínas Digitais | Próprio |
