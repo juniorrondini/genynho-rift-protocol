@@ -9,7 +9,7 @@
   "core_genesys": {
    "x": 1146,
    "y": 2,
-   "w": 299,
+   "w": 297,
    "h": 324,
    "anchorX": 139,
    "anchorY": 276,
@@ -18,14 +18,14 @@
   "deco_crates": {
    "x": 451,
    "y": 770,
-   "w": 149,
+   "w": 148,
    "h": 104,
    "anchorX": 69,
    "anchorY": 70,
    "footprint": 0.45
   },
   "deco_pylon": {
-   "x": 1915,
+   "x": 1911,
    "y": 2,
    "w": 85,
    "h": 195,
@@ -52,16 +52,16 @@
    "footprint": 0.75
   },
   "station_portal": {
-   "x": 1449,
+   "x": 1447,
    "y": 2,
-   "w": 288,
+   "w": 286,
    "h": 267,
-   "anchorX": 144,
+   "anchorX": 142,
    "anchorY": 211,
    "footprint": 0.95
   },
   "station_records": {
-   "x": 1741,
+   "x": 1737,
    "y": 2,
    "w": 170,
    "h": 244,

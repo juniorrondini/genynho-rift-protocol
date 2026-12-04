@@ -20,6 +20,10 @@ def main() -> int:
         p = ps.outline(im.convert("RGBA"), 4)
     p = ps.downscale(p, 2)
     ps.cleanup.clean_image(p, erode=0, alpha_cutoff=8).save(out / "genynho_portrait.png")
+    with Image.open(raw / "hero.png") as im:   # corpo inteiro (#37: menu e seleção)
+        h = ps.outline(im.convert("RGBA"), 5)
+    h = ps.downscale(h, 2)
+    ps.cleanup.clean_image(h, erode=0, alpha_cutoff=8).save(out / "genynho_hero.png")
     turns = sorted(raw.glob("turn_*.png"), key=lambda q: int(q.stem.split("_")[1]))
     frames = [ps.downscale(ps.outline(Image.open(t).convert("RGBA"), 3), 2) for t in turns]
     w = sum(f.width for f in frames)

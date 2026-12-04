@@ -6,7 +6,7 @@ extends Node
 
 
 func _ready() -> void:
-	var start := "hub"   # o jogo começa no Núcleo Genesys (#36)
+	var start := "menu"   # o jogo abre no menu principal (#37); dele, o Núcleo Genesys (#36)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--screen="):
 			start = arg.get_slice("=", 1)

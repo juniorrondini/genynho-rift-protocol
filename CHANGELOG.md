@@ -145,10 +145,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   Instável (desafio por tempo com levas de inimigos, recompensa em baú), Terminal Antigo (uma entre
   três bênçãos até o fim da run) e Baú Selado (elites). Estruturas pré-renderizadas no Blender, com
   estado ativo e gasto.
+- Menu principal (#37): Continuar, Novo jogo (com confirmação se houver progresso), Configurações
+  e Sair sobre o diorama do Núcleo Genesys; o jogo abre no menu e Esc no HUB volta a ele.
+- Seleção de personagem: Genynho em corpo inteiro com atributos; Sentinela e Analista como
+  personagens futuros bloqueados, com a condição e o progresso do desbloqueio.
+- Configurações: volumes, tremor de tela, tela cheia, VSync e números de dano, gravados na hora.
+- Controle: A confirma, B volta, D-pad e analógico navegam em todos os menus.
 - Distribuição pela seed: todo mapa tem ao menos um de cada evento, cópias afastadas entre si e do
   spawn, baús comuns e raros nas salas e um baú épico na sala secreta.
 
 ### Corrigido
+- Sombras de contato largas (Núcleo, estações) eram cortadas em linha reta na borda do recorte;
+  agora somem antes da borda.
 - O runner de testes contava como aprovado um teste interrompido por erro de script (o erro aborta
   a função antes de qualquer verificação falhar). Agora um `Logger` captura erros de script durante
   cada teste e o reprova.

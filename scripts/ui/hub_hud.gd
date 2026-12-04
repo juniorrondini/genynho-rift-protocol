@@ -59,7 +59,7 @@ func _ready() -> void:
 	root.add_child(sub)
 
 	# dicas de controle
-	var hint := Hud._label(_font_body, "WASD mover   ·   Espaço dash   ·   E interagir", 15, Color("#8E9BB3"))
+	var hint := Hud._label(_font_body, "WASD mover   ·   Espaço dash   ·   E interagir   ·   Esc menu", 15, Color("#8E9BB3"))
 	hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.position = Vector2(-300, -42)

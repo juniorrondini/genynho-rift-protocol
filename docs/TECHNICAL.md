@@ -104,6 +104,22 @@ Debug: `godot --path . -- --screen=occlusion`. A tela inicial é o HUB (`hub`).
 - Arte: `event_models.py` (santuário, fenda, terminal; ativo e gasto) no atlas `event_props`.
 - Debug/evidência: `--events-showcase` (os três eventos em volta do spawn) e `--events-auto`.
 
+### Menu principal e seleção (#37)
+
+- `scenes/ui/main_menu.tscn` + `MainMenu` (tela `menu`, a inicial): diorama do Núcleo (atlas do HUB,
+  LightField, Genynho em idle) sobre o vazio do Rift; telas MAIN, SELECT e SETTINGS na mesma cena.
+- Continuar só com progresso (`runs`, fragmentos ou talentos); Novo jogo com progresso pede um
+  segundo clique em 3 s antes de recriar o perfil; Sair fecha o jogo. Esc no HUB volta ao menu.
+- `CharacterDef` ganhou `hero`, `role`, `description`, `accent` e desbloqueio por estatística do
+  perfil (`unlock_stat`/`unlock_value`); `is_playable` exige desbloqueio e animações.
+  `CharacterRoster` lista, escolhe e grava `characters.selected`. Sentinela e Analista são
+  personagens futuros: aparecem bloqueados, com progresso, e não são jogáveis sem animações.
+- `SettingsPanel`: volumes, tremor de tela, tela cheia, vsync, números de dano (`Settings`, na hora).
+- Navegação: foco em botões e cartões (vizinhos explícitos na seleção); `InputSetup.UI_JOY/UI_AXES`
+  ligam A/B, D-pad e analógico a `ui_accept/ui_cancel/ui_*`.
+- Arte: `genynho_hero.png` (corpo inteiro, `render_portrait.py`), `icon_lock.png` (`talent_icons.py`).
+- Debug/evidência: `--menu-open=select|settings`, `--menu-focus=N`.
+
 ## Combate (componentes)
 
 | Componente | Papel |

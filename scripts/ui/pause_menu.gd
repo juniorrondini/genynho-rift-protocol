@@ -105,7 +105,8 @@ static func make_button(font: Font, text: String) -> Button:
 	b.add_theme_color_override(&"font_hover_color", Color("#FFB066"))
 	b.add_theme_color_override(&"font_focus_color", Color("#FFB066"))
 	var tex: Texture2D = load(UI + "slot.png")
-	for state in [&"normal", &"hover", &"pressed", &"focus"]:
+	b.add_theme_color_override(&"font_disabled_color", Color("#6B7488"))
+	for state in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
 		var sb := StyleBoxTexture.new()
 		sb.texture = tex
 		sb.texture_margin_left = 14
@@ -114,5 +115,7 @@ static func make_button(font: Font, text: String) -> Button:
 		sb.texture_margin_bottom = 14
 		if state == &"hover" or state == &"focus":
 			sb.modulate_color = Color(1.15, 1.1, 1.0)
+		elif state == &"disabled":
+			sb.modulate_color = Color(0.5, 0.5, 0.6, 0.7)
 		b.add_theme_stylebox_override(state, sb)
 	return b

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/character_def.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"analyst"
+name_key = "CHAR_ANALYST"
+role = "Especialista"
+description = "Estuda o Rift à distância e transforma dados em dano."
+accent = Color(0.7804, 0.4902, 1.0000, 1)
+unlock_stat = "elites"
+unlock_value = 60
+unlock_hint = "Derrote 60 elites"

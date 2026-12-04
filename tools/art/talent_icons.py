@@ -200,6 +200,23 @@ def icon_rift(im, s):
     d.ellipse((c - s * .06, c - s * .06, c + s * .06, c + s * .06), fill=(255, 236, 252, 255))
 
 
+def icon_lock(im, s):
+    """Personagem bloqueado (#37): cadeado holográfico selado pelo Rift (corpo violeta, arco ciano)."""
+    c = s / 2
+    im.alpha_composite(_glow_layer(s, lambda d: d.rounded_rectangle((c - s * .27, c - s * .04, c + s * .27, c + s * .34),
+                                                                     radius=s * .07, fill=(199, 125, 255, 150)), s * .06))
+    d = ImageDraw.Draw(im)
+    d.arc((c - s * .19, c - s * .38, c + s * .19, c + s * .06), 180, 360, fill=(127, 243, 255, 255), width=int(s * .07))
+    for x in (c - s * .19, c + s * .19):
+        d.line((x, c - s * .16, x, c), fill=(127, 243, 255, 255), width=int(s * .07))
+    d.rounded_rectangle((c - s * .27, c - s * .04, c + s * .27, c + s * .34), radius=s * .07, fill=(91, 58, 140, 255),
+                        outline=(225, 91, 255, 255), width=int(s * .025))
+    d.rounded_rectangle((c - s * .22, c + s * .0, c + s * .22, c + s * .07), radius=s * .03, fill=(154, 116, 214, 255))
+    d.ellipse((c - s * .055, c + s * .1, c + s * .055, c + s * .21), fill=(255, 236, 252, 255))
+    d.polygon([(c - s * .03, c + s * .18), (c + s * .03, c + s * .18), (c + s * .02, c + s * .28), (c - s * .02, c + s * .28)],
+              fill=(255, 236, 252, 255))
+
+
 def talent_node() -> None:
     """Moldura hexagonal neutra do nó de talento (a cor do ramo tinge por modulate)."""
     s = 96 * SS
@@ -274,7 +291,7 @@ def main() -> int:
     for name, fn in (("shield", icon_shield), ("resist", icon_resist), ("revive", icon_revive), ("area", icon_area),
                      ("luck", icon_luck), ("fragment", icon_fragment), ("purify", icon_purify), ("xp", icon_xp),
                      ("reroll", icon_reroll), ("vampiric", icon_vampiric), ("explosive", icon_explosive),
-                     ("rift", icon_rift)):
+                     ("rift", icon_rift), ("lock", icon_lock)):
         icon(name, fn)
     talent_node()
     prompt_key()

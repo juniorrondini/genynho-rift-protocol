@@ -13,7 +13,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).parent))
 import process_sprites as ps  # noqa: E402
@@ -35,6 +35,14 @@ def contact_shadow(size: tuple[int, int], anchor: tuple[int, int], radius_tiles:
     layer = layer.filter(ImageFilter.GaussianBlur(rx * 0.22))
     # corta a cauda do desfoque: alfa 1-5 cobria o recorte inteiro e aparecia como retângulo no chão liso
     layer = layer.point(lambda v: 0 if v < 6 else v)
+    # some antes da borda do recorte: elipses largas (Núcleo, estrado) eram cortadas em linha reta
+    feather = max(8, int(min(w, h) * 0.08))
+    ramp = Image.new("L", (w, h), 0)
+    rd = ImageDraw.Draw(ramp)
+    for i in range(feather):
+        rd.rectangle((i, i, w - 1 - i, h - 1 - i), outline=int(255 * (i + 1) / feather))
+    rd.rectangle((feather, feather, w - 1 - feather, h - 1 - feather), fill=255)
+    layer = ImageChops.multiply(layer, ramp)
     sh = Image.new("RGBA", (w, h), (8, 16, 20, 0))
     sh.putalpha(layer)
     return sh
