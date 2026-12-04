@@ -1,6 +1,11 @@
 extends Node
 ## Autoload `InputSetup`: registra as ações de entrada padrão (teclado, mouse e controle).
 ## Em código para permitir remapeamento e persistência nas configurações (Issue #40/#41).
+## Também acompanha o último dispositivo usado (#41): com o controle, a mira vai para o analógico
+## direito, o cursor some e os avisos mostram os botões do controle.
+
+## Mudou o dispositivo em uso (controle <-> teclado/mouse).
+signal device_changed(joypad: bool)
 
 const KEYS := {
 	"move_left": [KEY_A, KEY_LEFT],
@@ -43,6 +48,13 @@ const UI_AXES := {
 	"ui_left": [JOY_AXIS_LEFT_X, -1.0],
 	"ui_right": [JOY_AXIS_LEFT_X, 1.0],
 }
+## Nomes curtos dos botões do controle para avisos e para a tela de controles.
+const JOY_NAMES := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
+	JOY_BUTTON_START: "START", JOY_BUTTON_BACK: "SELECT", JOY_BUTTON_LEFT_SHOULDER: "LB",
+	JOY_BUTTON_RIGHT_SHOULDER: "RB", JOY_BUTTON_DPAD_UP: "↑", JOY_BUTTON_DPAD_DOWN: "↓"}
+## Zona morta do analógico direito (mira) e do gatilho de troca de dispositivo.
+const AIM_DEADZONE: float = 0.35
+const SWITCH_THRESHOLD: float = 0.5
 const WHEEL := {"zoom_in": MOUSE_BUTTON_WHEEL_UP, "zoom_out": MOUSE_BUTTON_WHEEL_DOWN}
 
 
@@ -57,10 +69,71 @@ const KEY_NAMES := {KEY_SPACE: "ESPAÇO", KEY_ESCAPE: "ESC", KEY_ENTER: "ENTER",
 
 ## Tecla principal atual de cada ação remapeável (physical keycode).
 static var _primary: Dictionary = {}
+## Último dispositivo usado foi o controle?
+static var using_joypad: bool = false
+## Estado do analógico direito, lido dos eventos (funciona com controle real e eventos injetados).
+static var _right_stick: Vector2 = Vector2.ZERO
 
 
 func _enter_tree() -> void:
 	register_defaults()
+	process_mode = Node.PROCESS_MODE_ALWAYS   # troca de dispositivo também nos menus pausados
+
+
+func _ready() -> void:
+	if OS.get_cmdline_user_args().has("--joypad"):   # evidência/depuração: começa no modo controle
+		set_device.call_deferred(true)
+
+
+func _input(event: InputEvent) -> void:
+	var jm := event as InputEventJoypadMotion
+	if jm != null:
+		if jm.axis == JOY_AXIS_RIGHT_X:
+			_right_stick.x = jm.axis_value
+		elif jm.axis == JOY_AXIS_RIGHT_Y:
+			_right_stick.y = jm.axis_value
+		if absf(jm.axis_value) > SWITCH_THRESHOLD:
+			set_device(true)
+	elif event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed:
+		set_device(true)
+	elif (event is InputEventKey and (event as InputEventKey).pressed) \
+			or (event is InputEventMouseButton and (event as InputEventMouseButton).pressed) \
+			or (event is InputEventMouseMotion and (event as InputEventMouseMotion).relative.length() > 6.0):
+		set_device(false)
+
+
+## Troca o dispositivo em uso; com o controle o cursor do mouse fica escondido.
+func set_device(joypad: bool) -> void:
+	if joypad == using_joypad:
+		return
+	using_joypad = joypad
+	if not joypad:
+		_right_stick = Vector2.ZERO
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if joypad else Input.MOUSE_MODE_VISIBLE
+	device_changed.emit(joypad)
+
+
+## Analógico direito com a zona morta aplicada (intensidade preservada; ex.: pan dos talentos).
+static func right_stick() -> Vector2:
+	return _right_stick if _right_stick.length() > AIM_DEADZONE else Vector2.ZERO
+
+
+## Direção de mira do analógico direito no plano da tela (zero dentro da zona morta).
+static func aim_stick() -> Vector2:
+	return _right_stick.normalized() if _right_stick.length() > AIM_DEADZONE else Vector2.ZERO
+
+
+## Rótulo para avisos na tela: botão do controle se ele está em uso, senão a tecla.
+static func prompt_label(action: String) -> String:
+	if using_joypad:
+		if action == "attack":
+			return "RT"
+		if JOY_BUTTONS.has(action):
+			return JOY_NAMES.get(JOY_BUTTONS[action], "?")
+	if action == "attack":
+		return "LMB"
+	return action_label(action)
 
 
 ## Troca a tecla principal de `action` por `keycode` (mantém as secundárias, ex.: setas). Tira a

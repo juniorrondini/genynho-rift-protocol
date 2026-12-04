@@ -13,6 +13,7 @@ func before_each() -> void:
 	Settings.path = TEST_DIR + "/settings.cfg"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(TEST_DIR))
 	Settings.reset_to_defaults()
+	InputSetup.set_device(false)   # #41: um teste anterior pode ter deixado o modo controle
 
 
 func after_each() -> void:

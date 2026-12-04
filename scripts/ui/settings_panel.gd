@@ -19,8 +19,6 @@ const TOGGLES := {
 	Tab.VIDEO: [["video/fullscreen", "Tela cheia"], ["video/vsync", "VSync"]],
 	Tab.GAME: [["game/damage_numbers", "Números de dano"], ["game/auto_aim", "Auto-mira"]],
 }
-const JOY_NAMES := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
-	JOY_BUTTON_START: "Start", JOY_BUTTON_BACK: "Select"}
 
 var controls: Dictionary = {}   # chave -> Range/CheckButton/OptionButton/Button
 var tab: Tab = Tab.AUDIO
@@ -198,7 +196,7 @@ func _refresh_keys() -> void:
 
 func _joy_label(action: String) -> String:
 	if InputSetup.JOY_BUTTONS.has(action):
-		return JOY_NAMES.get(InputSetup.JOY_BUTTONS[action], "—")
+		return InputSetup.JOY_NAMES.get(InputSetup.JOY_BUTTONS[action], "—")
 	return "Analógico esq." if action.begins_with("move_") else "—"
 
 

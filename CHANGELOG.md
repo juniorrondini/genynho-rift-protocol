@@ -177,11 +177,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   auto-mira) e Controles (remapear a tecla principal de cada ação; conflito troca as teclas;
   restaurar padrão). Tudo aplicado na hora e gravado; também na pausa. HUD e avisos de interação
   mostram a tecla atual.
+- Controle físico (#41): mira pelo analógico direito (inclinar já atira, estilo twin-stick; RT
+  continua valendo), troca automática entre controle e teclado/mouse pelo último uso (cursor some
+  com o controle) e avisos/HUD com os botões do controle (RT, X, A, Y). Ciclo inteiro jogável só
+  com o controle: menu, seleção, HUB (analógico + Y), run, pausa, level up e fim de run.
 
 - Distribuição pela seed: todo mapa tem ao menos um de cada evento, cópias afastadas entre si e do
   spawn, baús comuns e raros nas salas e um baú épico na sala secreta.
 
 ### Corrigido
+- Árvore de talentos no controle: o D-pad para cima/baixo dava zoom em vez de mover a seleção
+  (o zoom fica no LB/RB); o pan pelo analógico direito lia só o controle 0.
 - Projétil teleguiado que atravessa largava o alvo já atingido só quando ele morria, e ficava
   orbitando o inimigo sem ir para o próximo (apareceu com a Rede Neural).
 - Sombras de contato largas (Núcleo, estações) eram cortadas em linha reta na borda do recorte;

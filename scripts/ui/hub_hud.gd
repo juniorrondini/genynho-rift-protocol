@@ -111,10 +111,10 @@ func show_prompt(s: HubStation, xf: Transform2D) -> void:
 		_shown_for = s
 		_prompt_title.text = s.title.to_upper()
 		_prompt_text.text = s.verb
-		_prompt_key.text = "Y" if not Input.get_connected_joypads().is_empty() else InputSetup.action_label("interact")
 		prompt.modulate.a = 0.0
 		prompt.create_tween().tween_property(prompt, ^"modulate:a", 1.0, 0.15)
 	prompt.visible = true
+	_prompt_key.text = InputSetup.prompt_label("interact")
 	var pos := xf * (s.global_position + Vector2(0, -s.prompt_height))
 	pos.y = maxf(pos.y, PROMPT_MIN_Y)   # nunca por cima do título do lugar
 	prompt.position = pos.round()

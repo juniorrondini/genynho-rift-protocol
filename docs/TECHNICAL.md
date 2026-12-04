@@ -186,6 +186,24 @@ Debug: `godot --path . -- --screen=occlusion`. A tela inicial é o HUB (`hub`).
   em `_input` (Esc cancela). Aberto pelo menu e pela pausa (`PauseMenu.open_settings`).
 - Debug/evidência: `--menu-open=settings --settings-tab=N [--settings-listen=ação]`.
 
+### Controle físico (#41)
+
+- `InputSetup` (autoload, `PROCESS_MODE_ALWAYS`) acompanha o último dispositivo em `_input`:
+  botão do controle ou eixo além de 0,5 ⇒ `using_joypad`; tecla, clique ou mouse movido ⇒ teclado.
+  `set_device` esconde/mostra o cursor e emite `device_changed` (HUD atualiza os rótulos).
+- Analógico direito lido dos próprios eventos (`_right_stick`, vale para controle real e eventos
+  injetados nos testes): `aim_stick()` (normalizado, zona morta 0,35) e `right_stick()`.
+  `Player.aim_direction`: analógico > auto-mira > mouse > direção do corpo; analógico inclinado
+  conta como pedido de tiro (twin-stick).
+- `InputSetup.prompt_label(ação)`: botão do controle (`JOY_NAMES`, RT para o ataque) ou a tecla —
+  usado no HUD, nos avisos de evento da run e do HUB.
+- Telas: todas abrem com foco (menu, seleção, configurações, HUB/Registro/Arsenal, talentos,
+  pausa, bênção, level up, fim de run); A confirma, B volta, D-pad/analógico movem. Nos talentos o
+  D-pad navega e LB/RB dão zoom (o D-pad para cima/baixo é zoom só na run).
+- `tests/test_gamepad.gd` faz o ciclo menu → HUB → portal → run → pausa → level up → fim → HUB só
+  com eventos de controle (`Input.parse_input_event`).
+- Debug/evidência: `--joypad` começa no modo controle.
+
 ## Combate (componentes)
 
 | Componente | Papel |
