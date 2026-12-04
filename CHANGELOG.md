@@ -5,6 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 ## [Não lançado]
 
 ### Adicionado
+- Proteção da `main` (#44): CI obrigatório (`tests` e `assets`) para mesclar, inclusive para admins; repositório tornado público com autorização do dono.
 - Infraestrutura do repositório: README, CLAUDE.md, templates de Issue/PR, CI, labels, milestones e backlog.
 - Skills de `0xheycat/isometric-game-skills` (MIT, commit `6d2ddb0`) instaladas em `.claude/skills/`.
 - Game Design Document, Direção de Arte, Roadmap, Arquitetura técnica, registro de Skills.

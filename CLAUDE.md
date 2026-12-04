@@ -5,7 +5,7 @@ Antes de qualquer trabalho, leia `docs/PROJECT_STATE.md` (estado, decisões, pr�
 ## Projeto
 
 Genynho: Rift Protocol — action roguelite isométrico 2.5D, Godot 4.7 + GDScript tipado.
-GitHub: `juniorrondini/genynho-rift-protocol` (privado). Issues e milestones são a fonte da verdade do backlog.
+GitHub: `juniorrondini/genynho-rift-protocol` (público desde 2026-12-04, com autorização do dono, inclusive do mascote). Issues e milestones são a fonte da verdade do backlog.
 
 ## Regras inegociáveis
 
@@ -15,7 +15,7 @@ GitHub: `juniorrondini/genynho-rift-protocol` (privado). Issues e milestones sã
   `using-isometric-skills`; aplique o processo e os checklists de Verificação; registre o uso
   em `docs/SKILLS_USAGE.md` e na Issue.
 - Não declarar teste aprovado sem rodar; não fechar Issue sem validação; sem botões ou funções vazias.
-- Não usar APIs pagas; não publicar o mascote; não alterar outros repositórios/projetos
+- Não usar APIs pagas; não publicar o mascote fora deste repositório sem autorização; não alterar outros repositórios/projetos
   (ex.: `D:\genesys-website` é só leitura de referência).
 - Sem segredos no repo.
 
@@ -40,4 +40,4 @@ python tools/screenshot.py <cena.tscn> <saida.png> # screenshot para inspeção 
 ## Git
 
 Branch por Issue, Conventional Commits (`feat(combat): ...`), PR com `Closes #n`.
-Rodar testes antes de abrir PR. Atualizar `CHANGELOG.md` e `docs/PROJECT_STATE.md`.
+Rodar testes antes de abrir PR. A `main` é protegida: só mescla com `tests` e `assets` verdes. Atualizar `CHANGELOG.md` e `docs/PROJECT_STATE.md`.

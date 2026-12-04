@@ -318,3 +318,7 @@ com `ref = run_id`.
 Runner próprio headless (`tests/run_tests.gd`), sem dependências: descobre `tests/test_*.gd`,
 executa métodos `test_*`, imprime resumo e sai com código ≠ 0 em falha. Executado no CI
 (GitHub Actions, Godot headless em Linux).
+
+**Bloqueio de merge (#44):** a `main` tem proteção de branch com os checks `tests` e `assets`
+obrigatórios, branch atualizada exigida (`strict`) e `enforce_admins` ligado; force-push e remoção
+estão proibidos. Validado no PR #68 (teste falhando de propósito): merge recusado, estado `BLOCKED`.
