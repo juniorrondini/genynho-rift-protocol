@@ -495,9 +495,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		close()
 	elif event.is_action_pressed(&"ui_accept"):
 		buy_selected()
-	elif event.is_action_pressed(&"zoom_in") or _is_joy(event, JOY_BUTTON_RIGHT_SHOULDER):
+	# no controle o D-pad navega (zoom fica nos ombros), mesmo sendo o zoom da câmera na run (#41)
+	elif (event.is_action_pressed(&"zoom_in") and not event is InputEventJoypadButton) 			or _is_joy(event, JOY_BUTTON_RIGHT_SHOULDER):
 		zoom_at(_view.size * 0.5, 1.15)
-	elif event.is_action_pressed(&"zoom_out") or _is_joy(event, JOY_BUTTON_LEFT_SHOULDER):
+	elif (event.is_action_pressed(&"zoom_out") and not event is InputEventJoypadButton) 			or _is_joy(event, JOY_BUTTON_LEFT_SHOULDER):
 		zoom_at(_view.size * 0.5, 1.0 / 1.15)
 	elif _is_joy(event, JOY_BUTTON_BACK):
 		press_respec()
@@ -548,8 +549,8 @@ func _process(delta: float) -> void:
 		_confirm_left -= delta
 		if _confirm_left <= 0.0:
 			_respec.text = "Redistribuir"
-	var stick := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
-	if stick.length() > 0.2:
+	var stick := InputSetup.right_stick()
+	if stick != Vector2.ZERO:
 		pan -= stick * STICK_PAN_SPEED * delta
 		_clamp_pan()
 		_apply_transform()

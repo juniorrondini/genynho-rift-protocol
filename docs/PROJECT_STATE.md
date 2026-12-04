@@ -69,15 +69,16 @@ Checksums oficiais verificados no download (SHA-512 Godot, SHA-256 Blender).
 - #25 Sobrecarga (ativa, Q) com recarga no HUD; 6 passivas no level up com efeito medido nos testes
 - #26 Quatro evoluções (Tempestade de Íons, Coroa Solar, Rede Neural, Singularidade) por receita
 - #40 Configurações em abas (qualidade, resolução, auto-mira, remapeamento), também na pausa
+- #41 Controle físico: mira no analógico direito (twin-stick), avisos com botões, ciclo todo no controle
 
 ## Em andamento
 
-- Próximas: #41 controle, #42 áudio, #43 iluminação.
+- Próximas: #42 áudio, #43 iluminação, #45–#50.
 
 ## Próximos passos
 
 1. Loop meta fechado: HUB → run → vitória/derrota → HUB, com talentos comprados no terminal.
-2. Suporte completo a controle (#41); áudio e música (#42).
+2. Áudio e música (#42); iluminação (#43).
 
 ## Pendências do ambiente
 

@@ -59,5 +59,6 @@ pode ser usada para gerar variações de textura pintada que alimentam o mesmo p
 | #25 | Habilidades e passivas | Nenhuma Skill específica (sistema de gameplay, como indica a Issue); `isometric-grid-math` nas áreas | Raios de dano medidos no chão (y × 2) e anéis desenhados como elipse 2:1, como o resto do combate. Ícones no pipeline de UI existente; ícones e sons anteriores conferidos por md5 (inalterados). |
 | #26 | Sinergias e evoluções | Nenhuma Skill específica (sistema de gameplay, como indica a Issue); `animated-sprite-generation` no sol da Coroa Solar | Sol em 6 quadros com loop fechado (fase periódica), mesma escala e âncora do orbe orbital; gerado depois dos demais efeitos para não mudar o RNG deles (efeitos e ícones existentes conferidos por md5, inalterados). Vórtice e descargas medidos no chão (y × 2). |
 | #40 | Configurações e controles | Nenhuma Skill específica (sistema de gameplay, como indica a Issue) | — |
+| #41 | Suporte a controle físico | Nenhuma Skill específica (sistema de gameplay, como indica a Issue) | — |
 
 *(atualizado a cada Issue concluída)*

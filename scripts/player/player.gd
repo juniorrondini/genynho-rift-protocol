@@ -338,7 +338,9 @@ func request_attack(dir: Vector2 = Vector2.ZERO) -> void:
 
 
 func _handle_attack() -> void:
-	var wants := _attack_requested or autofire or Input.is_action_pressed(&"attack")
+	# analógico direito inclinado também atira (twin-stick, #41)
+	var wants := _attack_requested or autofire or Input.is_action_pressed(&"attack") \
+			or InputSetup.aim_stick() != Vector2.ZERO
 	if not wants or weapon == null or _fire_cooldown > 0.0:
 		_attack_requested = false
 		return
@@ -359,13 +361,17 @@ func _handle_attack() -> void:
 	play_action("attack")
 
 
-## Direção de mira no plano da tela: mouse (a partir do peito) ou direção do personagem.
+## Direção de mira no plano da tela: analógico direito, auto-mira, mouse (a partir do peito) ou
+## direção do personagem.
 func aim_direction() -> Vector2:
+	var stick := InputSetup.aim_stick()
+	if stick != Vector2.ZERO:
+		return stick
 	if autofire or bool(Settings.get_value("game/auto_aim")):
 		var t := nearest_enemy(weapon.range_px if weapon != null else 520.0)
 		if t != null:
 			return (t.global_position - global_position).normalized()
-	if Input.get_connected_joypads().is_empty() and is_inside_tree() and get_viewport() != null:
+	if not InputSetup.using_joypad and is_inside_tree() and get_viewport() != null:
 		var m := get_global_mouse_position() - (global_position + Vector2(0, -MUZZLE_HEIGHT))
 		if m.length() > 4.0:
 			return m.normalized()

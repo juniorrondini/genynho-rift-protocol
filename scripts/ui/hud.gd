@@ -128,7 +128,7 @@ func _ready() -> void:
 	bar.add_theme_constant_override("separation", 22)
 	root.add_child(bar)
 	# ataque e dash, com a recarga real do jogador (a habilidade ativa entra com a Issue #25)
-	for spec in [["pulse", "LMB", &"attack"], ["overload", "", &"ability"], ["dash", "", &"dash"]]:
+	for spec in [["pulse", "", &"attack"], ["overload", "", &"ability"], ["dash", "", &"dash"]]:
 		var s := _slot(font, spec[0], spec[1])
 		s.name = "Slot_%s" % spec[2]
 		bar.add_child(s)
@@ -137,6 +137,7 @@ func _ready() -> void:
 			key_labels[spec[2]] = s.get_node(^"Key")
 	_refresh_keys()
 	Settings.changed.connect(_on_setting_changed)
+	InputSetup.device_changed.connect(_on_device_changed)
 
 	# --- armas e níveis (inferior esquerdo, Issue #24)
 	_weapons_box = HBoxContainer.new()
@@ -392,7 +393,7 @@ var _arena: BossArena
 
 func _refresh_keys() -> void:
 	for id: StringName in key_labels:
-		(key_labels[id] as Label).text = InputSetup.action_label(String(id))
+		(key_labels[id] as Label).text = InputSetup.prompt_label(String(id))
 
 
 func _on_setting_changed(key: String, _value: Variant) -> void:
@@ -400,9 +401,15 @@ func _on_setting_changed(key: String, _value: Variant) -> void:
 		_refresh_keys()
 
 
+func _on_device_changed(_joypad: bool) -> void:
+	_refresh_keys()
+
+
 func _exit_tree() -> void:
 	if Settings.changed.is_connected(_on_setting_changed):
 		Settings.changed.disconnect(_on_setting_changed)
+	if InputSetup.device_changed.is_connected(_on_device_changed):
+		InputSetup.device_changed.disconnect(_on_device_changed)
 
 
 ## Liga o minimapa à run (RunWorld chama depois de gerar o mapa e os eventos).
