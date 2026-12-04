@@ -58,6 +58,7 @@ func track(e: Node2D) -> void:
 	plate.add_child(frame)
 	var fill := TextureProgressBar.new()
 	fill.name = "Bar"
+	fill.step = 0.0   # vida fracionária (multiplicadores de elite): sem arredondar a barra
 	fill.texture_progress = load(UI + "bar_boss_fill.png")
 	fill.nine_patch_stretch = true
 	fill.stretch_margin_left = 4

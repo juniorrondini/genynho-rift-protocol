@@ -6,7 +6,7 @@ const DEFAULT_CHARACTER := "res://data/characters/genynho.tres"
 const XP_CURVE := "res://data/progression/xp_curve.tres"
 ## Desestabilização (GDD §3.1): o Rift abre a arena do chefe neste tempo de run. A vitória vem da
 ## derrota do chefe (#29).
-const BOSS_TIME: float = 600.0
+const BOSS_TIME: float = 660.0
 ## Fragmentos de Núcleo (GDD §10): por abate, por elite e por minuto sobrevivido.
 const FRAGMENTS_PER_KILLS: int = 10        ## 1 fragmento a cada N abates
 const FRAGMENTS_PER_ELITE: int = 5
@@ -45,6 +45,8 @@ class RunState:
 	var weapons: Array = []
 	## id da melhoria -> vezes escolhida (fotografia de Player.stats no fim da run)
 	var upgrades: Dictionary = {}
+	## Tempo de jogo (s) de cada subida de nível (#45: curva de nível na telemetria/simulação).
+	var level_times: Array[float] = []
 
 	## Resumo para a tela de fim (Issue #39): os valores exibidos vêm daqui.
 	## Multiplicadores dos atributos do jogador (#23): ganho de XP e de fragmentos.
@@ -166,6 +168,7 @@ func add_xp(amount: int) -> int:
 	while need > 0 and run.xp >= need:
 		run.xp -= need
 		run.level += 1
+		run.level_times.append(snappedf(run.time, 0.1))
 		gained += 1
 		EventBus.level_up.emit(run.level)
 		need = xp_to_next()
@@ -190,6 +193,7 @@ func end_run(victory: bool) -> void:
 		SaveService.profile["unlocks"] = unlocks
 		SaveService.record_run(run.id, run.summary())
 		SaveService.save_profile()
+	Telemetry.record(run)   # opcional, local (#45)
 	EventBus.run_ended.emit(victory, run.time, run.kills)
 
 

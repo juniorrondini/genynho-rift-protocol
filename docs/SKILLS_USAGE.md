@@ -62,5 +62,6 @@ pode ser usada para gerar variações de textura pintada que alimentam o mesmo p
 | #41 | Suporte a controle físico | Nenhuma Skill específica (sistema de gameplay, como indica a Issue) | — |
 | #42 | Áudio e efeitos sonoros | Nenhuma Skill específica (sistema de gameplay, como indica a Issue) | — |
 | #43 | Iluminação e efeitos visuais | Nenhuma Skill específica (sistema de gameplay, como indica a Issue) | — |
+| #45 | Balanceamento | `isometric-pathfinding` (no bot de simulação) | O bot anda pelo mesmo A* da run (`NavGrid`), com alvo e origem trocados pela célula andável mais próxima quando caem em objeto ou borda; distâncias medidas no chão (y × 2). |
 
 *(atualizado a cada Issue concluída)*

@@ -231,10 +231,10 @@ func test_arena_flow_and_exclusive_reward() -> void:
 	slime.set_physics_process(false)
 	GameState.run.time = GameState.BOSS_TIME - 1.0
 	await _frames(2)
-	t.eq(arena.phase, BossArena.Phase.DORMANT, "antes das 10:00 o Rift está fechado")
+	t.eq(arena.phase, BossArena.Phase.DORMANT, "antes das 11:00 o Rift está fechado")
 	GameState.run.time = GameState.BOSS_TIME
 	await _frames(2)
-	t.eq(arena.phase, BossArena.Phase.OPEN, "às 10:00 o Rift abre")
+	t.eq(arena.phase, BossArena.Phase.OPEN, "às 11:00 o Rift abre")
 	p.global_position = Vector2(2000, 60)
 	await _frames(2)
 	t.eq(arena.phase, BossArena.Phase.FIGHT, "entrar trava a arena")

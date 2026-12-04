@@ -401,12 +401,30 @@ para grupos caros):
   `run_id` é único (tempo + seed + aleatório). `run_clock` liga o relógio nas cenas de run;
   `_process` é pausável.
 - Fim da run: `EventBus.player_died` chama `end_run(false)`; derrotar o chefe chama `end_run(true)`
-  (o relógio não encerra a run; o Rift abre em `BOSS_TIME`, 10:00). `end_run` copia as
+  (o relógio não encerra a run; o Rift abre em `BOSS_TIME`, 11:00 desde o #45). `end_run` copia as
   armas e melhorias do jogador, calcula os fragmentos e os credita uma vez por `run_id`
   (`SaveService.credit_run`).
 - Fragmentos: 1 a cada 10 abates, 5 por elite, 2 por minuto; vitória 100%, derrota 60% (`DEFEAT_KEEP`).
 - `RunEndScreen` (`attach` na run e na arena): mostra `RunState.summary()`, pausa e oferece
   "Nova run" (`RunWorld.next_seed = -1`) e "Repetir seed"; `GameState.clear_run()` ao sair.
+
+### Balanceamento e telemetria (Issue #45)
+
+- `tools/sim/run_sim.gd` (`-s`, `--fixed-fps 60`, headless) monta um perfil isolado
+  (`--profile=sim_<perfil>_<seed>`), investe o orçamento de talentos do perfil (mais barato
+  primeiro, `TalentTree.cost_of(rank + 1)`), abre a run real com `RunWorld.next_seed` e acopla
+  `tools/sim/run_bot.gd`. O bot usa só entradas de jogador (`Input.action_press`, dash,
+  disparo e Sobrecarga automáticos), escolhe cartas por heurística (evolução > arma nova até 3 >
+  nível de arma > passiva > atributo), foge da horda por repulsão no chão, coleta XP, passeia por
+  caminhos A* e, com o Rift aberto, vai à arena (célula andável mais próxima do centro). Na luta,
+  o `boss_bot.gd` (#29). Imprime `RUN_SIM {json}` e sai; limite de segurança de 25 min de jogo.
+- `tools/sim/balance.py --seeds 1-10 --jobs N`: um processo por run em paralelo, grava
+  `data/balance/runs.csv` e `summary.json` (medianas, taxa de vitória, curva de nível) e escreve
+  `docs/BALANCE_REPORT.md` (`--report-only --notes <md>` regenera com o texto dos ajustes).
+  `tests/test_balance.gd` confere o último `summary.json` contra as metas.
+- `Telemetry` (`scripts/core/telemetry.gd`): opcional (`game/telemetry`, desligada), grava
+  `RunState.summary()` + `level_times` + versão numa linha de `user://telemetry/runs.jsonl` em
+  `end_run`. Local: nada é enviado.
 
 ### Chefes (Issues #28/#29)
 

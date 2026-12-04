@@ -16,6 +16,7 @@ const DEFAULTS := {
 	"game/screen_shake": 1.0,
 	"game/damage_numbers": true,
 	"game/auto_aim": false,
+	"game/telemetry": false,            ## #45: resumo das runs em user://telemetry (só local)
 	"game/locale": "pt_BR",
 	"video/quality": 1,                 ## 0 baixa, 1 média (padrão: luz como antes do #40), 2 alta
 	"video/resolution": "1600x900",     ## tamanho da janela (modo janela)

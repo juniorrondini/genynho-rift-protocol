@@ -46,9 +46,9 @@ HUB (Núcleo Genesys) → escolher personagem / build inicial → Portal
 | Fase | Tempo-alvo | Conteúdo |
 |---|---|---|
 | Entrada | 0:00 | Spawn seguro, 1 arma (Pulso Genesys) |
-| Exploração | 0:00 – 10:00 | Salas/clareiras conectadas, ondas crescentes, 2–3 eventos, baús |
+| Exploração | 0:00 – 11:00 | Salas/clareiras conectadas, ondas crescentes, 2–3 eventos, baús |
 | Elites | a partir de 4:00 | 1 elite por zona, recompensa garantida |
-| Desestabilização | 10:00+ | O Rift abre a arena do chefe (portal marcado no minimapa) |
+| Desestabilização | 11:00+ | O Rift abre a arena do chefe (portal marcado no minimapa) |
 | Chefe | ~12:00 | Guardião do Núcleo Corrompido, 3 fases |
 
 ## 4. Personagem — Genynho
