@@ -17,7 +17,7 @@ const SLIDERS := {
 }
 const TOGGLES := {
 	Tab.VIDEO: [["video/fullscreen", "Tela cheia"], ["video/vsync", "VSync"]],
-	Tab.GAME: [["game/damage_numbers", "Números de dano"], ["game/auto_aim", "Auto-mira"]],
+	Tab.GAME: [["game/damage_numbers", "Números de dano"], ["game/auto_aim", "Auto-mira"], ["game/telemetry", "Telemetria local"]],
 }
 
 var controls: Dictionary = {}   # chave -> Range/CheckButton/OptionButton/Button

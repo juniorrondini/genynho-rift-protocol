@@ -193,6 +193,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   média e na alta; inimigos derrotados dissolvem com borda do Rift e soltam faíscas que brilham
   (quantidade pela qualidade); alta com mais partículas de ambiente. Comparativo baixa/alta em
   `docs/screenshots/lighting_low_vs_high_v0.4.webp`; flag `--quality=N` para capturas.
+- Balanceamento (#45): simulador de runs completas (`tools/sim/run_sim.gd` + bot `run_bot.gd`,
+  jogo real em headless) e lote paralelo (`tools/sim/balance.py`) com perfis novato/veterano/
+  mestre (0/300/1500 fragmentos em talentos); relatório em `docs/BALANCE_REPORT.md` e dados em
+  `data/balance/`. Telemetria local opcional (Configurações → Jogo, desligada por padrão): uma
+  linha JSON por run em `user://telemetry/runs.jsonl`, nada sai do computador. Ajustes: primeiro
+  elite às 5:00 (antes 4:00), elites com vida ×5 e dano ×1,25 (antes ×6 e ×1,5), crescimento da
+  horda 8 (antes 9) e Rift às 11:00 (antes 10:00). Resultado em 10 seeds: novato 50 %, veterano
+  70 %, mestre 100 % de vitórias; run vencida em 11,6–11,7 min.
 
 - Distribuição pela seed: todo mapa tem ao menos um de cada evento, cópias afastadas entre si e do
   spawn, baús comuns e raros nas salas e um baú épico na sala secreta.

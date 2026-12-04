@@ -1,0 +1,66 @@
+{
+  "targets": {
+    "duration_min": [
+      11.0,
+      14.0
+    ],
+    "win_rate": {
+      "novato": [
+        0.3,
+        0.55
+      ],
+      "veterano": [
+        0.55,
+        0.8
+      ],
+      "mestre": [
+        0.8,
+        1.0
+      ]
+    }
+  },
+  "profiles": {
+    "novato": {
+      "runs": 10,
+      "win_rate": 0.5,
+      "reached_boss": 0.5,
+      "duration_min_median": 8.75,
+      "duration_win_min_median": 11.74,
+      "death_min_median": 5.13,
+      "level_median": 14.5,
+      "level_at_boss_median": 19,
+      "kills_median": 407.0,
+      "fragments_median": 98.5,
+      "boss_time_median": 34.2,
+      "talents_spent": 0
+    },
+    "veterano": {
+      "runs": 10,
+      "win_rate": 0.7,
+      "reached_boss": 0.7,
+      "duration_min_median": 11.58,
+      "duration_win_min_median": 11.63,
+      "death_min_median": 6.42,
+      "level_median": 19.0,
+      "level_at_boss_median": 19,
+      "kills_median": 610.5,
+      "fragments_median": 189.0,
+      "boss_time_median": 25.8,
+      "talents_spent": 289
+    },
+    "mestre": {
+      "runs": 10,
+      "win_rate": 1.0,
+      "reached_boss": 1.0,
+      "duration_min_median": 11.59,
+      "duration_win_min_median": 11.59,
+      "death_min_median": null,
+      "level_median": 21.0,
+      "level_at_boss_median": 20.0,
+      "kills_median": 643.5,
+      "fragments_median": 228.5,
+      "boss_time_median": 27.8,
+      "talents_spent": 1483
+    }
+  }
+}

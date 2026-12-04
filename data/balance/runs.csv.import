@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bvi7gmjg80uqw"
+
+[deps]
+
+files=["res://data/balance/runs.seed.translation", "res://data/balance/runs.result.translation", "res://data/balance/runs.time.translation", "res://data/balance/runs.kills.translation", "res://data/balance/runs.elites.translation", "res://data/balance/runs.level.translation", "res://data/balance/runs.fragments.translation", "res://data/balance/runs.fragments.translation", "res://data/balance/runs.damage.translation", "res://data/balance/runs.reached.translation", "res://data/balance/runs.boss.translation", "res://data/balance/runs.hp.translation", "res://data/balance/runs.level.translation", "res://data/balance/runs.talents.translation", "res://data/balance/runs.weapons.translation", "res://data/balance/runs.picks.translation", "res://data/balance/runs.level.translation"]
+
+source_file="res://data/balance/runs.csv"
+dest_files=["res://data/balance/runs.seed.translation", "res://data/balance/runs.result.translation", "res://data/balance/runs.time.translation", "res://data/balance/runs.kills.translation", "res://data/balance/runs.elites.translation", "res://data/balance/runs.level.translation", "res://data/balance/runs.fragments.translation", "res://data/balance/runs.fragments.translation", "res://data/balance/runs.damage.translation", "res://data/balance/runs.reached.translation", "res://data/balance/runs.boss.translation", "res://data/balance/runs.hp.translation", "res://data/balance/runs.level.translation", "res://data/balance/runs.talents.translation", "res://data/balance/runs.weapons.translation", "res://data/balance/runs.picks.translation", "res://data/balance/runs.level.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
