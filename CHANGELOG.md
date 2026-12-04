@@ -4,6 +4,21 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+## [1.1.0] - 2026-12-04
+
+Notas: `docs/releases/v1.1.0.md`.
+
+### Adicionado
+- Cinemática de abertura (#87), de ~22 s, renderizada no Blender com os modelos reais do jogo:
+  - o Núcleo Genesys no vazio;
+  - o Rift se rasgando em magenta;
+  - close no Genynho, que mergulha no Rift;
+  - a Floresta Corrompida, onde o Guardião desperta;
+  - o título animado por cima.
+- Trilha própria sincronizada com os cortes da abertura. Qualquer tecla, clique ou botão pula
+  para o menu.
+- Menu principal com a nebulosa animada em laço de 10 s, atrás do diorama.
+
 ## [1.0.0] - 2026-12-04
 
 Primeira release jogável. Notas: `docs/releases/v1.0.0.md`. QA: `docs/QA_v1.0.0.md`.

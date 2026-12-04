@@ -509,6 +509,45 @@ Medições e método: `docs/PERFORMANCE.md` (benchmark `--screen=bench`).
   física de corpo (200 inimigos: ~105 FPS médio, 1% low 56–58).
 - Atlas por conjunto de sprites; `VisibleOnScreenNotifier2D`/culling de decoração.
 
+## Cinemática de abertura e menu animado (Issue #87)
+
+### Fluxo
+- **`GameMain.start_screen`:** com janela, o jogo abre em `intro` (`IntroCinematic`).
+  - Sem janela (testes, CI) ou com `--no-intro`, abre direto no menu.
+  - `--screen=` continua valendo.
+- **`IntroCinematic`:**
+  - toca `assets/cinematics/intro.ogv` (`VideoStreamPlayer` num `AspectRatioContainer` 16:9);
+  - toca a trilha `assets/audio/music/intro.wav` no barramento Music, com o volume das
+    configurações;
+  - aos 20,4 s, anima o título por cima: escala, brilho, filete e subtítulo;
+  - aos 25 s, escurece e chama `SceneRouter.go_to("menu")`;
+  - qualquer tecla, clique ou botão de controle pula, depois de 0,35 s, para o toque que abriu o
+    jogo não contar.
+- **Menu:** `MainMenu` põe `assets/cinematics/menu_sky.ogv` em laço (`VideoStreamPlayer.loop`)
+  sobre o fundo estático, que fica como reserva.
+
+### Produção
+Etapa `cinematics` do `tools/build_assets.py`.
+- **`tools/art/intro_cinematic.py` (Blender):**
+  - monta o HUB com os construtores de `hub_models.py`, o Genynho com `genynho_model.py` e
+    `render_genynho.Rig`, a floresta com `props_models.py` e o Guardião com
+    `guardian_model.py`;
+  - o céu é um shader (ruído fractal + Voronoi);
+  - o Rift é um disco com shader de espiral, borda irregular e miolo escuro, sempre de frente
+    para a câmera;
+  - a animação é calculada quadro a quadro (`apply`), sem keyframes;
+  - gera 528 quadros em 1280×720 a 24 fps, com EEVEE em 8 amostras (~6 s por quadro na UHD 630).
+- **`tools/art/intro_post.py`:**
+  - bloom só do que é claro e saturado (Rift, cristais, veias, jato; o branco do Genynho não
+    estoura);
+  - vinheta e grão;
+  - lampejo magenta, clarão branco na troca de cenário, fades;
+  - codifica com `ffmpeg` (libtheora), sem áudio.
+- **`--menu`:** funde os 2 s finais com os iniciais de 12 s de céu
+  (`tools/art/menu_sky.py`), o que dá um laço de 10 s.
+- **`tools/audio/intro_music.py`:** a mesma síntese de `music.py`, sem laço, com os eventos nos
+  tempos dos cortes.
+
 ## Builds e release (Issue #47)
 
 - **`export_presets.cfg`:** presets "Windows Desktop" e "Linux" (x86_64).

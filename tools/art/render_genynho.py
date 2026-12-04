@@ -231,4 +231,5 @@ def main() -> None:
     (out / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
 
-main()
+if __name__ == "__main__":   # importável pela cinemática (intro_cinematic.py)
+    main()

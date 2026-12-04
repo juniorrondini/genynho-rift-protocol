@@ -7,6 +7,7 @@ extends Node2D
 enum Screen { MAIN, SELECT, SETTINGS }
 
 const UI := "res://assets/ui/"
+const SKY_VIDEO := "res://assets/cinematics/menu_sky.ogv"
 const CONFIRM_TIME: float = 3.0
 const LEFT_W: float = 620.0
 
@@ -212,6 +213,18 @@ func _build_backdrop() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(bg)
+	# nebulosa animada (laço de 10 s renderizado no Blender, `tools/art/menu_sky.py`); a imagem
+	# parada fica por baixo enquanto o vídeo carrega
+	if ResourceLoader.exists(SKY_VIDEO):
+		var sky := VideoStreamPlayer.new()
+		sky.name = "Sky"
+		sky.stream = load(SKY_VIDEO)
+		sky.expand = true
+		sky.loop = true
+		sky.autoplay = true
+		sky.set_anchors_preset(Control.PRESET_FULL_RECT)
+		sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(sky)
 
 
 ## Plataforma do Núcleo à direita, com o Genynho flutuando ao lado do Núcleo.

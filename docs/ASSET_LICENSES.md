@@ -45,3 +45,6 @@ gerados). Regenerar: `python tools/build_assets.py --only sfx --skip-render`.
 | `assets/audio/music/forest_amb.wav` | `tools/audio/music.py` | ambiente da Floresta Corrompida | Próprio |
 | `assets/audio/music/ruins.wav` | `tools/audio/music.py` | Ruínas Digitais (bioma 2, #49) | Próprio |
 | `assets/audio/music/ruins_amb.wav` | `tools/audio/music.py` | ambiente das Ruínas Digitais | Próprio |
+| `assets/audio/music/intro.wav` | `tools/audio/intro_music.py` | trilha da cinemática de abertura (#87) | Próprio |
+| `assets/cinematics/intro.ogv` | `tools/art/intro_cinematic.py` + `intro_post.py` (Blender, modelos do jogo) | cinemática de abertura (#87) | Próprio |
+| `assets/cinematics/menu_sky.ogv` | `tools/art/menu_sky.py` + `intro_post.py --menu` | fundo animado do menu (#87) | Próprio |

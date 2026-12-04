@@ -117,6 +117,16 @@ def step_vfx(_render: bool) -> None:
     run([PY, str(ART / "vfx.py")])
 
 
+def step_cinematics(render: bool) -> None:
+    """Abertura (~1 h de render na iGPU) e fundo animado do menu: Blender -> pós -> Ogg Theora."""
+    if render:
+        bl("intro_cinematic.py", str(WORK / "intro" / "raw"))
+        bl("menu_sky.py", str(WORK / "menu_sky" / "raw"))
+    run([PY, str(ROOT / "tools" / "audio" / "intro_music.py")])
+    run([PY, str(ART / "intro_post.py")])
+    run([PY, str(ART / "intro_post.py"), "--menu"])
+
+
 def step_sfx(_render: bool) -> None:
     run([PY, str(ROOT / "tools" / "audio" / "sfx.py")])
     run([PY, str(ROOT / "tools" / "audio" / "music.py")])
@@ -137,7 +147,7 @@ def write_manifest() -> None:
 
 
 STEPS = {"genynho": step_genynho, "slime": step_slime, "beetle": step_beetle, "drone": step_drone, "guardian": step_guardian, "portrait": step_portrait, "props": step_props, "hub": step_hub, "events": step_events, "ruins": step_ruins,
-         "terrain": step_terrain, "ui": step_ui, "vfx": step_vfx, "sfx": step_sfx}
+         "terrain": step_terrain, "ui": step_ui, "vfx": step_vfx, "sfx": step_sfx, "cinematics": step_cinematics}
 
 
 def main() -> int:

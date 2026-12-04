@@ -15,6 +15,7 @@ const SCREENS := {
 	&"run": "res://scenes/world/run_world.tscn",
 	&"hub": "res://scenes/world/hub_world.tscn",
 	&"menu": "res://scenes/ui/main_menu.tscn",
+	&"intro": "res://scenes/ui/intro.tscn",
 }
 
 @export var container: Node
