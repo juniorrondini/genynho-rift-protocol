@@ -4,6 +4,8 @@ extends Resource
 
 @export var upgrades: Array[UpgradeDef] = []
 @export var weapons: Array[WeaponDef] = []
+## Passivas da run (Issue #25).
+@export var passives: Array[PassiveDef] = []
 ## Peso de uma arma nova (com espaço no inventário).
 @export var new_weapon_weight: float = 1.0
 ## Peso de subir o nível de uma arma que o jogador já tem.
@@ -28,4 +30,9 @@ func validate() -> PackedStringArray:
 			errs.append("%s: sem ícone" % u.id)
 	for w in weapons:
 		errs.append_array(w.validate())
+	for ps in passives:
+		errs.append_array(ps.validate())
+		if ids.has(ps.id):
+			errs.append("id repetido: %s" % ps.id)
+		ids[ps.id] = true
 	return errs

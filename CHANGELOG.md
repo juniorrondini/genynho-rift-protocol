@@ -159,6 +159,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
   marcadores de eventos (cinza quando gastos), baús, elites e arena do chefe.
 - Legibilidade: textos do HUD com corpo mínimo 18 (12 px em 1280×720); testado em 1280×720,
   1920×1080 e 2560×1440. O slot da habilidade ainda sem efeito saiu da barra (volta com o #25).
+- Habilidade ativa (#25): Sobrecarga do Genynho (Q, botão direito ou X no controle), onda de choque
+  de 260 px no chão (dano + empurrão) e 4 s de recarga das armas 25% menor; recarga de 12 s no HUD.
+- Seis passivas no level up (a partir do nível 2, 3 níveis cada): Sobrecarga Energética (abate reduz
+  a recarga da Sobrecarga), Fragmentação (inimigo abatido estilhaça), Núcleo Térmico (acertos
+  queimam), Escudo Reativo (escudo máximo + escudo a cada dash), Sifão de Dados (abate cura) e Eco
+  do Dash (pulso no ponto de partida do dash). Ícones novos no pipeline de UI e som da Sobrecarga
+  sintetizado.
+- Interagir fica só no E/F/Enter (a habilidade saiu do E).
 - Distribuição pela seed: todo mapa tem ao menos um de cada evento, cópias afastadas entre si e do
   spawn, baús comuns e raros nas salas e um baú épico na sala secreta.
 

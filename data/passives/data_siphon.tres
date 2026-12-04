@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PassiveDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/passive_def.gd" id="1_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_siphon.png" id="2_i"]
+
+[resource]
+script = ExtResource("1_p")
+id = &"data_siphon"
+name_key = "PASSIVE_DATA_SIPHON"
+description = "Cada abate recupera {v} de vida."
+effect = 4
+values = PackedFloat32Array(0.5, 1.0, 1.5)
+values2 = PackedFloat32Array()
+weight = 0.9
+min_player_level = 2
+icon = ExtResource("2_i")

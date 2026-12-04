@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PassiveDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/passive_def.gd" id="1_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_thermal.png" id="2_i"]
+
+[resource]
+script = ExtResource("1_p")
+id = &"thermal_core"
+name_key = "PASSIVE_THERMAL_CORE"
+description = "Acertos queimam por {v2} s: {v} de dano por segundo."
+effect = 2
+values = PackedFloat32Array(4.0, 7.0, 11.0)
+values2 = PackedFloat32Array(3.0, 3.0, 4.0)
+weight = 1.0
+min_player_level = 2
+icon = ExtResource("2_i")

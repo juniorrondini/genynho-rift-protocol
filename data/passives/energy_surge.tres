@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PassiveDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/defs/passive_def.gd" id="1_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_surge.png" id="2_i"]
+
+[resource]
+script = ExtResource("1_p")
+id = &"energy_surge"
+name_key = "PASSIVE_ENERGY_SURGE"
+description = "Cada abate reduz {v} s da recarga da Sobrecarga."
+effect = 0
+values = PackedFloat32Array(0.3, 0.5, 0.8)
+values2 = PackedFloat32Array()
+weight = 1.0
+min_player_level = 2
+icon = ExtResource("2_i")

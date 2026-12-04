@@ -118,6 +118,8 @@ func test_draft_gives_distinct_cards_and_fallback() -> void:
 		d.banned[u.id] = true
 	for w in d.pool.weapons:
 		d.banned[w.id] = true
+	for ps in d.pool.passives:   # passivas (#25)
+		d.banned[ps.id] = true
 	var cards := d.draft(3, rng, inv, stats, 5)
 	t.eq(cards.size(), 1, "nada elegível: uma carta de reserva")
 	t.eq(cards[0]["kind"], UpgradeDrafter.Kind.HEAL, "reserva é cura")

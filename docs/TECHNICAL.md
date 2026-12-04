@@ -137,6 +137,24 @@ Debug: `godot --path . -- --screen=occlusion`. A tela inicial é o HUB (`hub`).
   `RunWorld._setup_combat` chama `Hud.setup_minimap(map, cell_position, player, events, arena)` em
   toda run que não é a visão geral.
 
+### Habilidades e passivas (#25)
+
+- `AbilityDef` (`data/abilities/overload.tres`, ligada em `CharacterDef.ability`) e `AbilityRunner`
+  (filho do `Player`, `player.ability`): ação `ability` (Q, botão direito, X). Recarga fixada no uso
+  (`cooldown_full`, já com a Recarga do jogador); o buff entra como modificador temporário
+  `cooldown_reduction` de origem `ability:overcharge`. `AbilityRunner.area_damage` (dano em área no
+  chão, y × 2, por `HurtboxComponent.receive`) e `ring_fx` (anel 2:1 aditivo) são usados também
+  pelas passivas.
+- `PassiveDef` (`data/passives/*.tres`): `effect`, `values`/`values2` por nível, texto com `{v}`/`{v2}`.
+  Entram no `UpgradePool.passives`; o `UpgradeDrafter` sorteia `Kind.PASSIVE` até o último nível.
+- `PassiveRunner` (`player.passives`): nível em `player.stats.levels` (vai para o resumo da run);
+  efeitos por `EventBus.enemy_killed`, pelo novo `EventBus.enemy_hit(enemy, info)` (emitido no
+  `Enemy._on_hurt`) e pelo sinal `dashed`. Dano das passivas com fontes próprias; o inimigo guarda
+  quem o matou em `meta killer`, então estilhaço não estilhaça e queimadura não renova queimadura.
+  `totals` acumula o dano/cura de cada passiva.
+- Debug/evidência: `--passives=id:nível,...` e `--auto-ability` (usa a Sobrecarga com ≥ 3 inimigos
+  no raio).
+
 ## Combate (componentes)
 
 | Componente | Papel |

@@ -56,7 +56,7 @@ func test_dash_cooldown_shows_on_slot() -> void:
 	var w: RunWorld = await _world()
 	var hud := _hud()
 	t.check(hud.cooldowns.has(&"attack") and hud.cooldowns.has(&"dash"), "slots de ataque e dash")
-	t.check(not hud.cooldowns.has(&"overload"), "sem slot de habilidade morta")
+	t.check(hud.cooldowns.has(&"ability"), "slot da Sobrecarga (#25)")
 	var cd := hud.cooldowns[&"dash"] as TextureProgressBar
 	hud._update_widgets()
 	t.eq(cd.value, 0.0, "dash pronto")

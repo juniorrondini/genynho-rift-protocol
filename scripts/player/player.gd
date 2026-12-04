@@ -38,6 +38,9 @@ var inventory: WeaponInventory
 var pickup_radius: float = 90.0
 ## Atributos (Issues #22/#23): StatBlock com melhorias da run e talentos; recalcula pelo sinal.
 var stats := PlayerStats.new()
+## Habilidade ativa e passivas da run (Issue #25).
+var ability: AbilityRunner
+var passives: PassiveRunner
 var _base_dash_cooldown: float = 1.2
 var _shield_wait: float = 0.0
 var _base_move_speed: float = 260.0
@@ -72,6 +75,13 @@ func _ready() -> void:
 	_base_pickup_radius = pickup_radius
 	_base_dash_cooldown = dash_cooldown
 	stats.block.changed.connect(_on_stat_changed)
+	ability = AbilityRunner.new()
+	ability.name = "Ability"
+	add_child(ability)
+	passives = PassiveRunner.new()
+	passives.name = "Passives"
+	add_child(passives)
+	passives.setup(self)
 	_apply_definition()
 	_apply_talents()
 	inventory.apply_debug_args()
@@ -126,6 +136,7 @@ func _apply_definition() -> void:
 	if def.starting_weapon != null and inventory != null and not inventory.has(def.starting_weapon.id):
 		inventory.add(def.starting_weapon)
 	weapon = inventory.primary() if inventory != null else def.starting_weapon
+	ability.setup(self, def.ability)
 	move_speed = def.move_speed
 	dash_distance = def.dash_distance
 	dash_cooldown = def.dash_cooldown
@@ -229,6 +240,17 @@ func _apply_debug_upgrades() -> void:
 			for i in (int(part.get_slice(":", 1)) if part.contains(":") else 1):
 				stats.add(load(path), UpgradeDef.Rarity.COMMON)
 		apply_stats()
+	# `--passives=thermal_core:2,dash_echo:1` (#25)
+	for a in OS.get_cmdline_user_args():
+		if not a.begins_with("--passives="):
+			continue
+		for part in a.get_slice("=", 1).split(","):
+			var path := "res://data/passives/%s.tres" % part.get_slice(":", 0)
+			if not ResourceLoader.exists(path):
+				push_warning("passiva desconhecida: %s" % part)
+				continue
+			for i in (int(part.get_slice(":", 1)) if part.contains(":") else 1):
+				passives.add(load(path))
 
 
 func _regenerate(delta: float) -> void:

@@ -217,6 +217,114 @@ def icon_lock(im, s):
               fill=(255, 236, 252, 255))
 
 
+def _bolt(c, s, k=1.0):
+    return [(c + s * .06 * k, c - s * .36 * k), (c - s * .16 * k, c + s * .04 * k), (c - s * .01 * k, c + s * .04 * k),
+            (c - s * .07 * k, c + s * .36 * k), (c + s * .17 * k, c - s * .06 * k), (c + s * .02 * k, c - s * .06 * k)]
+
+
+def icon_surge(im, s):
+    """Sobrecarga Energética (passiva, #25): raio ciano dentro de um arco de recarga laranja."""
+    c = s / 2
+    im.alpha_composite(_glow_layer(s, lambda d: d.polygon(_bolt(c, s), fill=(70, 230, 255, 220)), s * .07))
+    d = ImageDraw.Draw(im)
+    d.arc((c - s * .4, c - s * .4, c + s * .4, c + s * .4), 200, 470, fill=(255, 154, 61, 255), width=int(s * .055))
+    a = math.radians(110)
+    tip = (c + math.cos(a) * s * .4, c + math.sin(a) * s * .4)
+    d.polygon([(tip[0] - s * .09, tip[1] - s * .05), (tip[0] + s * .08, tip[1] - s * .06), (tip[0], tip[1] + s * .09)],
+              fill=(255, 154, 61, 255))
+    d.polygon(_bolt(c, s), fill=(127, 243, 255, 255))
+    d.polygon(_bolt(c, s, .55), fill=(240, 252, 255, 255))
+
+
+def icon_shards(im, s):
+    """Fragmentação (passiva): cristal violeta partindo-se em estilhaços para fora."""
+    c = s / 2
+    im.alpha_composite(_glow_layer(s, lambda d: d.ellipse((c - s * .3, c - s * .3, c + s * .3, c + s * .3), fill=(225, 91, 255, 170)), s * .08))
+    d = ImageDraw.Draw(im)
+    for k in range(6):
+        a = -math.pi / 2 + k * math.pi / 3 + .3
+        r0, r1 = s * .22, s * .44
+        p0 = (c + math.cos(a) * r0, c + math.sin(a) * r0)
+        p1 = (c + math.cos(a) * r1, c + math.sin(a) * r1)
+        n = (-math.sin(a) * s * .045, math.cos(a) * s * .045)
+        d.polygon([(p0[0] + n[0], p0[1] + n[1]), p1, (p0[0] - n[0], p0[1] - n[1])],
+                  fill=(255, 138, 240, 255) if k % 2 == 0 else (199, 125, 255, 255))
+    d.polygon([(c, c - s * .2), (c + s * .13, c), (c, c + s * .2), (c - s * .13, c)], fill=(160, 70, 220, 255))
+    d.polygon([(c, c - s * .2), (c + s * .13, c), (c, c)], fill=(255, 220, 252, 255))
+    d.line([(c - s * .07, c - s * .05), (c + s * .05, c + s * .08)], fill=(90, 30, 130, 255), width=int(s * .025))
+
+
+def icon_thermal(im, s):
+    """Núcleo Térmico (passiva): núcleo incandescente com chama laranja subindo."""
+    c = s / 2
+    im.alpha_composite(_glow_layer(s, lambda d: d.ellipse((c - s * .32, c - s * .26, c + s * .32, c + s * .38), fill=(255, 110, 30, 200)), s * .08))
+    d = ImageDraw.Draw(im)
+    flame = [(c, c - s * .42), (c + s * .1, c - s * .2), (c + s * .26, c - s * .12), (c + s * .28, c + s * .14),
+             (c + s * .14, c + s * .34), (c - s * .14, c + s * .34), (c - s * .28, c + s * .14), (c - s * .22, c - s * .1),
+             (c - s * .12, c - s * .04), (c - s * .08, c - s * .26)]
+    d.polygon(flame, fill=(255, 122, 26, 255))
+    inner = [(c + s * .02, c - s * .18), (c + s * .16, c + s * .06), (c + s * .1, c + s * .26), (c - s * .1, c + s * .26),
+             (c - s * .16, c + s * .08), (c - s * .06, c - s * .02)]
+    d.polygon(inner, fill=(255, 196, 90, 255))
+    d.ellipse((c - s * .09, c + s * .06, c + s * .09, c + s * .24), fill=(255, 246, 220, 255))
+
+
+def icon_reactive(im, s):
+    """Escudo Reativo (passiva): escudo azul com rastro de dash atravessando."""
+    c = s / 2
+    d = ImageDraw.Draw(im)
+    for k, a in enumerate((80, 150, 220)):
+        y = c + s * (-.12 + k * .12)
+        d.line([(s * .04, y), (s * .4, y)], fill=(127, 243, 255, a), width=int(s * .05))
+    im.alpha_composite(_glow_layer(s, lambda g: g.ellipse((c - s * .26, c - s * .36, c + s * .38, c + s * .36), fill=(61, 139, 255, 160)), s * .06))
+    d = ImageDraw.Draw(im)
+    cx = c + s * .06
+    outer = [(cx, c - s * .36), (cx + s * .28, c - s * .22), (cx + s * .24, c + s * .12), (cx, c + s * .36),
+             (cx - s * .24, c + s * .12), (cx - s * .28, c - s * .22)]
+    d.polygon(outer, fill=(61, 139, 255, 255))
+    inner = [(cx, c - s * .26), (cx + s * .19, c - s * .16), (cx + s * .16, c + s * .08), (cx, c + s * .25),
+             (cx - s * .16, c + s * .08), (cx - s * .19, c - s * .16)]
+    d.polygon(inner, fill=(143, 176, 255, 255))
+    d.polygon(_bolt(cx, s, .45), fill=(244, 250, 255, 255))
+
+
+def icon_siphon(im, s):
+    """Sifão de Dados (passiva): cristal de dados verde escorrendo para uma cruz de reparo."""
+    c = s / 2
+    im.alpha_composite(_glow_layer(s, lambda d: d.ellipse((c - s * .3, c - s * .3, c + s * .3, c + s * .3), fill=(124, 255, 178, 160)), s * .08))
+    d = ImageDraw.Draw(im)
+    d.polygon([(c - s * .18, c - s * .4), (c - s * .06, c - s * .26), (c - s * .18, c - s * .12), (c - s * .3, c - s * .26)],
+              fill=(127, 243, 255, 255))
+    for k in range(3):
+        t = k / 3
+        x = c - s * .14 + t * s * .16
+        y = c - s * .08 + t * s * .1
+        r = s * (.035 - k * .006)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(124, 255, 178, 255))
+    cx, cy, w, h = c + s * .1, c + s * .12, s * .1, s * .3
+    d.rounded_rectangle((cx - w, cy - h, cx + w, cy + h), radius=s * .03, fill=(60, 210, 130, 255))
+    d.rounded_rectangle((cx - h, cy - w, cx + h, cy + w), radius=s * .03, fill=(60, 210, 130, 255))
+    d.rounded_rectangle((cx - w * .55, cy - h * .8, cx + w * .55, cy + h * .8), radius=s * .02, fill=(200, 255, 225, 255))
+    d.rounded_rectangle((cx - h * .8, cy - w * .55, cx + h * .8, cy + w * .55), radius=s * .02, fill=(200, 255, 225, 255))
+
+
+def icon_echo(im, s):
+    """Eco do Dash (passiva): ondas de choque no chão a partir de uma pegada de propulsor."""
+    c = s / 2
+    d = ImageDraw.Draw(im)
+    for k in range(3):
+        rx, ry = s * (.2 + k * .1), s * (.1 + k * .05)
+        cy = c + s * .14
+        g = _glow_layer(s, lambda gd, rx=rx, ry=ry, cy=cy: gd.ellipse((c - rx, cy - ry, c + rx, cy + ry), outline=(127, 243, 255, 200), width=int(s * .04)), s * .02)
+        im.alpha_composite(g)
+        d = ImageDraw.Draw(im)
+        d.ellipse((c - rx, cy - ry, c + rx, cy + ry), outline=(127, 243, 255, 255 - k * 60), width=int(s * .025))
+    d.polygon([(c - s * .1, c - s * .38), (c + s * .1, c - s * .38), (c + s * .06, c + s * .02), (c - s * .06, c + s * .02)],
+              fill=(61, 139, 255, 255))
+    d.ellipse((c - s * .1, c - s * .44, c + s * .1, c - s * .3), fill=(244, 250, 255, 255))
+    d.polygon([(c - s * .05, c + s * .02), (c + s * .05, c + s * .02), (c, c + s * .14)], fill=(255, 154, 61, 255))
+
+
 def talent_node() -> None:
     """Moldura hexagonal neutra do nó de talento (a cor do ramo tinge por modulate)."""
     s = 96 * SS
@@ -291,7 +399,8 @@ def main() -> int:
     for name, fn in (("shield", icon_shield), ("resist", icon_resist), ("revive", icon_revive), ("area", icon_area),
                      ("luck", icon_luck), ("fragment", icon_fragment), ("purify", icon_purify), ("xp", icon_xp),
                      ("reroll", icon_reroll), ("vampiric", icon_vampiric), ("explosive", icon_explosive),
-                     ("rift", icon_rift), ("lock", icon_lock)):
+                     ("rift", icon_rift), ("lock", icon_lock), ("surge", icon_surge), ("shards", icon_shards),
+                     ("thermal", icon_thermal), ("reactive", icon_reactive), ("siphon", icon_siphon), ("echo", icon_echo)):
         icon(name, fn)
     talent_node()
     prompt_key()

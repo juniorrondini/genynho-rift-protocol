@@ -169,6 +169,20 @@ def chain_zap(rng: np.random.Generator) -> np.ndarray:
     return _fade_out(_normalize(np.tanh(1.4 * x), -8.0))
 
 
+def overload(rng: np.random.Generator) -> np.ndarray:
+    """Sobrecarga (#25): baque grave que cai + estalo elétrico que se abre."""
+    dur = 0.62
+    t = _t(dur)
+    n = len(t)
+    thump = np.sin(_sweep(150, 38, dur, 3.0)) * _env(dur, 0.004, 0.5)
+    crack = _onepole(rng.standard_normal(n), 2400 + 5200 * np.exp(-t * 9))
+    crack = (crack - _onepole(crack, 600)) * _env(dur, 0.002, 0.35)
+    crack /= np.max(np.abs(crack)) + 1e-9
+    zap = np.sign(np.sin(_sweep(220, 1400, dur))) * _env(dur, 0.001, 0.18) * 0.12
+    x = 1.3 * thump + 0.7 * crack + zap
+    return _fade_out(_normalize(x, -6.0))
+
+
 SOUNDS = {
     "pulse_fire": pulse_fire,
     "pulse_hit": pulse_hit,
@@ -178,6 +192,7 @@ SOUNDS = {
     "xp_pickup": xp_pickup,
     "level_up": level_up,
     "chain_zap": chain_zap,
+    "overload": overload,
 }
 
 
