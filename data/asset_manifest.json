@@ -24,6 +24,10 @@
     {
       "image": "assets/art/props/forest/forest_props.png",
       "map": "assets/art/props/forest/forest_props.json"
+    },
+    {
+      "image": "assets/art/props/hub/hub_props.png",
+      "map": "assets/art/props/hub/hub_props.json"
     }
   ],
   "sprites": [
@@ -60,6 +64,10 @@
       "anchor": "center"
     },
     {
+      "path": "assets/ui/icon_area.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/ui/icon_chain.png",
       "anchor": "center"
     },
@@ -68,7 +76,15 @@
       "anchor": "center"
     },
     {
+      "path": "assets/ui/icon_fragment.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/ui/icon_haste.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_luck.png",
       "anchor": "center"
     },
     {
@@ -100,11 +116,35 @@
       "anchor": "center"
     },
     {
+      "path": "assets/ui/icon_purify.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/ui/icon_repair.png",
       "anchor": "center"
     },
     {
+      "path": "assets/ui/icon_reroll.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_resist.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_revive.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_shield.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/ui/icon_thrusters.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/icon_xp.png",
       "anchor": "center"
     },
     {
@@ -120,7 +160,15 @@
       "anchor": "center"
     },
     {
+      "path": "assets/ui/prompt_key.png",
+      "anchor": "center"
+    },
+    {
       "path": "assets/ui/slot.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/ui/talent_node.png",
       "anchor": "center"
     },
     {
@@ -141,6 +189,10 @@
     },
     {
       "path": "assets/effects/hit_spark.png",
+      "anchor": "center"
+    },
+    {
+      "path": "assets/effects/hub_backdrop.png",
       "anchor": "center"
     },
     {

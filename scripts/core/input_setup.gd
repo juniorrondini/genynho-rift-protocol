@@ -9,6 +9,7 @@ const KEYS := {
 	"move_down": [KEY_S, KEY_DOWN],
 	"dash": [KEY_SPACE],
 	"ability": [KEY_E],
+	"interact": [KEY_E, KEY_F, KEY_ENTER],
 	"pause": [KEY_ESCAPE],
 	"zoom_in": [KEY_EQUAL, KEY_KP_ADD],
 	"zoom_out": [KEY_MINUS, KEY_KP_SUBTRACT],
@@ -22,6 +23,7 @@ const JOY_AXES := {
 const JOY_BUTTONS := {
 	"dash": JOY_BUTTON_A,
 	"ability": JOY_BUTTON_X,
+	"interact": JOY_BUTTON_Y,
 	"pause": JOY_BUTTON_START,
 	"zoom_in": JOY_BUTTON_DPAD_UP,
 	"zoom_out": JOY_BUTTON_DPAD_DOWN,

@@ -3,7 +3,8 @@ extends CanvasLayer
 ## Telas de vitória e derrota (Issues #31/#39): no fim da run (`EventBus.run_ended`) pausa e mostra
 ## o resumo vindo de `GameState.run.summary()` — tempo, abates, elites, nível, XP, armas, melhorias
 ## e fragmentos (ganhos, regra de vitória/derrota, total no perfil) — com contagem animada.
-## "Nova run" e "Repetir seed" descartam a run encerrada e recarregam a tela atual.
+## "Voltar ao HUB" (#36/#39) leva ao Núcleo Genesys; "Nova run" e "Repetir seed" descartam a run
+## encerrada e recarregam a tela atual.
 
 const UI := "res://assets/ui/"
 const PANEL_SIZE := Vector2(760, 580)
@@ -17,11 +18,13 @@ var _root: Control
 var _panel: Control
 var _font: Font
 var _font_body: Font
+var _hub_button: Button
 var _new_button: Button
 var _same_button: Button
 
 
-## Cria a tela na cena da run. Evidência: `--end-run=victory|defeat[@S]` encerra a run após S s (3).
+## Cria a tela na cena da run. Evidência: `--end-run=victory|defeat[@S]` encerra a run após S s (3);
+## `--auto-hub=S` aperta "Voltar ao HUB" S s depois de a tela aparecer.
 static func attach(parent: Node) -> RunEndScreen:
 	var s := RunEndScreen.new()
 	s.name = "RunEndScreen"
@@ -70,6 +73,9 @@ func show_summary(s: Dictionary) -> void:
 	get_tree().paused = true
 	visible = true
 	_build(shown)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--auto-hub="):
+			get_tree().create_timer(float(a.get_slice("=", 1)), true).timeout.connect(return_to_hub)
 
 
 func _build(s: Dictionary) -> void:
@@ -150,18 +156,33 @@ func _build(s: Dictionary) -> void:
 				Vector2(70, 474))
 
 	var buttons := HBoxContainer.new()
-	buttons.add_theme_constant_override(&"separation", 24)
-	buttons.position = Vector2(70, PANEL_SIZE.y - 86)
+	buttons.add_theme_constant_override(&"separation", 18)
+	buttons.position = Vector2(56, PANEL_SIZE.y - 86)
 	_panel.add_child(buttons)
+	_hub_button = PauseMenu.make_button(_font, "Voltar ao HUB")
+	_hub_button.custom_minimum_size = Vector2(236, 52)
+	_hub_button.pressed.connect(return_to_hub)
+	buttons.add_child(_hub_button)
 	_new_button = PauseMenu.make_button(_font, "Nova run")
-	_new_button.custom_minimum_size = Vector2(300, 52)
+	_new_button.custom_minimum_size = Vector2(196, 52)
 	_new_button.pressed.connect(restart.bind(false))
 	buttons.add_child(_new_button)
 	_same_button = PauseMenu.make_button(_font, "Repetir seed")
-	_same_button.custom_minimum_size = Vector2(300, 52)
+	_same_button.custom_minimum_size = Vector2(196, 52)
 	_same_button.pressed.connect(restart.bind(true))
 	buttons.add_child(_same_button)
-	_new_button.grab_focus.call_deferred()
+	_hub_button.grab_focus.call_deferred()
+
+
+## Volta ao Núcleo Genesys (o perfil já foi creditado e salvo em `GameState.end_run`).
+func return_to_hub() -> void:
+	prepare_restart(false)
+	RunWorld.next_seed = 0
+	var router := SceneRouter.find(get_tree())
+	if router != null:
+		router.go_to("hub")
+	else:
+		get_tree().change_scene_to_file(SceneRouter.SCREENS[&"hub"])
 
 
 ## Descarta a run encerrada e recarrega a tela atual (mesma seed ou nova).

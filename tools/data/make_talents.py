@@ -43,6 +43,17 @@ T = [
     ("pur_aegis", 6, 3, 25, 2, ["pur_cleanse"], {"shield/flat": 10.0, "shield/inc": 0.20}, {}, "Égide", "+10 de escudo e +20% de escudo por nível."),
 ]
 
+# ícone de cada talento (assets/ui/icon_<nome>.png; tools/art/talent_icons.py e effects_ui.py)
+ICONS = {
+    "off_power": "might", "off_precision": "precision", "off_overload": "overload", "off_core_breaker": "chain",
+    "def_plating": "plating", "def_hardening": "resist", "def_shield": "shield", "def_second_core": "revive",
+    "mob_thrusters": "thrusters", "mob_dash": "dash", "mob_magnet": "magnet",
+    "en_capacitor": "haste", "en_field": "area", "en_resonance": "resist", "en_overclock": "pulse",
+    "tec_nanites": "repair", "tec_analyzer": "xp", "tec_reroll": "reroll",
+    "exp_salvage": "fragment", "exp_fortune": "luck", "exp_scavenger": "fragment",
+    "pur_filter": "purify", "pur_cleanse": "repair", "pur_aegis": "shield",
+}
+
 
 def gd_value(v):
     if isinstance(v, float):
@@ -70,9 +81,10 @@ def main() -> None:
         reqs = ", ".join(f'&"{r}"' for r in req)
         effd = ", ".join(f'"{a}": {gd_value(b)}' for a, b in eff.items())
         mechd = ", ".join(f'"{a}": {gd_value(b)}' for a, b in mech.items())
-        txt = f'''[gd_resource type="Resource" script_class="TalentDef" format=3]
+        txt = f'''[gd_resource type="Resource" script_class="TalentDef" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/defs/talent_def.gd" id="1_t"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_{ICONS[tid]}.png" id="2_i"]
 
 [resource]
 script = ExtResource("1_t")
@@ -87,6 +99,7 @@ requires = Array[StringName]([{reqs}])
 position = Vector2({x:.1f}, {y:.1f})
 effects = {{{effd}}}
 mechanics = {{{mechd}}}
+icon = ExtResource("2_i")
 '''
         (OUT / f"{tid}.tres").write_text(txt, encoding="utf-8", newline="\n")
     # tradução: linhas existentes intactas; as chaves TALENT_* são regravadas ao fim

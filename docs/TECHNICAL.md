@@ -37,7 +37,30 @@ tests/         testes headless (unitários + seeds)
 
 `scenes/main/main.tscn` (cena principal) contém `Screens` (container), `Overlay/Fade` e o
 `SceneRouter`, que troca telas com fade (`go_to(&"reference")` ou caminho `res://`).
-Debug: `godot --path . -- --screen=occlusion`.
+Debug: `godot --path . -- --screen=occlusion`. A tela inicial é o HUB (`hub`).
+
+### HUB Núcleo Genesys (#36/#39/#35)
+
+- `scenes/world/hub_world.tscn` + `HubWorld`: chão (`floor_platform`, z −20, fora do Y-sort),
+  estações (`HubStation`) e decoração no nó `World` com Y-sort; origem de cada sprite nos pés.
+  Posições em unidades "planas" (`flat_to_screen`: x, y de chão → tela 2:1). Limite de caminhada:
+  octógono do topo recuado 0,6 da borda (`CollisionPolygon2D` em segmentos).
+- Interação por proximidade: `HubStation.ground_distance` mede no chão (y × 2); a estação mais
+  próxima dentro do raio recebe o aviso (`HubHud.show_prompt`) e a ação `interact` (E, F, Enter, Y).
+- Portal → `SceneRouter.go_to("run")`; `RunEndScreen.return_to_hub()` → `go_to("hub")`. O HUB
+  limpa qualquer run (`GameState.clear_run`). `SceneRouter.find(tree)` acha o roteador da Main.
+- `TalentScreen` (CanvasLayer, pausa o HUB): canvas com pan/zoom (limites `ZOOM_MIN..MAX`,
+  `PAN_LIMIT`), estados por `state_of(profile, id)`, navegação por direção com
+  `neighbor(from, dir, positions)` (cone de ~60°, menor distância ponderada), compra via
+  `TalentTree.buy` + `SaveService.save_profile`, redistribuição em dois cliques (3 s).
+- `HubInfoPanel`: Registro (estatísticas e histórico do perfil) e Arsenal (`WeaponDef` desbloqueados).
+- Arte: `tools/art/hub_models.py` (Blender, mesma câmera/luz/escala do Genynho) →
+  `build_assets.py --only hub` → atlas `assets/art/props/hub/hub_props.png/json`
+  (`PropLibrary.new(HUB_JSON, HUB_PNG)`); ícones e fundo em `tools/art/talent_icons.py`.
+- `LightField._active` conta instâncias vivas: só a última a sair devolve a camada de luz à tela.
+- Debug/evidência: `--hub-walk=<estação>`, `--hub-open=<estação>`, `--hub-buy=id,...`,
+  `--auto-hub=S` (tela de fim), `--profile=<nome>` (perfil à parte), `--profile-reset`,
+  `--grant-fragments=N` (só no perfil à parte).
 
 ## Combate (componentes)
 

@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="TalentDef" format=3]
+[gd_resource type="Resource" script_class="TalentDef" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/defs/talent_def.gd" id="1_t"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_reroll.png" id="2_i"]
 
 [resource]
 script = ExtResource("1_t")
@@ -15,3 +16,4 @@ requires = Array[StringName]([&"tec_analyzer"])
 position = Vector2(-195.2, 405.4)
 effects = {}
 mechanics = {"rerolls": 1}
+icon = ExtResource("2_i")
